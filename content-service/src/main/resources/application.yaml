@@ -15,6 +15,10 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  output:
+    ansi:
+      enabled: always
+
 jwt:
   rsa:
     public-key-pem: |
