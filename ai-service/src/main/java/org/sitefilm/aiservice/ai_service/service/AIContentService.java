@@ -74,6 +74,7 @@ public class AIContentService {
                     metadata.put("director", movie.getDirectors() != null ? movie.getDirectors().stream()
                             .map(a -> a.getName() + " " + a.getLastName())
                             .collect(Collectors.joining(", ")) : "");
+                    metadata.put("country", movie.getCountry() != null ? movie.getCountry().country() : "");
                     metadata.put("audioLang", movie.getAudioMovieFormats() != null ? movie.getAudioMovieFormats().stream()
                             .map(MovieAudioLanguageDto::getAudioLanguage)
                             .collect(Collectors.joining(", ")) : "");
@@ -93,7 +94,6 @@ public class AIContentService {
             return "Нет фильмов с валидным описанием для создания embedding";
         }
 
-        // Обрабатываем документы батчами по 10 штук
         int batchSize = 10;
         int totalBatches = (int) Math.ceil((double) docs.size() / batchSize);
 
