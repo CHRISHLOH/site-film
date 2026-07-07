@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class AIContentService {
-    private final EmbeddingModel embeddingModel;
     private final VectorStore vectorStore;
     private final ContentServiceRestClient restClient;
 
