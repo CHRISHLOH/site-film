@@ -9,9 +9,10 @@ import java.util.Set;
 
 public interface PersonRepositoryPort {
     Set<Long> existPersons(List<Long> ids);
-    void savePerson(List<Person> persons);
+    void savePersons(List<Person> persons);
     void saveTranslation(List<PersonTranslationRow> translations);
     List<PersonIds> getPersonsWithId(List<Long> ids);
     void  saveOnePerson(Person person);
     void saveOnePersonTranslation(PersonTranslationRow t);
 }
+

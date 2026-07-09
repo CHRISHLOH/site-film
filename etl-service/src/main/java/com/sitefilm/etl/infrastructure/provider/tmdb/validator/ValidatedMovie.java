@@ -7,7 +7,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.Langu
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 
 import java.time.LocalDate;
-import java.util.List;
+import java.util.Set;
 
 public record ValidatedMovie(
         Long externalId,
@@ -15,13 +15,13 @@ public record ValidatedMovie(
         String title,
         String overview,
         String status,
-        List<GenreDto> genres,
+        Set<GenreDto> genres,
         Long budget,
         LocalDate releaseDate,
         Long revenue,
         Short duration,
-        List<RelationshipsCountryDto> countries,
-        List<LanguageResponseDto> spokenLanguages,
+        Set<RelationshipsCountryDto> countries,
+        Set<LanguageResponseDto> spokenLanguages,
         ContentTranslations contentTranslations,
         PersonsInMovieResponseDto persons
 ){}

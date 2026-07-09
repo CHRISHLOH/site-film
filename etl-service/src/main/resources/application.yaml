@@ -8,6 +8,9 @@ spring:
     url: jdbc:postgresql://localhost:5432/site_film
   jdbc:
     core: DEBUG
+  output:
+    ansi:
+      enabled: always
 
 tmdb:
   keys:

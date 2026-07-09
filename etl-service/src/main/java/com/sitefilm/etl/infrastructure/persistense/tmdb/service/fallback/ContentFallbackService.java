@@ -5,6 +5,7 @@ import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.port.repository.ContentRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,7 @@ public class ContentFallbackService {
     public Long saveContentSafely(Content content) {
         try {
             return contentRepository.saveContent(content);
-        } catch (DataIntegrityViolationException e) {
+        } catch (DataAccessException e) {
             failureRecordsRepository.saveFailedRecord(
                     failedRecordFactory.getSaveContentFailedRecord(content, e)
             );
@@ -36,7 +37,7 @@ public class ContentFallbackService {
     public void saveTranslationsSafely(List<DataContentTranslation> translations, Long contentId, Long externalId) {
         try {
             contentRepository.saveTranslations(translations, contentId);
-        } catch (DataIntegrityViolationException e) {
+        } catch (DataAccessException e) {
             for (DataContentTranslation translation : translations) {
                 try {
                     contentRepository.saveOneTranslation(translation, contentId);

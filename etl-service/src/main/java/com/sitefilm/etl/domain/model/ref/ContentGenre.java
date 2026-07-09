@@ -5,5 +5,4 @@ public record ContentGenre(
         Long contentId,
         Short genreId,
         Short displayOrder){
-
 }

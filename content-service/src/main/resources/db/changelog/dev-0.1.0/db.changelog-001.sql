@@ -621,3 +621,15 @@ CREATE TABLE IF NOT EXISTS content_service.etl_failed_record(
     payload jsonb not null,
     created_at timestamptz default now()
 )
+
+ALTER TABLE content_service.careers
+    ADD CONSTRAINT uk_careers_type_translation
+    UNIQUE (type, (translations->>'en-US'));
+
+ALTER TABLE content_service.countries
+    ADD CONSTRAINT uk_countries_iso
+    UNIQUE (iso_3166_1);
+
+ALTER TABLE content_service.languages
+    ADD CONSTRAINT uk_languages_iso
+    UNIQUE (iso_639_1);

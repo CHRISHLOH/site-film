@@ -3,27 +3,36 @@ package com.sitefilm.etl.application.usecase;
 import com.sitefilm.etl.application.cache.DictionaryRegistry;
 import com.sitefilm.etl.application.mapper.tmdb.DictionaryMapper;
 import com.sitefilm.etl.domain.port.api.DictionariesProviderPort;
-import com.sitefilm.etl.domain.port.repository.DictionariesRepositoryPort;
 import com.sitefilm.etl.domain.model.dictionaries.DictionariesData;
+import com.sitefilm.etl.domain.port.repository.CareerRepositoryPort;
+import com.sitefilm.etl.domain.port.repository.CountryRepositoryPort;
+import com.sitefilm.etl.domain.port.repository.GenreRepositoryPort;
+import com.sitefilm.etl.domain.port.repository.LanguageRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.DictionaryPersistenceService;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.TmdbDictionariesAdapter;
 import org.springframework.stereotype.Component;
 
 @Component
 public class TmdbDictionariesLoadUseCase {
     private final DictionariesProviderPort adapter;
-    private final DictionariesRepositoryPort repository;
+    private final GenreRepositoryPort genreRepository;
+    private final LanguageRepositoryPort languageRepository;
+    private final CareerRepositoryPort careerRepository;
+    private final CountryRepositoryPort countryRepository;
     private final DictionaryPersistenceService service;
     private final DictionaryMapper mapper;
     private final DictionaryRegistry cache;
 
-    public TmdbDictionariesLoadUseCase(TmdbDictionariesAdapter adapter, DictionariesRepositoryPort repository, DictionaryPersistenceService service, DictionaryMapper mapper, DictionaryRegistry cache) {
+    public TmdbDictionariesLoadUseCase(DictionariesProviderPort adapter, GenreRepositoryPort genreRepository, LanguageRepositoryPort languageRepository, CareerRepositoryPort careerRepository, CountryRepositoryPort countryRepository, DictionaryPersistenceService service, DictionaryMapper mapper, DictionaryRegistry cache) {
         this.adapter = adapter;
-        this.repository = repository;
+        this.genreRepository = genreRepository;
+        this.languageRepository = languageRepository;
+        this.careerRepository = careerRepository;
+        this.countryRepository = countryRepository;
         this.service = service;
         this.mapper = mapper;
         this.cache = cache;
     }
+
 
     public void loadDictionaries() {
         DictionariesData existing = loadFromDb();
@@ -32,16 +41,16 @@ public class TmdbDictionariesLoadUseCase {
             return;
         }
         DictionariesData fetched = fetchFromTmdb();
-        service.saveToDb(fetched);
+        service.saveAll(fetched);
         cache.register(loadFromDb());
     }
 
     private DictionariesData loadFromDb() {
         return new DictionariesData(
-                repository.getGenres(),
-                repository.getCareers(),
-                repository.getCountries(),
-                repository.getLanguages()
+                genreRepository.findAll(),
+                careerRepository.findAll(),
+                countryRepository.findAll(),
+                languageRepository.findAll()
         );
     }
 
@@ -53,5 +62,4 @@ public class TmdbDictionariesLoadUseCase {
                 mapper.languageMapping(adapter.fetchLanguages())
         );
     }
-
 }

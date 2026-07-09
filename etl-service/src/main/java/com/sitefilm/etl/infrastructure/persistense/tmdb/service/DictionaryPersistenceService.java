@@ -1,69 +1,32 @@
 package com.sitefilm.etl.infrastructure.persistense.tmdb.service;
 
-import com.sitefilm.etl.domain.model.dictionaries.*;
-import com.sitefilm.etl.domain.model.locale.DBIso;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.DictionariesRepositoryAdapter;
+import com.sitefilm.etl.domain.model.dictionaries.DictionariesData;
+import com.sitefilm.etl.domain.port.repository.CareerRepositoryPort;
+import com.sitefilm.etl.domain.port.repository.CountryRepositoryPort;
+import com.sitefilm.etl.domain.port.repository.GenreRepositoryPort;
+import com.sitefilm.etl.domain.port.repository.LanguageRepositoryPort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Service
 public class DictionaryPersistenceService {
+    private final GenreRepositoryPort genreRepository;
+    private final CountryRepositoryPort countryRepository;
+    private final CareerRepositoryPort careerRepository;
+    private final LanguageRepositoryPort languageRepository;
 
-    private final DictionariesRepositoryAdapter repository;
-
-    public DictionaryPersistenceService(DictionariesRepositoryAdapter repository) {
-        this.repository = repository;
+    public DictionaryPersistenceService(GenreRepositoryPort genreRepository, CountryRepositoryPort countryRepository, CareerRepositoryPort careerRepository, LanguageRepositoryPort languageRepository) {
+        this.genreRepository = genreRepository;
+        this.countryRepository = countryRepository;
+        this.careerRepository = careerRepository;
+        this.languageRepository = languageRepository;
     }
-
-    public Genre saveGenre(Integer externalId) {
-        Map<String, String> translations = new HashMap<>();
-        translations.put(DBIso.ISO_EN.getCode(), externalId.toString());
-        Genre genre = Genre.builder()
-                .externalId(externalId)
-                .translations(translations)
-                .build();
-        return repository.saveGenre(genre);
-    }
-
-    public Country saveCountry(String isoCode) {
-        Map<String, String> translations = new HashMap<>();
-        translations.put(DBIso.ISO_EN.getCode(), isoCode);
-        Country country = Country.builder()
-                .iso_3166_1(isoCode)
-                .translations(translations)
-                .build();
-        return repository.saveCountry(country);
-    }
-
-    public Career saveCareer(CareerKey careerKey) {
-        Map<String, String> translations = new HashMap<>();
-        translations.put(DBIso.ISO_EN.getCode(), careerKey.job());
-        Career career = Career.builder()
-                .type(careerKey.type())
-                .translations(translations)
-                .build();
-        return repository.saveCareer(career);
-    }
-
-    public Language saveLanguage(String iso) {
-        Map<String, String> translations = new HashMap<>();
-        translations.put(DBIso.ISO_EN.getCode(), iso);
-        Language language = Language.builder()
-                .iso_639_1(iso)
-                .translations(translations)
-                .build();
-        return repository.saveLanguage(language);
-    }
-
 
     @Transactional
-    public void saveToDb(DictionariesData data) {
-        repository.saveGenres(data.genres());
-        repository.saveCareers(data.careers());
-        repository.saveCountries(data.countries());
-        repository.saveLanguages(data.languages());
+    public void saveAll(DictionariesData data) {
+        genreRepository.saveAll(data.genres());
+        countryRepository.saveAll(data.countries());
+        careerRepository.saveAll(data.careers());
+        languageRepository.saveAll(data.languages());
     }
 }

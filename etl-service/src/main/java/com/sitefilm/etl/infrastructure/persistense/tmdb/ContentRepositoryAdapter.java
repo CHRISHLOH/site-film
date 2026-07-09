@@ -42,6 +42,7 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
         INSERT INTO content_service.content_translations
         (content_id, locale, title, description, plot_summary)
         VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (content_id, locale) DO NOTHING
         """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -62,6 +63,7 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
         INSERT INTO content_service.content_translations
         (content_id, locale, title, description, plot_summary)
         VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT (content_id, locale) DO NOTHING
         """;
         jdbcTemplate.update(
                 sql,

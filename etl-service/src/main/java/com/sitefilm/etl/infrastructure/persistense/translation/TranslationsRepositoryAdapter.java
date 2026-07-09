@@ -84,6 +84,7 @@ public class TranslationsRepositoryAdapter implements TranslationRepositoryPort 
         String sql = """
                 INSERT INTO content_service.translation_process (content_id, content_type, field_name, original_text, translated_text, source_code, target_code, translation_status)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT (content_id, content_type, field_name, source_code, target_code) DO NOTHING
                 """;
         jdbcTemplate.batchUpdate(
                 sql,

@@ -4,10 +4,7 @@ import lombok.*;
 
 import java.util.Map;
 
-@Data
-@ToString
-@Builder
-@NoArgsConstructor
+@Getter
 @AllArgsConstructor
 public class Genre {
     private Short id;

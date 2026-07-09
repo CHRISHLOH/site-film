@@ -6,8 +6,12 @@ import com.sitefilm.etl.domain.model.content.Details;
 import com.sitefilm.etl.domain.model.content.enums.AgeRating;
 import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
+import com.sitefilm.etl.domain.model.dictionaries.Country;
+import com.sitefilm.etl.domain.model.dictionaries.Genre;
+import com.sitefilm.etl.domain.model.dictionaries.Language;
 
 import java.util.List;
+import java.util.Set;
 
 public record RawContentData(
         String originalTitle,
@@ -18,8 +22,8 @@ public record RawContentData(
         AgeRating ageRating,
         List<DataContentTranslation> translations,
         Details details,
-        List<Integer> genreExternalIds,
-        List<String> countryIsoCodes,
-        List<String> languageIsoCodes,
+        Set<Genre> genreExternalIds,
+        Set<Country> countryIsoCodes,
+        Set<Language> languageIsoCodes,
         CreditsImported credits
 ) {}

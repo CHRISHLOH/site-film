@@ -6,7 +6,7 @@ import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonTranslationRow;
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +30,7 @@ public class PersonPersistenceFallbackService {
     public void saveOnePersonSafely(Person person, Map<Long, Person> personMap, List<Long> externalIds) {
         try{
             repository.saveOnePerson(person);
-        } catch (DataIntegrityViolationException e1) {
+        } catch (DataAccessException e1) {
             personMap.remove(person.getExternalId());
             externalIds.remove(person.getExternalId());
             failedRecordsRepository.saveFailedRecord(
@@ -43,7 +43,7 @@ public class PersonPersistenceFallbackService {
     public void saveOnePersonTranslationSafely(PersonTranslationRow translationRow, List<PersonIds> personsWithId) {
         try {
             repository.saveOnePersonTranslation(translationRow);
-        } catch (DataIntegrityViolationException e1){
+        } catch (DataAccessException e1){
             failedRecordsRepository.saveFailedRecord(
                     failedRecordFactory.getSavePersonTranslationFailedRecord(translationRow, personsWithId, e1)
             );

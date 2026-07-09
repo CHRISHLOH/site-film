@@ -12,9 +12,9 @@ import java.util.stream.Stream;
 
 @Component
 public class RelationshipsAggregator {
-    public RelationshipsAggregatedData aggregatedData(List<ContentGenre> contentGenres,
-                                                      List<ContentCountry> contentCountries,
-                                                      List<ContentLanguage> contentLanguages,
+    public RelationshipsAggregatedData aggregatedData(Set<ContentGenre> contentGenres,
+                                                      Set<Short> contentCountries,
+                                                      Set<Short> contentLanguages,
                                                       Set<Person> persons,
                                                       Long id,
                                                       Map<Long, List<PersonRole>> personMovieRoles) {
@@ -22,10 +22,10 @@ public class RelationshipsAggregator {
                 cg -> new ContentGenre(id, cg.genreId(), cg.displayOrder())
         ).toList();
         List<ContentCountry> contentCountriesRes = contentCountries.stream().map(
-                cc -> new ContentCountry(id, cc.countryId())
+                cc -> new ContentCountry(id, cc)
         ).toList();
         List<ContentLanguage> contentLanguagesRes = contentLanguages.stream().map(
-                cl -> new ContentLanguage(id, cl.languageId())
+                cl -> new ContentLanguage(id, cl)
         ).toList();
 
         List<ContentPerson> contentPersonList = persons.stream()

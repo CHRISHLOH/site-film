@@ -1,5 +1,9 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.mapper;
 
+import com.sitefilm.etl.domain.model.dictionaries.Country;
+import com.sitefilm.etl.domain.model.dictionaries.Genre;
+import com.sitefilm.etl.domain.model.dictionaries.Language;
+import com.sitefilm.etl.domain.model.locale.DBIso;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.model.content.MovieDetails;
@@ -16,6 +20,9 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.validator.ValidatedMovie;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class TmdbMovieMapper {
@@ -31,9 +38,9 @@ public class TmdbMovieMapper {
         List<DataContentTranslation> translations = translationMovieMapper.aggregate(
                 movie.contentTranslations().getContentTranslations(), movie.title(), movie.overview());
         MovieDetails movieDetails = mapMovieDetails(movie);
-        List<Integer> genres = genresReferenceMapping(movie.genres());
-        List<String> countries = countriesReferenceMapping(movie.countries());
-        List<String> spokenLanguages = languagesReferenceMapping(movie.spokenLanguages());
+        Set<Genre> genres = genresReferenceMapping(movie.genres());
+        Set<Country> countries = countriesReferenceMapping(movie.countries());
+        Set<Language> spokenLanguages = languagesReferenceMapping(movie.spokenLanguages());
         List<Cast> cast = mapCast(movie.persons().getCast());
         List<Crew> crew = mapCrew(movie.persons().getCrew());
         CreditsImported credits = new CreditsImported(cast, crew);
@@ -53,16 +60,26 @@ public class TmdbMovieMapper {
         );
     }
 
-    private List<Integer> genresReferenceMapping(List<GenreDto> genres) {
-        return genres.stream().map(GenreDto::getExternal_id).toList();
+    private Set<Genre> genresReferenceMapping(Set<GenreDto> genres) {
+        return genres.stream().map(dto -> new Genre(
+                null,
+                dto.getExternal_id(),
+                Map.of(DBIso.ISO_EN.getCode(), dto.getName()))).collect(Collectors.toUnmodifiableSet());
     }
 
-    private List<String> countriesReferenceMapping(List<RelationshipsCountryDto> countries) {
-        return countries.stream().map(RelationshipsCountryDto::iso3166_1).toList();
+    private Set<Country> countriesReferenceMapping(Set<RelationshipsCountryDto> countries) {
+        return countries.stream().map(dto -> new Country(
+                null,
+                dto.iso3166_1(),
+                Map.of(DBIso.ISO_EN.getCode(), dto.name()))).collect(Collectors.toUnmodifiableSet());
     }
 
-    private List<String> languagesReferenceMapping(List<LanguageResponseDto> languages) {
-        return languages.stream().map(LanguageResponseDto::getIso_639_1).toList();
+    private Set<Language> languagesReferenceMapping(Set<LanguageResponseDto> languages) {
+        return languages.stream().map(dto -> new Language(
+                null,
+                dto.getIso_639_1(),
+                Map.of(DBIso.ISO_EN.getCode(), dto.getName())
+        )).collect(Collectors.toUnmodifiableSet());
     }
 
     private MovieDetails mapMovieDetails(ValidatedMovie movie) {

@@ -48,6 +48,9 @@ public class TmdbPersonAdapter implements PersonProviderPort {
                 )
                 .toList();
         log.info("Загруз инфо о персонах");
+        if (personIds.isEmpty()) {
+            return Collections.emptyList();
+        }
         List<CompletableFuture<Optional<PersonDetailsResponseDto>>> futures = personIds.stream()
                 .map(this::loadPerson)
                 .toList();

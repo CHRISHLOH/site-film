@@ -17,9 +17,9 @@ public class ContentMapper {
                 .externalId(data.externalId())
                 .source(data.source())
                 .translations(data.translations())
-                .genres(Collections.emptyList())
-                .countries(Collections.emptyList())
-                .spokenLanguages(Collections.emptyList())
+                .genres(Collections.emptySet())
+                .countries(Collections.emptySet())
+                .spokenLanguages(Collections.emptySet())
                 .details(data.details())
                 .build();
     }

@@ -5,9 +5,8 @@ import lombok.*;
 
 import java.util.Map;
 
-@Data
-@ToString
-@Builder
+@Getter
+@AllArgsConstructor
 public class Career{
     private Short id;
     private CareerType type;

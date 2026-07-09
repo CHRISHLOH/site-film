@@ -1,12 +1,12 @@
 package com.sitefilm.etl.domain.model.dictionaries;
 
-import lombok.Builder;
-import lombok.Data;
+import lombok.*;
 
 import java.util.Map;
 
-@Data
-@Builder
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
 public class Country{
     private Short id;
     private String iso_3166_1;

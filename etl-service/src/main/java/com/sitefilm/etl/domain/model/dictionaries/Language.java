@@ -1,12 +1,12 @@
 package com.sitefilm.etl.domain.model.dictionaries;
 
-import lombok.Builder;
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 import java.util.Map;
 
-@Data
-@Builder
+@Getter
+@AllArgsConstructor
 public class Language{
     private Short id;
     private String iso_639_1;

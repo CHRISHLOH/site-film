@@ -4,6 +4,7 @@ import com.sitefilm.etl.domain.model.dictionaries.Career;
 import com.sitefilm.etl.domain.model.dictionaries.Country;
 import com.sitefilm.etl.domain.model.dictionaries.Genre;
 import com.sitefilm.etl.domain.model.dictionaries.Language;
+import com.sitefilm.etl.domain.model.locale.DBIso;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CareerImported;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CountryImported;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.GenreImported;
@@ -22,12 +23,7 @@ public class DictionaryMapper {
         Map<Integer, Genre> finalMap = new HashMap<>();
         for (GenreImported dto : importedGenres) {
             finalMap
-                    .computeIfAbsent(dto.externalId(), extId -> {
-                        Genre g = new Genre();
-                        g.setExternalId(extId);
-                        g.setTranslations(new HashMap<>());
-                        return g;
-                    })
+                    .computeIfAbsent(dto.externalId(), extId -> new Genre(null, extId, new HashMap<>()))
                     .getTranslations()
                     .put(localeMapping(dto.language()), dto.name());
         }
@@ -36,30 +32,21 @@ public class DictionaryMapper {
 
     public List<Career> careerMapping(List<CareerImported> importedCareers) {
         return importedCareers.stream().map(dto ->
-                Career.builder()
-                        .type(dto.type())
-                        .translations(dto.translations())
-                        .build()
+                new Career(null, dto.type(), dto.translations())
         ).toList();
     }
 
     public List<Country> countryMapping(List<CountryImported> importedCountries) {
         return importedCountries.stream().map(dto ->
-                    Country.builder()
-                            .iso_3166_1(dto.iso_3166_1())
-                            .translations(dto.translations())
-                            .build()
+                    new Country(null, dto.iso_3166_1(), dto.translations())
                 ).toList();
     }
 
     public List<Language> languageMapping(List<LanguageImported> importedLanguages) {
         return importedLanguages.stream().map(dto -> {
             Map<String, String> translations = new HashMap<>();
-            translations.put("en-EN", dto.english_name());
-            return Language.builder()
-                    .iso_639_1(dto.iso_639_1())
-                    .translations(translations)
-                    .build();
+            translations.put(DBIso.ISO_EN.getCode(), dto.english_name());
+            return new Language(null, dto.iso_639_1(), translations);
         }).toList();
     }
 

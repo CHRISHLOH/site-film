@@ -2,13 +2,15 @@ package com.sitefilm.etl.application.mapper.tmdb;
 
 import com.sitefilm.etl.application.cache.DictionaryRegistry;
 import com.sitefilm.etl.domain.model.content.Content;
-import com.sitefilm.etl.domain.model.ref.ContentCountry;
+import com.sitefilm.etl.domain.model.dictionaries.Country;
+import com.sitefilm.etl.domain.model.dictionaries.Genre;
+import com.sitefilm.etl.domain.model.dictionaries.Language;
 import com.sitefilm.etl.domain.model.ref.ContentGenre;
-import com.sitefilm.etl.domain.model.ref.ContentLanguage;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class ContentReferencesResolver {
@@ -19,25 +21,25 @@ public class ContentReferencesResolver {
     }
 
     public Content resolveReferences(Content content,
-                                     List<Integer> genreExternalIds,
-                                     List<String> countryIsoCodes,
-                                     List<String> languageIsoCodes) {
-        List<ContentGenre> contentGenres = genresRefMapping(genreExternalIds);
-        List<ContentCountry> contentCountries = countriesRefMapping(countryIsoCodes);
-        List<ContentLanguage> contentLanguages = spokenLanguagesRefMapping(languageIsoCodes);
+                                     Set<Genre> genreExternalIds,
+                                     Set<Country> countryIsoCodes,
+                                     Set<Language> languageIsoCodes) {
+        Set<ContentGenre> contentGenres = genresRefMapping(genreExternalIds);
+        Set<Short> contentCountries = countriesRefMapping(countryIsoCodes);
+        Set<Short> contentLanguages = spokenLanguagesRefMapping(languageIsoCodes);
         content.setGenres(contentGenres);
         content.setCountries(contentCountries);
         content.setSpokenLanguages(contentLanguages);
         return content;
     }
 
-    private List<ContentGenre> genresRefMapping(List<Integer> genreIds) {
-        List<ContentGenre> result = new ArrayList<>(genreIds.size());
+    private Set<ContentGenre> genresRefMapping(Set<Genre> genres) {
+        Set<ContentGenre> result = new HashSet<>(genres.size());
         short order = 1;
-        for (Integer id : genreIds) {
+        for (Genre genre : genres) {
             ContentGenre contentGenre = new ContentGenre(
                     null,
-                    cache.getGenre(id).getId(),
+                    cache.getGenre(genre).getId(),
                     order++
             );
             result.add(contentGenre);
@@ -45,15 +47,15 @@ public class ContentReferencesResolver {
         return result;
     }
 
-    private List<ContentCountry> countriesRefMapping(List<String> countryIds) {
-        return countryIds.stream().map(country ->
-                new ContentCountry(null, cache.getCountry(country).getId())
-            ).toList();
+    private Set<Short> countriesRefMapping(Set<Country> countries) {
+        return countries.stream().map(country ->
+              cache.getCountry(country).getId()
+            ).collect(Collectors.toSet());
     }
 
-    private List<ContentLanguage> spokenLanguagesRefMapping(List<String> languages) {
+    private Set<Short> spokenLanguagesRefMapping(Set<Language> languages) {
         return languages.stream().map(language ->
-            new ContentLanguage(null, cache.getLanguage(language).getId())
-        ).toList();
+            cache.getLanguage(language).getId()
+        ).collect(Collectors.toSet());
     }
 }

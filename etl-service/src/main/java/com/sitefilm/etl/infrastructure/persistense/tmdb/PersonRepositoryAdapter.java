@@ -41,7 +41,7 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
         return new HashSet<>(result);
     }
 
-    public void savePerson(List<Person> persons) {
+    public void savePersons(List<Person> persons) {
         String sql = """
                 INSERT INTO content_service.persons(
                     original_name, birth_date, death_date, gender,

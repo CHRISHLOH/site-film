@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.List;
+import java.util.Set;
 
 @Component
 public class TmdbMovieValidator {
@@ -34,17 +34,17 @@ public class TmdbMovieValidator {
         if (status == null || status.isBlank()) {
             status = null;
         }
-        List<GenreDto> genres = movie.getGenres();
+        Set<GenreDto> genres = movie.getGenres();
         if(genres == null || genres.isEmpty()) {
-            genres = Collections.emptyList();
+            genres = Collections.emptySet();
         }
-        List<RelationshipsCountryDto> countries =  movie.getCountries();
+        Set<RelationshipsCountryDto> countries =  movie.getCountries();
         if(countries == null || countries.isEmpty()) {
-            countries = Collections.emptyList();
+            countries = Collections.emptySet();
         }
-        List<LanguageResponseDto> spokenLanguages = movie.getSpokenLanguages();
+        Set<LanguageResponseDto> spokenLanguages = movie.getSpokenLanguages();
         if(spokenLanguages == null || spokenLanguages.isEmpty()) {
-            spokenLanguages = Collections.emptyList();
+            spokenLanguages = Collections.emptySet();
         }
         Long budget = movie.getBudget();
         LocalDate releaseDate =  movie.getReleaseDate();

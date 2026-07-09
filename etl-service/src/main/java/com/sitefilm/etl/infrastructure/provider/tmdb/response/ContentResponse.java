@@ -1,12 +1,12 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response;
 
-import java.util.List;
+import java.util.Set;
 
 public interface ContentResponse {
     Long getExternalId();
     String getOriginalTitle();
     String getStatus();
-    List<GenreDto> getGenres();
-    List<RelationshipsCountryDto> getCountries();
+    Set<GenreDto> getGenres();
+    Set<RelationshipsCountryDto> getCountries();
     ContentTranslations getContentTranslations();
 }

@@ -1,8 +1,6 @@
 package com.sitefilm.etl.domain.model.content;
 
-import com.sitefilm.etl.domain.model.ref.ContentCountry;
 import com.sitefilm.etl.domain.model.ref.ContentGenre;
-import com.sitefilm.etl.domain.model.ref.ContentLanguage;
 import com.sitefilm.etl.domain.model.content.enums.AgeRating;
 import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
@@ -11,9 +9,13 @@ import lombok.*;
 
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Set;
 
-@Data
+@Getter
+@Setter
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class Content {
     private Long id;
     private String originalTitle;
@@ -23,9 +25,9 @@ public class Content {
     private Long externalId;
     private Source source;
     private List<DataContentTranslation> translations;
-    private List<ContentGenre> genres;
-    private List<ContentCountry> countries;
-    private List<ContentLanguage> spokenLanguages;
+    private Set<ContentGenre> genres;
+    private Set<Short> countries;
+    private Set<Short> spokenLanguages;
     private Details details;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;

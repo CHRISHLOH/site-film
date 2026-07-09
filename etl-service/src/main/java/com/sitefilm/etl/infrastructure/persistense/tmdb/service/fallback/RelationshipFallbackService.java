@@ -8,6 +8,7 @@ import com.sitefilm.etl.domain.model.ref.ContentPerson;
 import com.sitefilm.etl.domain.port.repository.RelationshipsRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,7 +30,7 @@ public class RelationshipFallbackService {
     public void saveOneCountrySafely(ContentCountry contentCountry) {
         try{
             repository.saveOneCountry(contentCountry);
-        } catch (DataIntegrityViolationException ex){
+        } catch (DataAccessException ex){
             FailedRecord fr = failedRecordFactory.getContentCountryFailedRecord(contentCountry, ex);
             failedRecordsRepository.saveFailedRecord(fr);
         }
@@ -39,7 +40,7 @@ public class RelationshipFallbackService {
     public void saveOneGenreSafely(ContentGenre contentGenre) {
         try{
             repository.saveOneGenre(contentGenre);
-        } catch (DataIntegrityViolationException ex){
+        } catch (DataAccessException ex){
             FailedRecord fr = failedRecordFactory.getContentGenreFailedRecord(contentGenre, ex);
             failedRecordsRepository.saveFailedRecord(fr);
         }
@@ -49,7 +50,7 @@ public class RelationshipFallbackService {
     public void saveOneLanguageSafely(ContentLanguage contentLanguage) {
         try{
             repository.saveOneLanguage(contentLanguage);
-        } catch (DataIntegrityViolationException ex){
+        } catch (DataAccessException ex){
             FailedRecord fr = failedRecordFactory.getContentLanguageFailedRecord(contentLanguage, ex);
             failedRecordsRepository.saveFailedRecord(fr);
         }

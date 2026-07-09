@@ -2,8 +2,6 @@ package com.sitefilm.etl.infrastructure.persistense.tmdb.service;
 
 import com.sitefilm.etl.domain.model.person.Person;
 import com.sitefilm.etl.domain.port.repository.PersonRepositoryPort;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonTranslationRow;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.fallback.PersonPersistenceFallbackService;
@@ -27,7 +25,7 @@ public class PersonSaveService {
     @Transactional
     protected void savePersonSafely(List<Person> persons, Map<Long, Person> personMap, List<Long> externalIds) {
         try{
-            repository.savePerson(persons);
+            repository.savePersons(persons);
         } catch (DataIntegrityViolationException e) {
             for(Person person : persons){
                 fallbackService.saveOnePersonSafely(person, personMap, externalIds);
