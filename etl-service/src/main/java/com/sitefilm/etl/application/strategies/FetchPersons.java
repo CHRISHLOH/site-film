@@ -4,10 +4,12 @@ import com.sitefilm.etl.application.aggregator.RoleCollector;
 import com.sitefilm.etl.application.mapper.tmdb.PersonMapper;
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
 import com.sitefilm.etl.domain.model.person.Person;
+import com.sitefilm.etl.domain.model.provider.ProviderCredits;
+import com.sitefilm.etl.domain.model.provider.ProviderPerson;
+import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import com.sitefilm.etl.domain.port.api.PersonProviderPort;
 import com.sitefilm.etl.domain.port.repository.PersonRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.*;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -31,7 +33,7 @@ public class FetchPersons implements LoadStep {
 
     @Override
     public ContentLoadContext execute(ContentLoadContext context) {
-        CreditsImported credits = context.credits();
+        ProviderCredits credits = context.credits();
         List<Long> allExternalIds = personMapper.concatPersons(credits);
 
         List<PersonIds> existing = personRepositoryAdapter.getPersonsWithId(allExternalIds);
@@ -39,10 +41,10 @@ public class FetchPersons implements LoadStep {
                 .map(PersonIds::external_id)
                 .collect(Collectors.toSet());
 
-        List<RawPersonData> fetched = tmdbPersonAdapter.fetchCast(credits, existingExternalIds);
+        List<ProviderPerson> fetched = tmdbPersonAdapter.fetchPersons(credits, existingExternalIds);
         List<Person> newPersons = personMapper.aggregateToDomain(fetched);
 
-        Map<Long, List<PersonRole>> pmr = roleCollector.collectRoles(credits);
+        Map<Long, List<ProviderRole>> pmr = roleCollector.collectRoles(credits);
 
         return context.withFetchedPersons(pmr, newPersons, existing);
     }

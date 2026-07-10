@@ -1,14 +1,14 @@
 package com.sitefilm.etl.application.mapper.tmdb;
 
 import com.sitefilm.etl.domain.model.content.Content;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
+import com.sitefilm.etl.domain.model.provider.ProviderContent;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 
 @Component
 public class ContentMapper {
-    public Content aggregateToDomain(RawContentData data) {
+    public Content aggregateToDomain(ProviderContent data) {
         return Content.builder()
                 .originalTitle(data.originalTitle())
                 .contentType(data.contentType())

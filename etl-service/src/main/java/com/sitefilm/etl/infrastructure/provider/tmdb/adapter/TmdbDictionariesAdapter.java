@@ -1,9 +1,9 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CareerImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CountryImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.GenreImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.LanguageImported;
+import com.sitefilm.etl.domain.model.provider.ProviderCareer;
+import com.sitefilm.etl.domain.model.provider.ProviderCountry;
+import com.sitefilm.etl.domain.model.provider.ProviderGenre;
+import com.sitefilm.etl.domain.model.provider.ProviderLanguage;
 import com.sitefilm.etl.domain.port.api.DictionariesProviderPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.CareerResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.CountryResponseDto;
@@ -27,7 +27,7 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
     }
 
     @Override
-    public List<GenreImported> fetchGenres() {
+    public List<ProviderGenre> fetchGenres() {
         return Stream.of(
                         LANGUAGES.stream().map(
                                 locale -> {
@@ -46,7 +46,7 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
                 )
                 .flatMap(s -> s)
                 .flatMap(r -> r.getGenres().stream())
-                .map(genreDto -> new GenreImported(
+                .map(genreDto -> new ProviderGenre(
                         genreDto.getExternal_id(),
                         genreDto.getName(),
                         genreDto.getLanguage()
@@ -55,10 +55,10 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
     }
 
     @Override
-    public List<CareerImported> fetchCareers() {
+    public List<ProviderCareer> fetchCareers() {
         List<CareerResponseDto> careerResponseDtoList = dictionariesTmdbClient.getCareers();
         Set<String> seen = new HashSet<>();
-        Set<CareerImported> result = new HashSet<>();
+        Set<ProviderCareer> result = new HashSet<>();
         for (CareerResponseDto dto : careerResponseDtoList) {
             CareerType type = CareerType.fromTmdb(dto.getDepartment());
             for (String job : dto.getJobs()) {
@@ -66,7 +66,7 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
                 if (seen.add(key)) {
                     Map<String, String> translations = new HashMap<>();
                     translations.put("en-US", job );
-                    CareerImported career = new CareerImported(
+                    ProviderCareer career = new ProviderCareer(
                             type,
                             translations
                     );
@@ -78,19 +78,19 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
     }
 
     @Override
-    public List<CountryImported> fetchCountries() {
+    public List<ProviderCountry> fetchCountries() {
         List<List<CountryResponseDto>> tmdbList = LOCALES.stream().map(locales -> {
             List<CountryResponseDto> countryResponseDtoList = dictionariesTmdbClient.getCountries(locales);
             countryResponseDtoList.forEach(countryResponseDto -> countryResponseDto.setLocale(locales));
             return countryResponseDtoList;
         }).toList();
 
-        Map<String, CountryImported> finalMap= new HashMap<>();
+        Map<String, ProviderCountry> finalMap= new HashMap<>();
 
         for(List<CountryResponseDto> countryResponseDtoList : tmdbList) {
             for(CountryResponseDto countryResponseDto : countryResponseDtoList) {
                 finalMap.computeIfAbsent(countryResponseDto.getIso_3166_1(),
-                        code -> new CountryImported(
+                        code -> new ProviderCountry(
                                 code,
                                 new HashMap<>()
                         )
@@ -101,11 +101,11 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
     }
 
     @Override
-    public List<LanguageImported> fetchLanguages() {
+    public List<ProviderLanguage> fetchLanguages() {
         List<LanguageResponseDto> languageResponseDtoList = dictionariesTmdbClient.getLanguages();
         return languageResponseDtoList.stream()
                 .map(dto ->
-                        new LanguageImported(
+                        new ProviderLanguage(
                                 dto.getIso_639_1(),
                                 dto.getEnglishName(),
                                 dto.getName()))

@@ -3,7 +3,11 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 import com.sitefilm.etl.application.ex.PersonNotFoundException;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.*;
+import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawPersonData;
+import com.sitefilm.etl.domain.model.provider.ProviderCast;
+import com.sitefilm.etl.domain.model.provider.ProviderCredits;
+import com.sitefilm.etl.domain.model.provider.ProviderCrew;
+import com.sitefilm.etl.domain.model.provider.ProviderPerson;
 import com.sitefilm.etl.domain.port.api.PersonProviderPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.client.RateLimitedTmdbClient;
 import com.sitefilm.etl.infrastructure.provider.tmdb.mapper.TmdbPersonMapper;
@@ -37,10 +41,10 @@ public class TmdbPersonAdapter implements PersonProviderPort {
 
 
     @Override
-    public List<RawPersonData> fetchCast(CreditsImported credits, Set<Long> existPersonIds) {
+    public List<ProviderPerson> fetchPersons(ProviderCredits credits, Set<Long> existPersonIds) {
         List<Long> personIds = Stream.concat(
-                        credits.cast().stream().map(Cast::externalId),
-                        credits.crew().stream().map(Crew::externalId)
+                        credits.cast().stream().map(ProviderCast::externalId),
+                        credits.crew().stream().map(ProviderCrew::externalId)
                 )
                 .distinct()
                 .filter(personId ->
@@ -58,7 +62,24 @@ public class TmdbPersonAdapter implements PersonProviderPort {
                 .map(CompletableFuture::join)
                 .flatMap(Optional::stream)
                 .toList();
-        return mapper.castMapping(personCastDto);
+        List<RawPersonData> rawPersons = mapper.castMapping(personCastDto);
+        return toProviderPersons(rawPersons);
+    }
+
+    private List<ProviderPerson> toProviderPersons(List<RawPersonData> rawPersons) {
+        return rawPersons.stream()
+                .map(raw -> new ProviderPerson(
+                        raw.getName(),
+                        raw.getBirthDate(),
+                        raw.getDeathDate(),
+                        raw.getGender(),
+                        raw.getBirthPlace(),
+                        raw.getKnownAs(),
+                        raw.getExternalId(),
+                        raw.getSource(),
+                        raw.getPersonTranslations()
+                ))
+                .toList();
     }
 
     private CompletableFuture<Optional<PersonDetailsResponseDto>> loadPerson(Long personId) {

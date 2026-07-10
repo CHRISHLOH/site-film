@@ -1,15 +1,15 @@
 package com.sitefilm.etl.domain.port.api;
 
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CareerImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CountryImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.GenreImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.LanguageImported;
+import com.sitefilm.etl.domain.model.provider.ProviderCareer;
+import com.sitefilm.etl.domain.model.provider.ProviderCountry;
+import com.sitefilm.etl.domain.model.provider.ProviderGenre;
+import com.sitefilm.etl.domain.model.provider.ProviderLanguage;
 
 import java.util.List;
 
 public interface DictionariesProviderPort {
-    List<GenreImported> fetchGenres();
-    List<CareerImported> fetchCareers();
-    List<CountryImported> fetchCountries();
-    List<LanguageImported> fetchLanguages();
+    List<ProviderGenre> fetchGenres();
+    List<ProviderCareer> fetchCareers();
+    List<ProviderCountry> fetchCountries();
+    List<ProviderLanguage> fetchLanguages();
 }

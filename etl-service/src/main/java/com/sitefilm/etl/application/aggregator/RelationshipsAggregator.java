@@ -1,7 +1,7 @@
 package com.sitefilm.etl.application.aggregator;
 
 import com.sitefilm.etl.domain.model.person.Person;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.PersonRole;
+import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import com.sitefilm.etl.domain.model.ref.*;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +17,7 @@ public class RelationshipsAggregator {
                                                        Set<Short> contentLanguages,
                                                        Set<Person> persons,
                                                        Long id,
-                                                       Map<Long, List<PersonRole>> personMovieRoles) {
+                                                       Map<Long, List<ProviderRole>> personMovieRoles) {
         List<ContentGenre> contentGenresRes = contentGenres.stream().map(
                 cg -> new ContentGenre(id, cg.genreId(), cg.displayOrder())
         ).toList();
@@ -30,7 +30,7 @@ public class RelationshipsAggregator {
 
         List<ContentPerson> contentPersonList = persons.stream()
                 .flatMap(person -> {
-                    List<PersonRole> roles = personMovieRoles.get(person.getExternalId());
+                    List<ProviderRole> roles = personMovieRoles.get(person.getExternalId());
                     if (roles == null || roles.isEmpty()) return Stream.empty();
                     return roles.stream().map(role -> new ContentPerson(
                             id,

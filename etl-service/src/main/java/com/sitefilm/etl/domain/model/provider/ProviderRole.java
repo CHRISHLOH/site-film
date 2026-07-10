@@ -1,11 +1,12 @@
-package com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported;
+package com.sitefilm.etl.domain.model.provider;
 
 import com.sitefilm.etl.domain.model.enums.MovieRoleType;
 
-public record PersonRole(
+public record ProviderRole(
         Long externalId,
         MovieRoleType type,
         Short order,
         String character,
         Short careerId
-) {}
+) {
+}

@@ -1,6 +1,10 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
 import com.sitefilm.etl.application.model.enums.LoadContentType;
+import com.sitefilm.etl.domain.model.provider.ProviderContent;
+import com.sitefilm.etl.domain.model.provider.ProviderCredits;
+import com.sitefilm.etl.domain.model.provider.ProviderCast;
+import com.sitefilm.etl.domain.model.provider.ProviderCrew;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieIdDto;
 import com.sitefilm.etl.domain.port.api.ContentProviderPort;
@@ -28,10 +32,29 @@ public class TmdbMovieAdapter implements ContentProviderPort {
     }
 
     @Override
-    public RawContentData fetchDetails(Long externalId) {
+    public ProviderContent fetchDetails(Long externalId) {
         MovieDetailsResponseDto movie = coreTmdbClient.loadMovieDetails(externalId);
         ValidatedMovie validatedMovie = validator.validateResponseAndGet(movie);
-        return movieMapper.fetchDetails(validatedMovie);
+        RawContentData raw = movieMapper.fetchDetails(validatedMovie);
+        return toProviderContent(raw);
+    }
+
+    private ProviderContent toProviderContent(RawContentData raw) {
+        ProviderCredits credits = new ProviderCredits(
+                raw.credits().cast().stream()
+                        .map(c -> new ProviderCast(c.externalId(), c.character(), c.order()))
+                        .toList(),
+                raw.credits().crew().stream()
+                        .map(c -> new ProviderCrew(c.externalId(), c.department(), c.job()))
+                        .toList()
+        );
+        return new ProviderContent(
+                raw.originalTitle(), raw.contentType(), raw.status(),
+                raw.externalId(), raw.source(), raw.ageRating(),
+                raw.translations(), raw.details(),
+                raw.genreExternalIds(), raw.countryIsoCodes(), raw.languageIsoCodes(),
+                credits
+        );
     }
 
     @Override

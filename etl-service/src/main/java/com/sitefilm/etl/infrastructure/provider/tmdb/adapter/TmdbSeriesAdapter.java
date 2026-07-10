@@ -1,8 +1,8 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
 import com.sitefilm.etl.application.model.enums.LoadContentType;
+import com.sitefilm.etl.domain.model.provider.ProviderContent;
 import com.sitefilm.etl.domain.port.api.ContentProviderPort;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -10,7 +10,7 @@ import java.util.List;
 @Component
 public class TmdbSeriesAdapter implements ContentProviderPort {
     @Override
-    public RawContentData fetchDetails(Long externalId) {
+    public ProviderContent fetchDetails(Long externalId) {
         return null;
     }
 

@@ -1,10 +1,10 @@
 package com.sitefilm.etl.application.mapper.tmdb;
 
 import com.sitefilm.etl.domain.model.person.Person;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Cast;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CreditsImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Crew;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawPersonData;
+import com.sitefilm.etl.domain.model.provider.ProviderCast;
+import com.sitefilm.etl.domain.model.provider.ProviderCredits;
+import com.sitefilm.etl.domain.model.provider.ProviderCrew;
+import com.sitefilm.etl.domain.model.provider.ProviderPerson;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -12,26 +12,26 @@ import java.util.stream.Stream;
 
 @Component
 public class PersonMapper {
-    public List<Person> aggregateToDomain(List<RawPersonData> importedPerson) {
+    public List<Person> aggregateToDomain(List<ProviderPerson> importedPerson) {
         return importedPerson.stream().map(personImportDto ->
                 Person.builder()
-                        .name(personImportDto.getName())
-                        .birthDate(personImportDto.getBirthDate())
-                        .deathDate(personImportDto.getDeathDate())
-                        .gender(personImportDto.getGender())
-                        .birthPlace(personImportDto.getBirthPlace())
-                        .knownAs(personImportDto.getKnownAs())
+                        .name(personImportDto.name())
+                        .birthDate(personImportDto.birthDate())
+                        .deathDate(personImportDto.deathDate())
+                        .gender(personImportDto.gender())
+                        .birthPlace(personImportDto.birthPlace())
+                        .knownAs(personImportDto.knownAs())
                         .photoUrl(null)
-                        .externalId(personImportDto.getExternalId())
-                        .source(personImportDto.getSource())
-                        .personTranslation(personImportDto.getPersonTranslations())
+                        .externalId(personImportDto.externalId())
+                        .source(personImportDto.source())
+                        .personTranslation(personImportDto.personTranslations())
                         .build()).toList();
     }
 
-    public List<Long> concatPersons(CreditsImported credits) {
+    public List<Long> concatPersons(ProviderCredits credits) {
         return Stream.concat(
-                        credits.cast().stream().map(Cast::externalId),
-                        credits.crew().stream().map(Crew::externalId)
+                        credits.cast().stream().map(ProviderCast::externalId),
+                        credits.crew().stream().map(ProviderCrew::externalId)
                 )
                 .distinct()
                 .toList();

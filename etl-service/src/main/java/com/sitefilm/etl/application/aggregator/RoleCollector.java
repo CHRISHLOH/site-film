@@ -5,10 +5,10 @@ import com.sitefilm.etl.domain.model.dictionaries.Career;
 import com.sitefilm.etl.domain.model.enums.MovieRoleType;
 import com.sitefilm.etl.domain.model.locale.DBIso;
 import com.sitefilm.etl.domain.model.person.CareerType;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Cast;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CreditsImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Crew;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.PersonRole;
+import com.sitefilm.etl.domain.model.provider.ProviderCast;
+import com.sitefilm.etl.domain.model.provider.ProviderCredits;
+import com.sitefilm.etl.domain.model.provider.ProviderCrew;
+import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -24,24 +24,24 @@ public class RoleCollector {
         this.dictionaryRegistry = dictionaryRegistry;
     }
 
-    public Map<Long, List<PersonRole>> collectRoles(CreditsImported credits) {
-        Map<Long, List<PersonRole>> rolesByPersonId = new HashMap<>();
-        for (Cast cast : credits.cast()) {
+    public Map<Long, List<ProviderRole>> collectRoles(ProviderCredits credits) {
+        Map<Long, List<ProviderRole>> rolesByPersonId = new HashMap<>();
+        for (ProviderCast cast : credits.cast()) {
             Career career = new Career(null, CareerType.ACTORS, Map.of(DBIso.ISO_EN.getCode(), "Actor"));
             rolesByPersonId
                     .computeIfAbsent(cast.externalId(), k -> new ArrayList<>())
-                    .add(new PersonRole(cast.externalId(),
+                    .add(new ProviderRole(cast.externalId(),
                             MovieRoleType.CAST,
                             cast.order(),
                             cast.character(),
                             dictionaryRegistry.getCareer(career).getId()
                     ));
         }
-        for (Crew crew : credits.crew()) {
+        for (ProviderCrew crew : credits.crew()) {
             Career career = new Career(null, CareerType.fromTmdb(crew.department()), Map.of(DBIso.ISO_EN.getCode(), crew.job()));
             rolesByPersonId
                     .computeIfAbsent(crew.externalId(), k -> new ArrayList<>())
-                    .add(new PersonRole(crew.externalId(),
+                    .add(new ProviderRole(crew.externalId(),
                             MovieRoleType.CREW,
                             null,
                             null,
