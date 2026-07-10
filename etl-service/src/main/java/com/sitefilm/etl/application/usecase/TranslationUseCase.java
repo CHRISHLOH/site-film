@@ -20,7 +20,7 @@ public class TranslationUseCase {
     private final Semaphore batchSemaphore = new Semaphore(1);
     private final Semaphore processSemaphore = new Semaphore(4);
     private final TranslationsRepositoryAdapter translationsRepositoryAdapter;
-    private final TranslationStatus raw = TranslationStatus.RAW;
+    private final TranslationStatus RAW = TranslationStatus.RAW;
     private final ExecutorService executorService;
     private final MachineTranslationAdapter  machineTranslationAdapter;
 
@@ -30,11 +30,12 @@ public class TranslationUseCase {
         this.machineTranslationAdapter = machineTranslationAdapter;
     }
 
-    @Scheduled(fixedRate = 1500000)
+    @Scheduled(fixedRate = 3000000)
     public void scheduleTranslationBatch() {
         if (!batchSemaphore.tryAcquire()) return;
-        List<TranslationProcess> list = translationsRepositoryAdapter.findByTranslationStatus(raw);
+        List<TranslationProcess> list = new ArrayList<>();
         try {
+            list = translationsRepositoryAdapter.findByTranslationStatus(RAW);
             if (list.isEmpty()) return;
             List<CompletableFuture<TranslationProcess>> futures = new ArrayList<>();
             for (TranslationProcess tp : list) {
@@ -48,7 +49,11 @@ public class TranslationUseCase {
                                         tp.getTargetCode()
                                 );
                                 tp.setTranslatedText(translatedText);
+                                tp.setTranslationStatus(TranslationStatus.LIBRE_TRANSLATE_SUCCESS);
                                 return tp;
+                            } catch (RuntimeException e) {
+                                 tp.setTranslationStatus(RAW);
+                                 return tp;
                             } finally {
                                 processSemaphore.release();
                             }
@@ -61,6 +66,7 @@ public class TranslationUseCase {
             translationsRepositoryAdapter.updateProcess(result);
         } catch (InterruptedException e) {
             if (!list.isEmpty()) {
+                list.forEach(tp -> tp.setTranslationStatus(RAW));
                 translationsRepositoryAdapter.updateStatus(list);
             }
             throw new RuntimeException(e);

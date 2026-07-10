@@ -6,8 +6,6 @@ spring:
     password: user
     driver-class-name: org.postgresql.Driver
     url: jdbc:postgresql://localhost:5432/site_film
-  jdbc:
-    core: DEBUG
   output:
     ansi:
       enabled: always
@@ -41,11 +39,8 @@ server:
 logging:
   level:
     org:
-      springframework:
-        jdbc:
-          core:
-            JdbcTemplate: DEBUG
-            StatementCreatorUtils: DEBUG
+      core:
+        JdbcTemplate: DEBUG
         web:
           client:
             RestClient: DEBUG
