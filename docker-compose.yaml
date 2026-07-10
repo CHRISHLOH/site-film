@@ -56,8 +56,8 @@ services:
     restart: always
 
   pgadmin:
-    container_name: my_pgadmin
-    image: dpage/pgadmin4:7.2
+    container_name: pgadmin
+    image: dpage/pgadmin4:latest
     environment:
       PGADMIN_DEFAULT_EMAIL: "galion.2000@yandex.ru"
       PGADMIN_DEFAULT_PASSWORD: "user"
