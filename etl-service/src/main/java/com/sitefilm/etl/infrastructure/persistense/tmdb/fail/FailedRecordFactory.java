@@ -12,8 +12,8 @@ import com.sitefilm.etl.domain.model.ref.ContentCountry;
 import com.sitefilm.etl.domain.model.ref.ContentGenre;
 import com.sitefilm.etl.domain.model.ref.ContentLanguage;
 import com.sitefilm.etl.domain.model.ref.ContentPerson;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonTranslationRow;
+import com.sitefilm.etl.domain.model.person.PersonIds;
+import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

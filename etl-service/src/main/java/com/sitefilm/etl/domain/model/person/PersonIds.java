@@ -1,4 +1,4 @@
-package com.sitefilm.etl.infrastructure.persistense.tmdb.row;
+package com.sitefilm.etl.domain.model.person;
 
 public record PersonIds(
         Long id,

@@ -3,7 +3,7 @@ package com.sitefilm.etl.application.strategies.context;
 import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.domain.model.person.Person;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
+import com.sitefilm.etl.domain.model.person.PersonIds;
 import com.sitefilm.etl.domain.model.provider.ProviderCredits;
 import com.sitefilm.etl.domain.model.provider.ProviderRole;
 

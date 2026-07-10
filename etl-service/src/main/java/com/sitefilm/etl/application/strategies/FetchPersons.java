@@ -9,7 +9,7 @@ import com.sitefilm.etl.domain.model.provider.ProviderPerson;
 import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import com.sitefilm.etl.domain.port.api.PersonProviderPort;
 import com.sitefilm.etl.domain.port.repository.PersonRepositoryPort;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
+import com.sitefilm.etl.domain.model.person.PersonIds;
 import org.springframework.stereotype.Component;
 
 import java.util.List;

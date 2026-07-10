@@ -1,8 +1,8 @@
 package com.sitefilm.etl.domain.port.repository;
 
 import com.sitefilm.etl.domain.model.person.Person;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonTranslationRow;
+import com.sitefilm.etl.domain.model.person.PersonIds;
+import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
 
 import java.util.List;
 

@@ -2,8 +2,8 @@ package com.sitefilm.etl.infrastructure.persistense.tmdb.service;
 
 import com.sitefilm.etl.domain.model.person.Person;
 import com.sitefilm.etl.domain.port.repository.PersonRepositoryPort;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonTranslationRow;
+import com.sitefilm.etl.domain.model.person.PersonIds;
+import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
