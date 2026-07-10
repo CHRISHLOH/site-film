@@ -10,7 +10,8 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Date;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
 
 @Repository
 public class PersonRepositoryAdapter implements PersonRepositoryPort {
@@ -23,22 +24,6 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
     ) {
         this.namedParameterJdbcTemplate = namedParameterJdbcTemplate;
         this.jdbcTemplate = jdbcTemplate;
-    }
-
-    public Set<Long> existPersons(List<Long> ids) {
-        if (ids == null || ids.isEmpty()) {
-            return Collections.emptySet();
-        }
-        List<Long> result = namedParameterJdbcTemplate.query(
-                """
-                SELECT external_id
-                FROM content_service.persons
-                WHERE external_id IN (:externalIds)
-                """,
-                new MapSqlParameterSource("externalIds", ids),
-                (rs, rowNum) -> rs.getLong("external_id")
-        );
-        return new HashSet<>(result);
     }
 
     public void savePersons(List<Person> persons) {
@@ -90,6 +75,9 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
     }
 
     public List<PersonIds> getPersonsWithId(List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyList();
+        }
         String sql = """
                 SELECT id, external_id
                 FROM content_service.persons

@@ -22,6 +22,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_genres(content_id, genre_id, display_order)
                 VALUES (?, ?, ?)
+                ON CONFLICT (content_id, genre_id) DO NOTHING
                 """;
         jdbcTemplate.batchUpdate(
             sql,
@@ -40,6 +41,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_countries(content_id, country_id)
                 VALUES (?, ?)
+                ON CONFLICT (content_id, country_id) DO NOTHING
                 """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -57,6 +59,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_languages(content_id, language_id)
                 VALUES (?, ?)
+                ON CONFLICT (content_id, language_id) DO NOTHING
                 """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -74,6 +77,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_persons(content_id, person_id, career_id, character_name, display_order_in_content)
                 VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (content_id, person_id, career_id) DO NOTHING
                 """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -94,6 +98,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_genres(content_id, genre_id, display_order)
                 VALUES (?, ?, ?)
+                ON CONFLICT (content_id, genre_id) DO NOTHING
                 """;
         jdbcTemplate.update(
                 sql,
@@ -110,6 +115,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_countries(content_id, country_id)
                 VALUES (?, ?)
+                ON CONFLICT (content_id, country_id) DO NOTHING
                 """;
         jdbcTemplate.update(
                 sql,
@@ -125,6 +131,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_languages(content_id, language_id)
                 VALUES (?, ?)
+                ON CONFLICT (content_id, language_id) DO NOTHING
                 """;
         jdbcTemplate.update(
                 sql,
@@ -140,6 +147,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
         String sql = """
                 INSERT INTO content_service.content_persons(content_id, person_id, career_id, character_name, display_order_in_content)
                 VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (content_id, person_id, career_id) DO NOTHING
                 """;
         jdbcTemplate.update(
                 sql,

@@ -21,7 +21,7 @@ public class PersistRelationships implements LoadStep {
     @Override
     public ContentLoadContext execute(ContentLoadContext context) {
         Content content = context.content();
-        RelationshipsAggregatedData relationshipsAggregatedData = relationshipsAggregator.aggregatedData(
+RelationshipsAggregatedData relationshipsAggregatedData = relationshipsAggregator.aggregatedData(
                 content.getGenres(),
                 content.getCountries(),
                 content.getSpokenLanguages(),

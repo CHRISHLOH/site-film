@@ -33,7 +33,7 @@ public class TmdbLoadContentUseCase {
                 try {
                     loadStrategy.loadContent(id, loadContentType);
                 } catch (RuntimeException e) {
-                    log.error(e.getMessage());
+                    log.error("Ошибка загрузки контента externalId={}", id, e);
                 }
             }
         }
@@ -48,7 +48,7 @@ public class TmdbLoadContentUseCase {
             try {
                 loadStrategy.loadContent(id,  loadContentType);
             } catch (RuntimeException e) {
-                log.error(e.getMessage());
+                log.error("Ошибка загрузки контента externalId={}", id, e);
             }
         }
     }

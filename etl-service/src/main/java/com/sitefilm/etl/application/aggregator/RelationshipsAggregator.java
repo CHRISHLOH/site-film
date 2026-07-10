@@ -13,11 +13,11 @@ import java.util.stream.Stream;
 @Component
 public class RelationshipsAggregator {
     public RelationshipsAggregatedData aggregatedData(Set<ContentGenre> contentGenres,
-                                                      Set<Short> contentCountries,
-                                                      Set<Short> contentLanguages,
-                                                      Set<Person> persons,
-                                                      Long id,
-                                                      Map<Long, List<PersonRole>> personMovieRoles) {
+                                                       Set<Short> contentCountries,
+                                                       Set<Short> contentLanguages,
+                                                       Set<Person> persons,
+                                                       Long id,
+                                                       Map<Long, List<PersonRole>> personMovieRoles) {
         List<ContentGenre> contentGenresRes = contentGenres.stream().map(
                 cg -> new ContentGenre(id, cg.genreId(), cg.displayOrder())
         ).toList();

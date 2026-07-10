@@ -6,6 +6,7 @@ import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonIds;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.row.PersonTranslationRow;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,9 @@ public class PersonPersistenceService {
     }
 
     public Set<Person> save(List<Person> persons) {
+        if (persons == null || persons.isEmpty()) {
+            return Collections.emptySet();
+        }
         Map<Long, Person> personMap = persons.stream().collect(Collectors.toMap(Person::getExternalId, person -> person));
         List<Long> externalIds = persons.stream().map(Person::getExternalId).collect(Collectors.toList());
         saveService.savePersonSafely(persons, personMap, externalIds);

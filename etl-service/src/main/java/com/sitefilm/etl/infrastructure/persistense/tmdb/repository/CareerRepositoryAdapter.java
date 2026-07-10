@@ -17,7 +17,7 @@ public class CareerRepositoryAdapter extends AbstractDictionaryRepository<Career
     private static final String UPSERT = """
         INSERT INTO content_service.careers(type, translations)
         VALUES (?, ?::jsonb)
-        ON CONFLICT ON CONSTRAINT uk_careers_type_translation
+        ON CONFLICT (type, translations->>'en-US')
         DO UPDATE SET translations = excluded.translations
     """;
 
