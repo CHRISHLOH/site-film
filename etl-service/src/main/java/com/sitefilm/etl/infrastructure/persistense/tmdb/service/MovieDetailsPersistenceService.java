@@ -36,14 +36,6 @@ public class MovieDetailsPersistenceService implements ContentDetailsPersistence
             failureRecordsRepository.saveFailedRecord(
                     failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
             );
-            MovieDetails nullMovieDetails = new MovieDetails(
-                    contentId,
-                    null,
-                    null,
-                    null,
-                    null
-            );
-            movieRepository.saveDetails(nullMovieDetails, contentId);
         }
     }
 }

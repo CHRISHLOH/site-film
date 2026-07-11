@@ -5,7 +5,6 @@ import com.sitefilm.etl.domain.port.repository.PersonRepositoryPort;
 import com.sitefilm.etl.domain.model.person.PersonIds;
 import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.fallback.PersonPersistenceFallbackService;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,31 +15,31 @@ import java.util.Map;
 public class PersonSaveService {
     private final PersonRepositoryPort repository;
     private final PersonPersistenceFallbackService fallbackService;
+    private final BatchFallbackHelper batchFallbackHelper;
 
-    public PersonSaveService(PersonRepositoryPort repository, PersonPersistenceFallbackService fallbackService) {
+    public PersonSaveService(PersonRepositoryPort repository,
+                             PersonPersistenceFallbackService fallbackService,
+                             BatchFallbackHelper batchFallbackHelper) {
         this.repository = repository;
         this.fallbackService = fallbackService;
+        this.batchFallbackHelper = batchFallbackHelper;
     }
 
     @Transactional
     protected void savePersonSafely(List<Person> persons, Map<Long, Person> personMap, List<Long> externalIds) {
-        try{
-            repository.savePersons(persons);
-        } catch (DataIntegrityViolationException e) {
-            for(Person person : persons){
-                fallbackService.saveOnePersonSafely(person, personMap, externalIds);
-            }
-        }
+        batchFallbackHelper.saveBatchWithFallback(
+                persons,
+                repository::savePersons,
+                person -> fallbackService.saveOnePersonSafely(person, personMap, externalIds)
+        );
     }
 
     @Transactional
     protected void saveTranslationSafely(List<PersonTranslationRow> translations, List<PersonIds> personsWithId) {
-        try {
-            repository.saveTranslation(translations);
-        } catch (DataIntegrityViolationException e) {
-            for (PersonTranslationRow t : translations){
-                fallbackService.saveOnePersonTranslationSafely(t, personsWithId);
-            }
-        }
+        batchFallbackHelper.saveBatchWithFallback(
+                translations,
+                repository::saveTranslation,
+                t -> fallbackService.saveOnePersonTranslationSafely(t, personsWithId)
+        );
     }
 }

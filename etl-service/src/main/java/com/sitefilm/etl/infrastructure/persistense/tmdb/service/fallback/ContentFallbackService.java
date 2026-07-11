@@ -42,13 +42,6 @@ public class ContentFallbackService {
                 try {
                     contentRepository.saveOneTranslation(translation, contentId);
                 } catch (DataIntegrityViolationException ex) {
-                    DataContentTranslation dataContentTranslation = new DataContentTranslation(
-                            translation.locale(),
-                            null,
-                            null,
-                            null
-                    );
-                    contentRepository.saveOneTranslation(dataContentTranslation, contentId);
                     failureRecordsRepository.saveFailedRecord(
                             failedRecordFactory.getSaveTranslationFailedRecord(translation, externalId, ex)
                     );
