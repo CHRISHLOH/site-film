@@ -11,15 +11,11 @@
   </component>
   <component name="DBNavigator.Project.DatabaseAssistantManager">
     <assistants>
-      <assistant-state connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
-        <tools />
-        <mcp-servers />
-      </assistant-state>
       <assistant-state connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" assistant-type="PUBLIC" default-profile-name="" selected-chat-id="" availability="AVAILABLE" acknowledgement="NONE" selected="true">
         <tools />
         <mcp-servers />
       </assistant-state>
-      <assistant-state connection-id="virtual-postgres-connection" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
+      <assistant-state connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
         <tools />
         <mcp-servers />
       </assistant-state>
@@ -27,7 +23,7 @@
         <tools />
         <mcp-servers />
       </assistant-state>
-      <assistant-state connection-id="96adc475-0809-45a8-97a1-33c960a75571" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
+      <assistant-state connection-id="virtual-postgres-connection" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
         <tools />
         <mcp-servers />
       </assistant-state>
@@ -41,11 +37,15 @@
         <tools />
         <mcp-servers />
       </assistant-state>
-      <assistant-state connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
+      <assistant-state connection-id="96adc475-0809-45a8-97a1-33c960a75571" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
         <tools />
         <mcp-servers />
       </assistant-state>
       <assistant-state connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" assistant-type="PUBLIC" default-profile-name="" selected-chat-id="" availability="AVAILABLE" acknowledgement="NONE" selected="true">
+        <tools />
+        <mcp-servers />
+      </assistant-state>
+      <assistant-state connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" assistant-type="SELECT_AI" default-profile-name="" selected-chat-id="" availability="UNAVAILABLE" acknowledgement="NONE">
         <tools />
         <mcp-servers />
       </assistant-state>
@@ -70,7 +70,9 @@
   </component>
   <component name="DBNavigator.Project.DatabaseFileManager">
     <open-files>
+      <object connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" object-ref="schemas/content_service/tables/careers" />
       <object connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" object-ref="consoles/site_film" />
+      <object connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" object-ref="schemas/content_service/tables/content" />
     </open-files>
   </component>
   <component name="DBNavigator.Project.DatabasePrerequisiteManager">
@@ -80,15 +82,11 @@
     <connection id="920b283b-fcc6-4844-b671-a319ba16fe0e" />
   </component>
   <component name="DBNavigator.Project.DatasetFilterManager">
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.countries" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.audio_tracks" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.careers" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.award_categories" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.etl_failed_record" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.award_nomination_persons" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.translation_process" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.genres" active-filter-id="EMPTY_FILTER" />
-    <filter-actions connection-id="ba8a805c-1c21-4b35-9087-b60b507bdd98" dataset="content_service.content_persons" active-filter-id="EMPTY_FILTER" />
+    <filter-actions connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" dataset="content_service.careers" active-filter-id="EMPTY_FILTER" />
+    <filter-actions connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" dataset="content_service.translation_process" active-filter-id="EMPTY_FILTER" />
+    <filter-actions connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" dataset="content_service.content" active-filter-id="EMPTY_FILTER" />
+    <filter-actions connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" dataset="content_service.content_persons" active-filter-id="EMPTY_FILTER" />
+    <filter-actions connection-id="920b283b-fcc6-4844-b671-a319ba16fe0e" dataset="content_service.persons" active-filter-id="EMPTY_FILTER" />
   </component>
   <component name="DBNavigator.Project.ExecutionManager">
     <retain-sticky-names value="false" />
