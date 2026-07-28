@@ -7,8 +7,7 @@ import java.util.Locale;
 
 @Component
 public class ContentLocaleResolver {
-
-    public static final String DEFAULT_LOCALE = "en-US";
+    private static final String DEFAULT_LOCALE = "en-US";
     private static final String LANG_PARAM = "lang";
 
     public String resolve(HttpServletRequest request) {
@@ -16,13 +15,11 @@ public class ContentLocaleResolver {
         if (langParam != null && !langParam.isBlank()) {
             return normalizeLocale(langParam);
         }
-
         String acceptLang = request.getHeader("Accept-Language");
         if (acceptLang != null && !acceptLang.isBlank()) {
             Locale locale = Locale.forLanguageTag(acceptLang.split(",")[0].trim());
             return normalizeLocale(locale.toLanguageTag());
         }
-
         return DEFAULT_LOCALE;
     }
 

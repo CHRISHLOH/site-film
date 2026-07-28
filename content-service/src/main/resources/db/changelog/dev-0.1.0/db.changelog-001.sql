@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS content_service.content (
                                                       source SMALLINT,
                                                       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                                                       updated_at TIMESTAMPTZ DEFAULT NOW(),
-                                                      CONSTRAINT uk_external_id_content_source UNIQUE (external_id, source)
+                                                      CONSTRAINT uk_external_id_content_source UNIQUE (content_type, external_id, source)
 );
 CREATE INDEX IF NOT EXISTS idx_movies_original_title ON content_service.content (original_title);
 CREATE INDEX IF NOT EXISTS idx_content_external_id ON content_service.content (external_id);

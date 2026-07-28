@@ -1,9 +1,8 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.mapper;
 
 import com.sitefilm.etl.domain.model.locale.DBIso;
-import com.sitefilm.etl.domain.model.locale.Iso3166;
-import com.sitefilm.etl.domain.model.locale.Iso639;
 import com.sitefilm.etl.domain.model.person.DataPersonTranslation;
+import com.sitefilm.etl.domain.service.LocaleRegistry;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonTranslationDto;
 import org.springframework.stereotype.Component;
 
@@ -14,15 +13,20 @@ import java.util.stream.Stream;
 
 @Component
 public class PersonTranslationMapper {
-    private static final Set<String> LOCALES = DBIso.LOCALES_WITHOUT_US;
-    private static final Set<String> iso_3166_1 = Iso3166.LOCALES_WITHOUT_US;
-    private static final Set<String> iso_639_1 = Iso639.LOCALES_WITHOUT_US;
+    private final LocaleRegistry localeRegistry;
+    private static final Set<String> LOCALES = LocaleRegistry.getDbLocalesWithoutUs();
+    private static final Set<String> iso_3166_1 = LocaleRegistry.getIso31661WithoutUs();
+    private static final Set<String> iso_639_1 = LocaleRegistry.getIso6391WithoutUs();
+
+    public PersonTranslationMapper(LocaleRegistry localeRegistry) {
+        this.localeRegistry = localeRegistry;
+    }
 
     public List<DataPersonTranslation> mapTranslation(List<PersonTranslationDto> personTranslations, String requestName, String requestBiography) {
         List<DataPersonTranslation> list = personTranslations.stream()
                 .filter(t -> iso_3166_1.contains(t.getIso_3166_1()) && iso_639_1.contains(t.getIso_639_1()))
                 .map(t -> {
-                    String locale = getDBLocale(t.getIso_639_1());
+                    String locale = localeRegistry.locale639ToDB(t.getIso_639_1());
                     String biography = t.getPersonData().getBiography() != null &&
                                     !t.getPersonData().getBiography().isBlank()
                                     ? t.getPersonData().getBiography() : null;
@@ -38,17 +42,6 @@ public class PersonTranslationMapper {
                 .collect(Collectors.toList());
         list.add(addRequestTranslation(requestName, requestBiography));
         return addMissingTranslations(list);
-    }
-
-    private String getDBLocale(String iso_639_1) {
-        return switch (iso_639_1) {
-            case "ru" -> DBIso.ISO_RU.getCode();
-            case "fr" -> DBIso.ISO_FR.getCode();
-            case "de" -> DBIso.ISO_DE.getCode();
-            case "es" -> DBIso.ISO_ES.getCode();
-            case "en" -> DBIso.ISO_EN.getCode();
-            default -> throw new RuntimeException();
-        };
     }
 
     private List<DataPersonTranslation> addMissingTranslations(List<DataPersonTranslation> translations) {

@@ -1,10 +1,10 @@
 package com.sitefilm.etl.application.collector;
 
 import com.sitefilm.etl.domain.model.locale.DBIso;
-import com.sitefilm.etl.domain.model.locale.Iso639;
 import com.sitefilm.etl.domain.model.translations.TranslationContentType;
 import com.sitefilm.etl.domain.model.translations.TranslationProcess;
 import com.sitefilm.etl.domain.model.translations.TranslationStatus;
+import com.sitefilm.etl.domain.service.LocaleRegistry;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -12,9 +12,14 @@ import java.util.stream.Collectors;
 
 @Component
 public class MissingTranslationCollector {
-    private static final Set<String> LOCALES = DBIso.LOCALES_WITH_US;
+    private static final Set<String> LOCALES = LocaleRegistry.getDBLocales();
     private static final TranslationStatus RAW_STATUS = TranslationStatus.RAW;
     private static final TranslationStatus NULL_STATUS = TranslationStatus.NULL;
+    private final LocaleRegistry localeRegistry;
+
+    public MissingTranslationCollector(LocaleRegistry localeRegistry) {
+        this.localeRegistry = localeRegistry;
+    }
 
     public List<TranslationProcess> collectMissingTranslations(List<? extends TranslatableFieldProvider> contentTranslations, Long entityId, TranslationContentType contentType) {
         List<TranslationProcess> result = new ArrayList<>();
@@ -35,8 +40,8 @@ public class MissingTranslationCollector {
                                 field,
                                 originalInfo.get(field).value(),
                                 null,
-                                mapLocale(originalInfo.get(field).locale()),
-                                mapLocale(locale),
+                                localeRegistry.dbLocaleTo639(originalInfo.get(field).locale()),
+                                localeRegistry.dbLocaleTo639(locale),
                                 RAW_STATUS));
                     } if (value == null && origValue == null) {
                         result.add(new TranslationProcess(
@@ -46,8 +51,8 @@ public class MissingTranslationCollector {
                                 field,
                                 null,
                                 null,
-                                mapLocale(DBIso.ISO_EN.getCode()),
-                                mapLocale(locale),
+                                localeRegistry.dbLocaleTo639(DBIso.ISO_EN.getCode()),
+                                localeRegistry.dbLocaleTo639(locale),
                                 NULL_STATUS
                         ));
                     }
@@ -82,16 +87,5 @@ public class MissingTranslationCollector {
             }
         });
         return result;
-    }
-
-    private String mapLocale(String locale) {
-        return switch (locale) {
-            case "ru-RU" -> Iso639.ISO_639_1_RU.getCode();
-            case "fr-FR" -> Iso639.ISO_639_1_FR.getCode();
-            case "es-ES" -> Iso639.ISO_639_1_ES.getCode();
-            case "de-DE" -> Iso639.ISO_639_1_DE.getCode();
-            case "en-US" -> Iso639.ISO_639_1_US.getCode();
-            default -> throw new IllegalArgumentException("locale " + locale);
-        };
     }
 }

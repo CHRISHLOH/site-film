@@ -14,6 +14,8 @@ import io.github.resilience4j.ratelimiter.RequestNotPermitted;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.ResourceAccessException;
 
 import java.net.SocketTimeoutException;
@@ -53,7 +55,9 @@ public class RateLimitedTmdbClient {
     private boolean isRetryable(Throwable e) {
         return e instanceof RequestNotPermitted
                 || e instanceof SocketTimeoutException
-                || e instanceof ResourceAccessException;
+                || e instanceof ResourceAccessException
+                || e instanceof HttpClientErrorException.TooManyRequests
+                || e instanceof HttpServerErrorException;
     }
 
     private <T> T callRateLimited(Supplier<T> supplier) {

@@ -1,10 +1,12 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
+import com.sitefilm.etl.domain.model.locale.DBIso;
 import com.sitefilm.etl.domain.model.provider.ProviderCareer;
 import com.sitefilm.etl.domain.model.provider.ProviderCountry;
 import com.sitefilm.etl.domain.model.provider.ProviderGenre;
 import com.sitefilm.etl.domain.model.provider.ProviderLanguage;
 import com.sitefilm.etl.domain.port.api.DictionariesProviderPort;
+import com.sitefilm.etl.domain.service.LocaleRegistry;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.CareerResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.CountryResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.GenreResponseDto;
@@ -19,8 +21,8 @@ import java.util.stream.Stream;
 @Component
 public class TmdbDictionariesAdapter implements DictionariesProviderPort {
     private final DictionariesTmdbClient dictionariesTmdbClient;
-    private static final Set<String> LOCALES = Set.of("ru-RU", "en-US", "fr-FR", "es-ES", "de-DE");
-    private static final Set<String> LANGUAGES = Set.of("en", "ru", "fr", "de", "es");
+    private static final Set<String> LOCALES = LocaleRegistry.getDBLocales();
+    private static final Set<String> LANGUAGES = LocaleRegistry.getIso6391();
 
     public TmdbDictionariesAdapter(DictionariesTmdbClient dictionariesTmdbClient) {
         this.dictionariesTmdbClient = dictionariesTmdbClient;
@@ -65,7 +67,7 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
                 String key = type.getId() + "|" + job;
                 if (seen.add(key)) {
                     Map<String, String> translations = new HashMap<>();
-                    translations.put("en-US", job );
+                    translations.put(DBIso.ISO_EN.getCode(), job );
                     ProviderCareer career = new ProviderCareer(
                             type,
                             translations

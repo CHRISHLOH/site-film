@@ -26,7 +26,7 @@ public class PersonSaveService {
     }
 
     @Transactional
-    protected void savePersonSafely(List<Person> persons, Map<Long, Person> personMap, List<Long> externalIds) {
+    public void savePersonSafely(List<Person> persons, Map<Long, Person> personMap, List<Long> externalIds) {
         batchFallbackHelper.saveBatchWithFallback(
                 persons,
                 repository::savePersons,
@@ -35,7 +35,7 @@ public class PersonSaveService {
     }
 
     @Transactional
-    protected void saveTranslationSafely(List<PersonTranslationRow> translations, List<PersonIds> personsWithId) {
+    public void saveTranslationSafely(List<PersonTranslationRow> translations, List<PersonIds> personsWithId) {
         batchFallbackHelper.saveBatchWithFallback(
                 translations,
                 repository::saveTranslation,

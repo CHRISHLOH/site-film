@@ -32,8 +32,7 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
                     original_name, birth_date, death_date, gender,
                     birth_place, known_as, photo_url, external_id, source
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (external_id, source) DO UPDATE
-                    SET external_id = EXCLUDED.external_id
+                ON CONFLICT (external_id, source) DO NOTHING
                 """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -99,8 +98,7 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
                     original_name, birth_date, death_date, gender,
                     birth_place, known_as, photo_url, external_id, source
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT (external_id, source) DO UPDATE
-                    SET external_id = EXCLUDED.external_id
+                ON CONFLICT (external_id, source) DO NOTHING
                 """;
         jdbcTemplate.update(
                 sql,

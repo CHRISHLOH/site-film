@@ -9,6 +9,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.Langu
 import lombok.Data;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -24,7 +25,7 @@ public class MovieDetailsResponseDto implements ContentResponse {
     @JsonProperty("status")
     private String status;
     @JsonProperty("genres")
-    private Set<GenreDto> genres;
+    private List<GenreDto> genres;
     @JsonProperty("budget")
     private Long budget;
     @JsonProperty("release_date")
@@ -58,7 +59,7 @@ public class MovieDetailsResponseDto implements ContentResponse {
     }
 
     @Override
-    public Set<GenreDto> getGenres() {
+    public List<GenreDto> getGenres() {
         return genres;
     }
 

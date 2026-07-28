@@ -16,6 +16,8 @@ spring:
   output:
     ansi:
       enabled: always
+  liquibase:
+    default-schema: content_service
 
 jwt:
   rsa:

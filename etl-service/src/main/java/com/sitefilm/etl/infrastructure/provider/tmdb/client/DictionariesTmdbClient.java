@@ -47,7 +47,7 @@ public class DictionariesTmdbClient {
     public GenreResponseDto getGenreSeries(String language){
         return  restClient.get()
                 .uri(uriBuilder -> uriBuilder
-                        .path(urlProperties.getGenreMovies())
+                        .path(urlProperties.getGenreSeries())
                         .queryParam("language", language)
                         .build())
                 .retrieve()

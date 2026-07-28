@@ -22,7 +22,7 @@ public record ProviderContent(
         AgeRating ageRating,
         List<DataContentTranslation> translations,
         Details details,
-        Set<Genre> genreExternalIds,
+        List<Genre> genreExternalIds,
         Set<Country> countryIsoCodes,
         Set<Language> languageIsoCodes,
         ProviderCredits credits

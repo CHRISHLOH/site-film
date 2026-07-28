@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 @Component
@@ -34,9 +35,9 @@ public class TmdbMovieValidator {
         if (status == null || status.isBlank()) {
             status = null;
         }
-        Set<GenreDto> genres = movie.getGenres();
+        List<GenreDto> genres = movie.getGenres();
         if(genres == null || genres.isEmpty()) {
-            genres = Collections.emptySet();
+            genres = Collections.emptyList();
         }
         Set<RelationshipsCountryDto> countries =  movie.getCountries();
         if(countries == null || countries.isEmpty()) {

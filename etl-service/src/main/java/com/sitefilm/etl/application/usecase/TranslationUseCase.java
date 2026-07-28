@@ -20,7 +20,7 @@ public class TranslationUseCase {
     private final Semaphore batchSemaphore = new Semaphore(1);
     private final Semaphore processSemaphore = new Semaphore(4);
     private final TranslationsRepositoryAdapter translationsRepositoryAdapter;
-    private final TranslationStatus RAW = TranslationStatus.RAW;
+    private static final TranslationStatus RAW = TranslationStatus.RAW;
     private final ExecutorService executorService;
     private final MachineTranslationAdapter  machineTranslationAdapter;
 

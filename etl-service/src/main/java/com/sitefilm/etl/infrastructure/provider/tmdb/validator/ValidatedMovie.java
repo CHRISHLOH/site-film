@@ -7,6 +7,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.Langu
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 
 public record ValidatedMovie(
@@ -15,7 +16,7 @@ public record ValidatedMovie(
         String title,
         String overview,
         String status,
-        Set<GenreDto> genres,
+        List<GenreDto> genres,
         Long budget,
         LocalDate releaseDate,
         Long revenue,

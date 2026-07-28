@@ -38,7 +38,7 @@ public class TmdbMovieMapper {
         List<DataContentTranslation> translations = translationMovieMapper.aggregate(
                 movie.contentTranslations().getContentTranslations(), movie.title(), movie.overview());
         MovieDetails movieDetails = mapMovieDetails(movie);
-        Set<Genre> genres = genresReferenceMapping(movie.genres());
+        List<Genre> genres = genresReferenceMapping(movie.genres());
         Set<Country> countries = countriesReferenceMapping(movie.countries());
         Set<Language> spokenLanguages = languagesReferenceMapping(movie.spokenLanguages());
         List<Cast> cast = mapCast(movie.persons().getCast());
@@ -60,11 +60,11 @@ public class TmdbMovieMapper {
         );
     }
 
-    private Set<Genre> genresReferenceMapping(Set<GenreDto> genres) {
+    private List<Genre> genresReferenceMapping(List<GenreDto> genres) {
         return genres.stream().map(dto -> new Genre(
                 null,
                 dto.getExternal_id(),
-                Map.of(DBIso.ISO_EN.getCode(), dto.getName()))).collect(Collectors.toUnmodifiableSet());
+                Map.of(DBIso.ISO_EN.getCode(), dto.getName()))).toList();
     }
 
     private Set<Country> countriesReferenceMapping(Set<RelationshipsCountryDto> countries) {

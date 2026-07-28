@@ -9,6 +9,7 @@ import com.sitefilm.etl.domain.model.ref.ContentGenre;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -21,7 +22,7 @@ public class ContentReferencesResolver {
     }
 
     public Content resolveReferences(Content content,
-                                     Set<Genre> genreExternalIds,
+                                     List<Genre> genreExternalIds,
                                      Set<Country> countryIsoCodes,
                                      Set<Language> languageIsoCodes) {
         Set<ContentGenre> contentGenres = genresRefMapping(genreExternalIds);
@@ -33,7 +34,7 @@ public class ContentReferencesResolver {
         return content;
     }
 
-    private Set<ContentGenre> genresRefMapping(Set<Genre> genres) {
+    private Set<ContentGenre> genresRefMapping(List<Genre> genres) {
         Set<ContentGenre> result = new HashSet<>(genres.size());
         short order = 1;
         for (Genre genre : genres) {

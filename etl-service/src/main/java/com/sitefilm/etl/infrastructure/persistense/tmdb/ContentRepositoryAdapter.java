@@ -21,7 +21,7 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
         String sql = """
                 INSERT INTO content_service.content(original_title, content_type, status, external_id, source)
                 VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (external_id, source) DO UPDATE SET external_id = EXCLUDED.external_id
+                ON CONFLICT (content_type, external_id, source) DO NOTHING
                 RETURNING id,  original_title, content_type, poster_url, status, age_rating, external_id, source
                 """;
 

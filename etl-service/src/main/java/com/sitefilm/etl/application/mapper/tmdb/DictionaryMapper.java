@@ -9,6 +9,7 @@ import com.sitefilm.etl.domain.model.provider.ProviderCareer;
 import com.sitefilm.etl.domain.model.provider.ProviderCountry;
 import com.sitefilm.etl.domain.model.provider.ProviderGenre;
 import com.sitefilm.etl.domain.model.provider.ProviderLanguage;
+import com.sitefilm.etl.domain.service.LocaleRegistry;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -19,13 +20,19 @@ import java.util.Map;
 @Component
 public class DictionaryMapper {
 
+    private final LocaleRegistry localeRegistry;
+
+    public DictionaryMapper(LocaleRegistry localeRegistry) {
+        this.localeRegistry = localeRegistry;
+    }
+
     public List<Genre> genreMapping(List<ProviderGenre> importedGenres) {
         Map<Integer, Genre> finalMap = new HashMap<>();
         for (ProviderGenre dto : importedGenres) {
             finalMap
                     .computeIfAbsent(dto.externalId(), extId -> new Genre(null, extId, new HashMap<>()))
                     .getTranslations()
-                    .put(localeMapping(dto.language()), dto.name());
+                    .put(localeRegistry.locale639ToDB(dto.language()), dto.name());
         }
         return new ArrayList<>(finalMap.values());
     }
@@ -48,16 +55,5 @@ public class DictionaryMapper {
             translations.put(DBIso.ISO_EN.getCode(), dto.englishName());
             return new Language(null, dto.iso639(), translations);
         }).toList();
-    }
-
-    private String localeMapping(String language) {
-        return switch (language) {
-            case "en" -> "en-EN";
-            case "es" -> "es-ES";
-            case "fr" -> "fr-FR";
-            case "de" -> "de-DE";
-            case "ru" -> "ru-RU";
-            default -> null;
-        };
     }
 }

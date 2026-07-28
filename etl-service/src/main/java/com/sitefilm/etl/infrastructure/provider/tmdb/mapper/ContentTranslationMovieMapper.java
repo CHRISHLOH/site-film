@@ -1,8 +1,7 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.mapper;
 
 import com.sitefilm.etl.domain.model.locale.DBIso;
-import com.sitefilm.etl.domain.model.locale.Iso3166;
-import com.sitefilm.etl.domain.model.locale.Iso639;
+import com.sitefilm.etl.domain.service.LocaleRegistry;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentTranslationDto;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import org.springframework.stereotype.Component;
@@ -14,15 +13,20 @@ import java.util.stream.Stream;
 
 @Component
 public class ContentTranslationMovieMapper {
-    private static final Set<String> LOCALES = DBIso.LOCALES_WITHOUT_US;
-    private static final Set<String> iso_3166_1 = Iso3166.LOCALES_WITHOUT_US;
-    private static final Set<String> iso_639_1 = Iso639.LOCALES_WITHOUT_US;
+    private static final Set<String> LOCALES = LocaleRegistry.getDbLocalesWithoutUs();
+    private static final Set<String> iso_3166_1 = LocaleRegistry.getIso31661WithoutUs();
+    private static final Set<String> iso_639_1 = LocaleRegistry.getIso6391WithoutUs();
+    private final LocaleRegistry localeRegistry;
+
+    public ContentTranslationMovieMapper(LocaleRegistry localeRegistry) {
+        this.localeRegistry = localeRegistry;
+    }
 
     public List<DataContentTranslation> aggregate(List<ContentTranslationDto> movieTranslations, String requestTitle, String requestBiography) {
         List<DataContentTranslation> translations = movieTranslations.stream().filter(contentTranslationDto ->
                 iso_639_1.contains(contentTranslationDto.getIso_639_1()) && iso_3166_1.contains(contentTranslationDto.getIso_3166_1())
         ).map(translation -> {
-                    String locale = getDBLocale(translation);
+                    String locale = localeRegistry.locale639ToDB(translation.getIso_639_1());
                     String resultTitle = translation.getDataContentTranslationList().title() != null && !translation.getDataContentTranslationList().title().isBlank()
                             ? translation.getDataContentTranslationList().title() : null;
                     String resultDescription = translation.getDataContentTranslationList().description() != null && !translation.getDataContentTranslationList().description().isBlank()
@@ -37,16 +41,6 @@ public class ContentTranslationMovieMapper {
         ).collect(Collectors.toList());
         translations.add(addRequestTranslation(requestTitle, requestBiography));
         return addMissingTranslations(translations);
-    }
-
-    private String getDBLocale(ContentTranslationDto contentTranslationDto) {
-        return switch (contentTranslationDto.getIso_639_1()) {
-            case "ru" -> DBIso.ISO_RU.getCode();
-            case "fr" -> DBIso.ISO_FR.getCode();
-            case "de" -> DBIso.ISO_DE.getCode();
-            case "es" -> DBIso.ISO_ES.getCode();
-            default -> throw new RuntimeException();
-        };
     }
 
     private List<DataContentTranslation> addMissingTranslations(List<DataContentTranslation> translations) {
