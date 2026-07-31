@@ -2,6 +2,7 @@ package com.sitefilm.etl.application.strategies;
 
 import com.sitefilm.etl.application.collector.MissingTranslationProcessor;
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
+import com.sitefilm.etl.domain.model.content.PersistedContent;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.ContentPersistenceService;
 import org.springframework.stereotype.Component;
 
@@ -18,8 +19,8 @@ public class PersistContent implements LoadStep {
 
     @Override
     public ContentLoadContext execute(ContentLoadContext context) {
-        Long contentId = contentPersistenceService.save(context.content());
-        missingTranslationProcessor.saveMissingContentTranslations(context.content().getTranslations(), contentId);
-        return context.withSavedContentId(contentId);
+        PersistedContent persisted = contentPersistenceService.save(context.content());
+        missingTranslationProcessor.saveMissingContentTranslations(context.content().getTranslations(), persisted.contentId());
+        return context.withPersistedContent(persisted.contentId(), persisted.episodeExternalToDbId());
     }
 }

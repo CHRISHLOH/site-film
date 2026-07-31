@@ -1,7 +1,7 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentTranslations;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
@@ -51,7 +51,7 @@ public class TmdbMovieValidator {
         LocalDate releaseDate =  movie.getReleaseDate();
         Long revenue = movie.getRevenue();
         Short duration = movie.getDuration();
-        ContentTranslations contentTranslations = movie.getContentTranslations();
+        MovieTranslations movieTranslations = movie.getMovieTranslations();
         PersonsInMovieResponseDto persons =  movie.getPersons();
         return new ValidatedMovie(
                 externalId,
@@ -66,7 +66,7 @@ public class TmdbMovieValidator {
                 duration,
                 countries,
                 spokenLanguages,
-                contentTranslations,
+                movieTranslations,
                 persons
         );
     }

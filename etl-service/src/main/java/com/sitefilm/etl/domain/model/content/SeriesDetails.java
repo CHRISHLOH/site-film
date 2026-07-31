@@ -1,0 +1,14 @@
+package com.sitefilm.etl.domain.model.content;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public record SeriesDetails(
+        Integer numberOfSeasons,
+        Integer numberOfEpisodes,
+        LocalDate firstAirDate,
+        LocalDate lastAirDate,
+        Boolean inProduction,
+        List<Season> seasons
+) implements Details {
+}

@@ -63,7 +63,7 @@ public class TmdbMovieAdapter implements ContentProviderPort {
     }
 
     @Override
-    public List<Long> fetchPopularIds(int page) {
+    public List<Long> fetchTopRatedIds(int page) {
         return coreTmdbClient.loadMovieIds(page)
                 .getMovieIds()
                 .stream()
@@ -73,6 +73,6 @@ public class TmdbMovieAdapter implements ContentProviderPort {
 
     @Override
     public Short countPage() {
-        return coreTmdbClient.loadCountPage().total_pages();
+        return coreTmdbClient.loadTopRatedMovieCountPage().total_pages();
     }
 }

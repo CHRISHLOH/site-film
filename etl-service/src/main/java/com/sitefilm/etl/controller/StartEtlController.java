@@ -24,10 +24,10 @@ public class StartEtlController {
         tmdbLoadContentUseCase.loadOne(LoadContentType.TMDB_MOVIE,  page);
         return "Отработало";
     }
-// TODO:
-//    @GetMapping("/series")
-//    public String LoadSeries() {
-//        popularMoviesLoadUseCase.loadAll(ContentType.SERIES);
-//        return "Отработало";
-//    }
+
+    @PostMapping("/series/{page}")
+    public String LoadSeries(@PathVariable("page") int page) {
+        tmdbLoadContentUseCase.loadOne(LoadContentType.TMDB_SERIES,  page);
+        return "Отработало";
+    }
 }

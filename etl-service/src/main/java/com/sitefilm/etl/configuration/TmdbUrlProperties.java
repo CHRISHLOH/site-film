@@ -23,4 +23,5 @@ public class TmdbUrlProperties {
     private String personTranslations;
     private String seriesDetails;
     private String seasonDetails;
+    private String seriesPage;
 }

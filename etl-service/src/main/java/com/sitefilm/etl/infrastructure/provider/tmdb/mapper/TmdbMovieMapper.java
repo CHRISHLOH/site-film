@@ -36,7 +36,7 @@ public class TmdbMovieMapper {
 
     public RawContentData fetchDetails(ValidatedMovie movie) {
         List<DataContentTranslation> translations = translationMovieMapper.aggregate(
-                movie.contentTranslations().getContentTranslations(), movie.title(), movie.overview());
+                movie.movieTranslations().getMovieTranslations(), movie.title(), movie.overview());
         MovieDetails movieDetails = mapMovieDetails(movie);
         List<Genre> genres = genresReferenceMapping(movie.genres());
         Set<Country> countries = countriesReferenceMapping(movie.countries());
@@ -83,7 +83,7 @@ public class TmdbMovieMapper {
     }
 
     private MovieDetails mapMovieDetails(ValidatedMovie movie) {
-        return new MovieDetails(null,
+        return new MovieDetails(
                 movie.budget(),
                 movie.revenue(),
                 movie.duration(),

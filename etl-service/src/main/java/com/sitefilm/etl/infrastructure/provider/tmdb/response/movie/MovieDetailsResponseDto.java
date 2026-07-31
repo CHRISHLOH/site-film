@@ -1,19 +1,22 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response.movie;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentResponse;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentTranslations;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
-@Data
-public class MovieDetailsResponseDto implements ContentResponse {
+@Getter
+@Setter
+@AllArgsConstructor
+public class MovieDetailsResponseDto {
     @JsonProperty("id")
     private Long externalId;
     @JsonProperty("original_title")
@@ -39,37 +42,7 @@ public class MovieDetailsResponseDto implements ContentResponse {
     @JsonProperty("spoken_languages")
     private Set<LanguageResponseDto> spokenLanguages;
     @JsonProperty("translations")
-    private ContentTranslations contentTranslations;
+    private MovieTranslations movieTranslations;
     @JsonProperty("credits")
     private PersonsInMovieResponseDto persons;
-
-    @Override
-    public Long getExternalId() {
-        return externalId;
-    }
-
-    @Override
-    public String getOriginalTitle() {
-        return originalTitle;
-    }
-
-    @Override
-    public String getStatus() {
-        return status;
-    }
-
-    @Override
-    public List<GenreDto> getGenres() {
-        return genres;
-    }
-
-    @Override
-    public Set<RelationshipsCountryDto> getCountries() {
-        return countries;
-    }
-
-    @Override
-    public ContentTranslations getContentTranslations() {
-        return contentTranslations;
-    }
 }

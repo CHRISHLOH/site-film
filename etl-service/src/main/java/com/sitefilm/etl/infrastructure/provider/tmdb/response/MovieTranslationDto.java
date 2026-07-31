@@ -1,13 +1,13 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.DataContentTranslationResponse;
-import lombok.Data;
-import lombok.ToString;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.DataMovieTranslationResponse;
+import lombok.*;
 
-@Data
-@ToString
-public class ContentTranslationDto {
+@Getter
+@Setter
+@AllArgsConstructor
+public class MovieTranslationDto {
     @JsonProperty("english_name")
     private String englishName;
     @JsonProperty("iso_3166_1")
@@ -15,5 +15,5 @@ public class ContentTranslationDto {
     @JsonProperty("iso_639_1")
     private String iso_639_1;
     @JsonProperty("data")
-    private DataContentTranslationResponse dataContentTranslationList;
+    private DataMovieTranslationResponse dataMovieTranslationList;
 }

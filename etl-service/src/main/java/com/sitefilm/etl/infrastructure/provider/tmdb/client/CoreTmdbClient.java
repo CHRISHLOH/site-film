@@ -3,9 +3,11 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.client;
 import com.sitefilm.etl.configuration.TmdbUrlProperties;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.CountPageResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonDetailsResponseDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.TmdbMoviePageResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeriesDetailsResponse;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.TmdbSeriesPageResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.client.RestClient;
 
@@ -41,18 +43,6 @@ public class CoreTmdbClient {
                 .body(MovieDetailsResponseDto.class);
     }
 
-    public PersonsInMovieResponseDto loadMovieCast(Long movieId) {
-        log.info("Запрос на погдруз каста фильма с id={}", movieId);
-        return restClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path(urlProperties.getPersonsCast())
-                        .queryParam("append_to_response", "translations")
-                        .build(movieId)
-                )
-                .retrieve()
-                .body(PersonsInMovieResponseDto.class);
-    }
-
     public PersonDetailsResponseDto loadPersonDetails(Long personId) {
         return restClient.get()
                 .uri(uriBuilder ->
@@ -64,7 +54,7 @@ public class CoreTmdbClient {
                 .body(PersonDetailsResponseDto.class);
     }
 
-    public CountPageResponse loadCountPage() {
+    public CountPageResponse loadTopRatedMovieCountPage() {
         log.info("Запрос на кол-во страниц");
         return restClient.get()
                 .uri(uriBuilder ->
@@ -74,9 +64,47 @@ public class CoreTmdbClient {
                 .body(CountPageResponse.class);
     }
 
-//    public SeriesResponseDto loadSeriesDetails(Long seriesId) {
-//        return restClient.get()
-//                .uri(uriBuilder ->
-//                        uriBuilder.path())
-//    }
+    public SeriesDetailsResponse loadSeriesDetails(Long seriesId) {
+        log.info("Запрос на данные сериала с id={}", seriesId);
+        return restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(urlProperties.getSeriesDetails())
+                        .queryParam("append_to_response", "translations,aggregate_credits")
+                        .build(seriesId))
+                .retrieve()
+                .body(SeriesDetailsResponse.class);
+    }
+
+    public SeasonDetailsResponse loadSeasonDetails(Long seriesId, Integer seasonNumber) {
+        log.info("Запрос на данные сезона {} сериала с id={}", seasonNumber, seriesId);
+        return restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(urlProperties.getSeasonDetails())
+                        .queryParam("append_to_response", "translations")
+                        .build(seriesId, seasonNumber))
+                .retrieve()
+                .body(SeasonDetailsResponse.class);
+    }
+
+    public TmdbSeriesPageResponse loadTopRatedSeriesPage(Integer page) {
+        log.info("Запрос id сериалов, page={}", page);
+        return restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(urlProperties.getSeriesPage())
+                        .queryParam("page", page)
+                        .build())
+                .retrieve()
+                .body(TmdbSeriesPageResponse.class);
+
+    }
+
+    public CountPageResponse loadTopRatedSeriesCountPage() {
+        log.info("Запрос на кол-во страниц");
+        return restClient.get()
+                .uri(uriBuilder ->
+                        uriBuilder.path(urlProperties.getSeriesPage())
+                                .build())
+                .retrieve()
+                .body(CountPageResponse.class);
+    }
 }

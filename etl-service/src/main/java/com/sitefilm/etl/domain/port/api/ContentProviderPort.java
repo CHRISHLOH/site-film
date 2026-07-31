@@ -8,6 +8,6 @@ import java.util.List;
 public interface ContentProviderPort {
     ProviderContent fetchDetails(Long externalId);
     LoadContentType loadContentType();
-    List<Long> fetchPopularIds(int page);
+    List<Long> fetchTopRatedIds(int page);
     Short countPage();
 }

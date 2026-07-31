@@ -1,6 +1,7 @@
 package com.sitefilm.etl.infrastructure.persistense.tmdb.service;
 
 import com.sitefilm.etl.domain.model.content.Content;
+import com.sitefilm.etl.domain.model.content.PersistedContent;
 import com.sitefilm.etl.infrastructure.persistense.ContentDetailsPersistenceFactory;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.fallback.ContentFallbackService;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,12 @@ public class ContentPersistenceService {
     }
 
     @Transactional
-    public Long save(Content content) {
+    public PersistedContent save(Content content) {
         Long contentId = fallbackService.saveContentSafely(content);
         ContentDetailsPersistenceService service = contentFactory.getFor(content.getContentType());
-        service.saveDetails(content.getDetails(), contentId, content.getExternalId());
+        short contentStatusId = content.getStatus() != null ? content.getStatus().getId() : 0;
+        var episodeExternalToDbId = service.saveDetails(content.getDetails(), contentId, content.getExternalId(), contentStatusId);
         fallbackService.saveTranslationsSafely(content.getTranslations(), contentId, content.getExternalId());
-        return contentId;
+        return new PersistedContent(contentId, episodeExternalToDbId);
     }
 }

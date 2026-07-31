@@ -27,6 +27,9 @@ tmdb:
     movie-translation: '/movie/{movie_id}/translations'
     person-translations: '/person/{person_id}/translations'
     person-details: '/person/{person_id}'
+    series-details: '/tv/{series_id}'
+    season-details: '/tv/{series_id}/season/{season_number}'
+    series-page: '/tv/top_rated'
 
 translation:
   libre:

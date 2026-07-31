@@ -1,6 +1,6 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentTranslations;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
@@ -23,6 +23,6 @@ public record ValidatedMovie(
         Short duration,
         Set<RelationshipsCountryDto> countries,
         Set<LanguageResponseDto> spokenLanguages,
-        ContentTranslations contentTranslations,
+        MovieTranslations movieTranslations,
         PersonsInMovieResponseDto persons
 ){}

@@ -2,10 +2,12 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.client;
 
 import com.sitefilm.etl.application.ex.PersonNotFoundException;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.CountPageResponse;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.TmdbMoviePageResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonDetailsResponseDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeriesDetailsResponse;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.TmdbSeriesPageResponse;
 import io.github.resilience4j.core.IntervalFunction;
 import io.github.resilience4j.ratelimiter.RateLimiter;
 import io.github.resilience4j.ratelimiter.RateLimiterConfig;
@@ -78,8 +80,16 @@ public class RateLimitedTmdbClient {
         return callRateLimited(() -> delegate.loadMovieDetails(movieId));
     }
 
-    public PersonsInMovieResponseDto loadMovieCast(Long movieId) {
-        return callRateLimited(() -> delegate.loadMovieCast(movieId));
+    public SeriesDetailsResponse loadSeriesDetails(Long seriesId) {
+        return callRateLimited(() -> delegate.loadSeriesDetails(seriesId));
+    }
+
+    public SeasonDetailsResponse loadSeasonDetails(Long seriesId, Integer seasonNumber) {
+        return callRateLimited(() -> delegate.loadSeasonDetails(seriesId, seasonNumber));
+    }
+
+    public TmdbSeriesPageResponse loadTopRatedSerisPage(Integer page) {
+        return callRateLimited(() -> delegate.loadTopRatedSeriesPage(page));
     }
 
     public PersonDetailsResponseDto loadPersonDetails(Long personId) {
@@ -96,7 +106,12 @@ public class RateLimitedTmdbClient {
         });
     }
 
-    public CountPageResponse loadCountPage() {
-        return callRateLimited(delegate::loadCountPage);
+    public CountPageResponse loadTopRatedMovieCountPage() {
+        return callRateLimited(delegate::loadTopRatedMovieCountPage);
     }
+
+    public CountPageResponse loadTopRatedSeriesCountPage() {
+        return callRateLimited(delegate::loadTopRatedSeriesCountPage);
+    }
+
 }

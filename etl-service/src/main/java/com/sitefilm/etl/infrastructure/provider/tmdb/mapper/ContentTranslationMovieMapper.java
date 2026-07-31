@@ -2,7 +2,7 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.mapper;
 
 import com.sitefilm.etl.domain.model.locale.DBIso;
 import com.sitefilm.etl.domain.service.LocaleRegistry;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentTranslationDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieTranslationDto;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import org.springframework.stereotype.Component;
 
@@ -22,15 +22,15 @@ public class ContentTranslationMovieMapper {
         this.localeRegistry = localeRegistry;
     }
 
-    public List<DataContentTranslation> aggregate(List<ContentTranslationDto> movieTranslations, String requestTitle, String requestBiography) {
-        List<DataContentTranslation> translations = movieTranslations.stream().filter(contentTranslationDto ->
-                iso_639_1.contains(contentTranslationDto.getIso_639_1()) && iso_3166_1.contains(contentTranslationDto.getIso_3166_1())
+    public List<DataContentTranslation> aggregate(List<MovieTranslationDto> movieTranslations, String requestTitle, String requestBiography) {
+        List<DataContentTranslation> translations = movieTranslations.stream().filter(movieTranslationDto ->
+                iso_639_1.contains(movieTranslationDto.getIso_639_1()) && iso_3166_1.contains(movieTranslationDto.getIso_3166_1())
         ).map(translation -> {
                     String locale = localeRegistry.locale639ToDB(translation.getIso_639_1());
-                    String resultTitle = translation.getDataContentTranslationList().title() != null && !translation.getDataContentTranslationList().title().isBlank()
-                            ? translation.getDataContentTranslationList().title() : null;
-                    String resultDescription = translation.getDataContentTranslationList().description() != null && !translation.getDataContentTranslationList().description().isBlank()
-                            ? translation.getDataContentTranslationList().description() : null;
+                    String resultTitle = translation.getDataMovieTranslationList().title() != null && !translation.getDataMovieTranslationList().title().isBlank()
+                            ? translation.getDataMovieTranslationList().title() : null;
+                    String resultDescription = translation.getDataMovieTranslationList().description() != null && !translation.getDataMovieTranslationList().description().isBlank()
+                            ? translation.getDataMovieTranslationList().description() : null;
                     return new DataContentTranslation(
                             locale,
                             resultTitle,

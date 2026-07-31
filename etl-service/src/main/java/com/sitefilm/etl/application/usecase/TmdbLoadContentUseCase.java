@@ -28,7 +28,7 @@ public class TmdbLoadContentUseCase {
         Short countPage = provider.countPage();
         ContentLoadStrategy loadStrategy = loadContentFactory.getStrategy(loadContentType);
         for (int i =  1; i <= countPage; i++) {
-            List<Long> ids = provider.fetchPopularIds(i);
+            List<Long> ids = provider.fetchTopRatedIds(i);
             for (Long id : ids) {
                 try {
                     loadStrategy.loadContent(id, loadContentType);
@@ -42,7 +42,7 @@ public class TmdbLoadContentUseCase {
     public void loadOne(LoadContentType loadContentType, int page) {
         tmdbDictionariesLoadUseCase.loadDictionaries();
         ContentProviderPort provider = tmdbContentAdapterFactory.provider(loadContentType);
-        List<Long> ids = provider.fetchPopularIds(page);
+        List<Long> ids = provider.fetchTopRatedIds(page);
         ContentLoadStrategy loadStrategy = loadContentFactory.getStrategy(loadContentType);
         for (Long id : ids) {
             try {

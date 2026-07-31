@@ -1,6 +1,6 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response.movie;
 
-public record DataContentTranslationResponse (
+public record DataMovieTranslationResponse(
         String locale,
         String title,
         String description,

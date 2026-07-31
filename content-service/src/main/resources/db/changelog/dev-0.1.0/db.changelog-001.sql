@@ -116,7 +116,7 @@ CREATE TABLE IF NOT EXISTS content_service.series_details (
                                                               first_air_date DATE,
                                                               total_seasons SMALLINT DEFAULT 1,
                                                               total_episodes SMALLINT DEFAULT 1,
-                                                              average_episode_duration SMALLINT, -- средняя длительность эпизода в минутах
+                                                              average_episode_duration SMALLINT,
                                                               end_date DATE,
                                                               series_status SMALLINT,
                                                               series_type SMALLINT,
@@ -633,3 +633,27 @@ CREATE TABLE IF NOT EXISTS content_service.etl_failed_record(
 ALTER TABLE content_service.movie_details
 ADD CONSTRAINT uq_movie_details_content_id
 UNIQUE (content_id);
+
+--changeset author:new10 runOnChange:false
+--comment: Create episode_persons table
+CREATE TABLE IF NOT EXISTS content_service.episode_persons (
+    episode_id BIGINT NOT NULL,
+    person_id BIGINT NOT NULL,
+    career_id SMALLINT NOT NULL,
+    character_name VARCHAR(255),
+    display_order INTEGER DEFAULT 0,
+    is_guest BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    CONSTRAINT fk_episode_person_episode FOREIGN KEY (episode_id)
+        REFERENCES content_service.episodes(id) ON DELETE CASCADE,
+    CONSTRAINT fk_episode_person_person FOREIGN KEY (person_id)
+        REFERENCES content_service.persons(id) ON DELETE CASCADE,
+    CONSTRAINT fk_episode_person_career FOREIGN KEY (career_id)
+        REFERENCES content_service.careers(id),
+    CONSTRAINT uk_episode_person UNIQUE (episode_id, person_id, career_id)
+);
+CREATE INDEX IF NOT EXISTS idx_episode_persons_episode ON content_service.episode_persons(episode_id);
+CREATE INDEX IF NOT EXISTS idx_episode_persons_person ON content_service.episode_persons(person_id);
+CREATE INDEX IF NOT EXISTS idx_episode_persons_episode_order ON content_service.episode_persons(episode_id, display_order);
+CREATE INDEX IF NOT EXISTS idx_episode_persons_career ON content_service.episode_persons(career_id);

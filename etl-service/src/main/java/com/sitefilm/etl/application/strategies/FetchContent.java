@@ -10,12 +10,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class FetchContent implements LoadStep {
-    private final ContentMapper movieMapper;
+    private final ContentMapper contentMapper;
     private final TmdbContentAdapterFactory adapterFactory;
     private final ContentReferencesResolver resolver;
 
-    public FetchContent(ContentMapper movieMapper, TmdbContentAdapterFactory adapterFactory, ContentReferencesResolver resolver) {
-        this.movieMapper = movieMapper;
+    public FetchContent(ContentMapper contentMapper, TmdbContentAdapterFactory adapterFactory, ContentReferencesResolver resolver) {
+        this.contentMapper = contentMapper;
         this.adapterFactory = adapterFactory;
         this.resolver = resolver;
     }
@@ -23,7 +23,7 @@ public class FetchContent implements LoadStep {
     @Override
     public ContentLoadContext execute(ContentLoadContext context) {
         ProviderContent rawData = adapterFactory.provider(context.loadContentType()).fetchDetails(context.externalId());
-        Content content = movieMapper.aggregateToDomain(rawData);
+        Content content = contentMapper.aggregateToDomain(rawData);
         content = resolver.resolveReferences(content, rawData.genreExternalIds(), rawData.countryIsoCodes(),rawData.languageIsoCodes());
         return context.withFetchedContent(rawData.credits(), content);
     }

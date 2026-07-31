@@ -1,6 +1,10 @@
 package com.sitefilm.etl.application.aggregator;
 
 import com.sitefilm.etl.application.cache.DictionaryRegistry;
+import com.sitefilm.etl.domain.model.content.Episode;
+import com.sitefilm.etl.domain.model.content.EpisodeCredit;
+import com.sitefilm.etl.domain.model.content.Season;
+import com.sitefilm.etl.domain.model.content.SeriesDetails;
 import com.sitefilm.etl.domain.model.dictionaries.Career;
 import com.sitefilm.etl.domain.model.enums.MovieRoleType;
 import com.sitefilm.etl.domain.model.locale.DBIso;
@@ -49,5 +53,64 @@ public class RoleCollector {
                     ));
         }
         return rolesByPersonId;
+    }
+
+    public Map<Long, Map<Long, List<ProviderRole>>> collectEpisodeRoles(SeriesDetails seriesDetails) {
+        Map<Long, Map<Long, List<ProviderRole>>> result = new HashMap<>();
+        if (seriesDetails == null || seriesDetails.seasons() == null) {
+            return result;
+        }
+        for (Season season : seriesDetails.seasons()) {
+            if (season.episodes() == null) continue;
+            for (Episode episode : season.episodes()) {
+                if (episode.externalId() == null) continue;
+                Map<Long, List<ProviderRole>> rolesByPerson = new HashMap<>();
+                if (episode.credits() != null) {
+                    for (EpisodeCredit credit : episode.credits()) {
+                        ProviderRole role = toProviderRole(credit);
+                        if (role == null) continue;
+                        rolesByPerson
+                                .computeIfAbsent(credit.externalId(), k -> new ArrayList<>())
+                                .add(role);
+                    }
+                }
+                result.put(episode.externalId(), rolesByPerson);
+            }
+        }
+        return result;
+    }
+
+    private ProviderRole toProviderRole(EpisodeCredit credit) {
+        if (credit.externalId() == null) return null;
+        if (credit.guest()) {
+            Career career = new Career(null, CareerType.ACTORS, Map.of(DBIso.ISO_EN.getCode(), "Actor"));
+            return new ProviderRole(
+                    credit.externalId(),
+                    MovieRoleType.CAST,
+                    credit.order(),
+                    credit.character(),
+                    dictionaryRegistry.getCareer(career).getId()
+            );
+        } else {
+            if (credit.department() == null || credit.job() == null) return null;
+            Career career = new Career(null, CareerType.fromTmdb(credit.department()), Map.of(DBIso.ISO_EN.getCode(), credit.job()));
+            return new ProviderRole(
+                    credit.externalId(),
+                    MovieRoleType.CREW,
+                    null,
+                    null,
+                    dictionaryRegistry.getCareer(career).getId()
+            );
+        }
+    }
+
+    public List<Long> episodePersonExternalIds(Map<Long, Map<Long, List<ProviderRole>>> episodeRoles) {
+        if (episodeRoles == null || episodeRoles.isEmpty()) {
+            return List.of();
+        }
+        return episodeRoles.values().stream()
+                .flatMap(personMap -> personMap.keySet().stream())
+                .distinct()
+                .toList();
     }
 }
