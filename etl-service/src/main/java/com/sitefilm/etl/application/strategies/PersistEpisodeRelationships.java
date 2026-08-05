@@ -4,6 +4,7 @@ import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
 import com.sitefilm.etl.domain.model.person.Person;
 import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import com.sitefilm.etl.domain.model.ref.EpisodePerson;
+import com.sitefilm.etl.domain.port.repository.SeriesDetailsRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.EpisodePersonPersistenceService;
 import org.springframework.stereotype.Component;
 
@@ -17,17 +18,24 @@ import java.util.stream.Collectors;
 @Component
 public class PersistEpisodeRelationships implements LoadStep {
     private final EpisodePersonPersistenceService episodePersonService;
+    private final SeriesDetailsRepositoryPort seriesDetailsRepository;
 
-    public PersistEpisodeRelationships(EpisodePersonPersistenceService episodePersonService) {
+    public PersistEpisodeRelationships(EpisodePersonPersistenceService episodePersonService,
+                                       SeriesDetailsRepositoryPort seriesDetailsRepository) {
         this.episodePersonService = episodePersonService;
+        this.seriesDetailsRepository = seriesDetailsRepository;
     }
 
     @Override
     public ContentLoadContext execute(ContentLoadContext context) {
         Map<Long, Map<Long, List<ProviderRole>>> episodeRoles = context.episodeRoles();
-        Map<Long, Long> episodeDbIdByRef = context.episodeDbIdByRef();
         Set<Person> savedPersons = context.savedPersons();
-        if (episodeRoles == null || episodeRoles.isEmpty() || episodeDbIdByRef == null || savedPersons == null) {
+        Long contentId = context.savedContentId();
+        if (episodeRoles == null || episodeRoles.isEmpty() || savedPersons == null || contentId == null) {
+            return context;
+        }
+        Map<Long, Long> episodeDbIdByRef = seriesDetailsRepository.findEpisodeIdsByExternalId(contentId);
+        if (episodeDbIdByRef.isEmpty()) {
             return context;
         }
         Map<Long, Person> personByExternalId = savedPersons.stream()
@@ -46,7 +54,7 @@ public class PersistEpisodeRelationships implements LoadStep {
                             role.careerId(),
                             role.character(),
                             role.order(),
-                            role.character() != null
+                            role.guest()
                     ));
                 }
             });

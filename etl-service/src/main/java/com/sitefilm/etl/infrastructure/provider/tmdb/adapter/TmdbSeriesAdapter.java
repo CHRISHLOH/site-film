@@ -9,36 +9,46 @@ import com.sitefilm.etl.domain.port.api.ContentProviderPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.client.RateLimitedTmdbClient;
 import com.sitefilm.etl.infrastructure.provider.tmdb.mapper.TmdbSeriesMapper;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeriesDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SetiesIdDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.validator.TmdbSeriesValidator;
 import com.sitefilm.etl.infrastructure.provider.tmdb.validator.ValidatedSeries;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 
+@Slf4j
 @Component
 public class TmdbSeriesAdapter implements ContentProviderPort {
     private static final LoadContentType LOAD_CONTENT_TYPE = LoadContentType.TMDB_SERIES;
     private final RateLimitedTmdbClient coreTmdbClient;
     private final TmdbSeriesMapper seriesMapper;
     private final TmdbSeriesValidator validator;
+    private final ExecutorService executorService;
 
     public TmdbSeriesAdapter(RateLimitedTmdbClient coreTmdbClient,
                               TmdbSeriesMapper seriesMapper,
-                              TmdbSeriesValidator validator) {
+                              TmdbSeriesValidator validator,
+                              ExecutorService executorService) {
         this.coreTmdbClient = coreTmdbClient;
         this.seriesMapper = seriesMapper;
         this.validator = validator;
+        this.executorService = executorService;
     }
 
     @Override
     public ProviderContent fetchDetails(Long externalId) {
         SeriesDetailsResponse series = coreTmdbClient.loadSeriesDetails(externalId);
         List<SeasonDetailsResponse> seasons = loadSeasons(externalId, series);
-        ValidatedSeries validated = validator.validateAndGet(series, seasons);
+        Map<Long, EpisodeDetailsResponse> episodeDetails = loadEpisodeDetails(externalId, seasons);
+        ValidatedSeries validated = validator.validateAndGet(series, seasons, episodeDetails);
         RawContentData raw = seriesMapper.fetchDetails(validated);
         return toProviderContent(raw);
     }
@@ -47,10 +57,51 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
         if (series == null || series.getSeasons() == null || series.getSeasons().isEmpty()) {
             return Collections.emptyList();
         }
-        return series.getSeasons().stream()
+        List<CompletableFuture<SeasonDetailsResponse>> futures = series.getSeasons().stream()
                 .filter(season -> season.getSeasonNumber() != null)
-                .map(season -> coreTmdbClient.loadSeasonDetails(externalId, season.getSeasonNumber()))
+                .map(season -> CompletableFuture.supplyAsync(
+                        () -> coreTmdbClient.loadSeasonDetails(externalId, season.getSeasonNumber()),
+                        executorService
+                ))
                 .toList();
+        return futures.stream()
+                .map(CompletableFuture::join)
+                .filter(Objects::nonNull)
+                .toList();
+    }
+
+    private Map<Long, EpisodeDetailsResponse> loadEpisodeDetails(Long externalId, List<SeasonDetailsResponse> seasons) {
+        if (seasons == null || seasons.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<Long, EpisodeDetailsResponse> result = new ConcurrentHashMap<>();
+        List<CompletableFuture<EpisodeDetailsResponse>> futures = new ArrayList<>();
+        for (SeasonDetailsResponse season : seasons) {
+            if (season == null || season.getSeasonNumber() == null || season.getEpisodes() == null) {
+                continue;
+            }
+            for (EpisodeDto episode : season.getEpisodes()) {
+                if (episode.getExternalId() == null || episode.getEpisodeNumber() == null) {
+                    continue;
+                }
+                final Integer seasonNumber = season.getSeasonNumber();
+                final Integer episodeNumber = episode.getEpisodeNumber();
+                futures.add(CompletableFuture.supplyAsync(() -> {
+                    try {
+                        EpisodeDetailsResponse ep = coreTmdbClient.loadEpisodeDetails(externalId, seasonNumber, episodeNumber);
+                        if (ep != null && ep.getExternalId() != null) {
+                            result.put(ep.getExternalId(), ep);
+                        }
+                        return ep;
+                    } catch (RuntimeException e) {
+                        log.warn("Не удалось загрузить эпизод S{}E{} сериала id={}: {}", seasonNumber, episodeNumber, externalId, e.getMessage());
+                        return null;
+                    }
+                }, executorService));
+            }
+        }
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        return result;
     }
 
     private ProviderContent toProviderContent(RawContentData raw) {
@@ -63,10 +114,17 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                         .toList()
         );
         return new ProviderContent(
-                raw.originalTitle(), raw.contentType(), raw.status(),
-                raw.externalId(), raw.source(), raw.ageRating(),
-                raw.translations(), raw.details(),
-                raw.genreExternalIds(), raw.countryIsoCodes(), raw.languageIsoCodes(),
+                raw.originalTitle(),
+                raw.contentType(),
+                raw.status(),
+                raw.externalId(),
+                raw.source(),
+                raw.ageRating(),
+                raw.translations(),
+                raw.details(),
+                raw.genreExternalIds(),
+                raw.countryIsoCodes(),
+                raw.languageIsoCodes(),
                 credits
         );
     }

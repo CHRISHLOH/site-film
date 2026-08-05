@@ -2,8 +2,6 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieTranslations;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
@@ -11,7 +9,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 @Component
@@ -24,50 +22,31 @@ public class TmdbMovieValidator {
         }
         String originalTitle = movie.getOriginalTitle();
         String title = movie.getTitle();
-        if ((originalTitle == null || originalTitle.isBlank()) || (title == null || title.isBlank())) {
+        if ((originalTitle == null || originalTitle.isBlank()) && (title == null || title.isBlank())) {
             throw new ContentValidationException("title is null or title is blank");
         }
-        String overview = movie.getOverview();
-        if (overview == null || overview.isBlank()) {
-            overview = null;
+        if (originalTitle == null || originalTitle.isBlank()) {
+            originalTitle = title;
         }
-        String status = movie.getStatus();
-        if (status == null || status.isBlank()) {
-            status = null;
-        }
-        List<GenreDto> genres = movie.getGenres();
-        if(genres == null || genres.isEmpty()) {
-            genres = Collections.emptyList();
-        }
-        Set<RelationshipsCountryDto> countries =  movie.getCountries();
-        if(countries == null || countries.isEmpty()) {
-            countries = Collections.emptySet();
+        if (title == null || title.isBlank()) {
+            title = originalTitle;
         }
         Set<LanguageResponseDto> spokenLanguages = movie.getSpokenLanguages();
-        if(spokenLanguages == null || spokenLanguages.isEmpty()) {
-            spokenLanguages = Collections.emptySet();
-        }
-        Long budget = movie.getBudget();
-        LocalDate releaseDate =  movie.getReleaseDate();
-        Long revenue = movie.getRevenue();
-        Short duration = movie.getDuration();
-        MovieTranslations movieTranslations = movie.getMovieTranslations();
-        PersonsInMovieResponseDto persons =  movie.getPersons();
         return new ValidatedMovie(
                 externalId,
                 title,
                 originalTitle,
-                overview,
-                status,
-                genres,
-                budget,
-                releaseDate,
-                revenue,
-                duration,
-                countries,
-                spokenLanguages,
-                movieTranslations,
-                persons
+                movie.getOverview(),
+                movie.getStatus(),
+                Objects.requireNonNullElseGet(movie.getGenres(), Collections::emptyList),
+                movie.getBudget(),
+                movie.getReleaseDate(),
+                movie.getRevenue(),
+                movie.getDuration(),
+                Objects.requireNonNullElseGet(movie.getCountries(), Collections::emptySet),
+                Objects.requireNonNullElseGet(spokenLanguages, Collections::emptySet),
+                movie.getMovieTranslations(),
+                movie.getPersons()
         );
     }
 }

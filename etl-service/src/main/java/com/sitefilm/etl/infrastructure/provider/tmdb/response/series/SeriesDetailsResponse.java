@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,8 +33,8 @@ public class SeriesDetailsResponse {
     private LocalDate firstAirDate;
     @JsonProperty("last_air_date")
     private LocalDate lastAirDate;
-    @JsonProperty("in_production")
-    private Boolean inProduction;
+    @JsonProperty("type")
+    private String type;
     @JsonProperty("number_of_seasons")
     private Integer numberOfSeasons;
     @JsonProperty("number_of_episodes")
@@ -44,6 +45,8 @@ public class SeriesDetailsResponse {
     private List<Integer> episodeRunTime;
     @JsonProperty("translations")
     private SeriesTranslations translations;
-    @JsonProperty("aggregate_credits")
-    private AggregateCreditsDto aggregateCredits;
+    @JsonProperty("languages")
+    private Set<String> languages;
+    @JsonProperty("credits")
+    private PersonsInMovieResponseDto credits;
 }

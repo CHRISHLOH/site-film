@@ -98,6 +98,8 @@ services:
     container_name: axelix
     ports:
       - "9444:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       AXELIX_MASTER_AUTH_JWT_ALGORITHM: HMAC256
       AXELIX_MASTER_AUTH_JWT_SIGNING_KEY: 8DrZJSOJ8vkbxdjUB3sSsyeiG4Xidf1sDNmJq1Slkkn

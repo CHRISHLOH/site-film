@@ -10,7 +10,6 @@
 
 	<groupId>org.sitefilm.aiservice</groupId>
 	<artifactId>ai-service</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
 	<name>ai-service</name>
 	<description>AI Service </description>
 

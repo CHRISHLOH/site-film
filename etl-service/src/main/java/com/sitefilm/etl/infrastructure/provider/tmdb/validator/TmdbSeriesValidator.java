@@ -1,10 +1,9 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.AggregateCreditsDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDto;
@@ -15,12 +14,16 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 
 @Component
 public class TmdbSeriesValidator {
 
-    public ValidatedSeries validateAndGet(SeriesDetailsResponse series, List<SeasonDetailsResponse> seasonResponses) {
+    public ValidatedSeries validateAndGet(SeriesDetailsResponse series,
+                                          List<SeasonDetailsResponse> seasonResponses,
+                                          Map<Long, EpisodeDetailsResponse> episodeDetails) {
         Long externalId = series.getExternalId();
         if (externalId == null) {
             throw new ContentValidationException("externalId is null");
@@ -36,70 +39,58 @@ public class TmdbSeriesValidator {
         if (name == null || name.isBlank()) {
             name = originalName;
         }
-        String overview = series.getOverview();
-        if (overview == null || overview.isBlank()) {
-            overview = null;
-        }
-        String status = series.getStatus();
-        if (status == null || status.isBlank()) {
-            status = null;
-        }
-        List<GenreDto> genres = series.getGenres();
-        if (genres == null || genres.isEmpty()) {
-            genres = Collections.emptyList();
-        }
-        Set<RelationshipsCountryDto> countries = series.getCountries();
-        if (countries == null || countries.isEmpty()) {
-            countries = Collections.emptySet();
-        }
-        List<SeasonDto> seasons = series.getSeasons();
-        if (seasons == null || seasons.isEmpty()) {
-            seasons = Collections.emptyList();
-        }
-        Map<Integer, List<EpisodeDto>> episodesBySeason = collectEpisodesBySeason(seasonResponses);
-        Map<Integer, SeriesTranslations> seasonTranslations = collectSeasonTranslations(seasonResponses);
         return new ValidatedSeries(
                 externalId,
                 originalName,
                 name,
-                overview,
-                status,
-                genres,
-                countries,
+                series.getOverview(),
+                series.getStatus(),
+                Objects.requireNonNullElseGet(series.getGenres(), Collections::emptyList),
+                Objects.requireNonNullElseGet(series.getCountries(), Collections::emptySet),
                 series.getFirstAirDate(),
                 series.getLastAirDate(),
-                series.getInProduction(),
+                series.getType(),
                 series.getNumberOfSeasons(),
                 series.getNumberOfEpisodes(),
-                seasons,
-                episodesBySeason,
+                Objects.requireNonNullElseGet(series.getSeasons(), Collections::emptyList),
+                collectBySeasonNumber(seasonResponses, s -> s.getEpisodes() != null ? s.getEpisodes() : Collections.emptyList()),
+                Objects.requireNonNullElseGet(series.getLanguages(), Collections::emptySet),
                 series.getTranslations(),
-                seasonTranslations,
-                series.getAggregateCredits()
+                collectBySeasonNumber(seasonResponses, SeasonDetailsResponse::getTranslations),
+                series.getCredits(),
+                collectBySeasonNumber(seasonResponses, SeasonDetailsResponse::getCredits),
+                Objects.requireNonNullElseGet(episodeDetails, Collections::emptyMap),
+                collectEpisodeSeasonNumbers(seasonResponses)
         );
     }
 
-    private Map<Integer, List<EpisodeDto>> collectEpisodesBySeason(List<SeasonDetailsResponse> seasonResponses) {
+    private <V> Map<Integer, V> collectBySeasonNumber(List<SeasonDetailsResponse> seasonResponses,
+                                                       Function<SeasonDetailsResponse, V> extractor) {
         if (seasonResponses == null || seasonResponses.isEmpty()) {
             return Collections.emptyMap();
         }
-        Map<Integer, List<EpisodeDto>> map = new HashMap<>();
+        Map<Integer, V> map = new HashMap<>();
         for (SeasonDetailsResponse season : seasonResponses) {
-            if (season != null && season.getSeasonNumber() != null && season.getEpisodes() != null) {
-                map.put(season.getSeasonNumber(), season.getEpisodes());
+            if (season == null || season.getSeasonNumber() == null) continue;
+            V value = extractor.apply(season);
+            if (value != null) {
+                map.put(season.getSeasonNumber(), value);
             }
         }
         return map;
     }
 
-    private Map<Integer, SeriesTranslations> collectSeasonTranslations(List<SeasonDetailsResponse> seasonResponses) {
+    private Map<Long, Integer> collectEpisodeSeasonNumbers(List<SeasonDetailsResponse> seasonResponses) {
         if (seasonResponses == null || seasonResponses.isEmpty()) {
             return Collections.emptyMap();
         }
-        Map<Integer, SeriesTranslations> map = new HashMap<>();
+        Map<Long, Integer> map = new HashMap<>();
         for (SeasonDetailsResponse season : seasonResponses) {
-            if (season != null && season.getSeasonNumber() != null && season.getTranslations() != null) {
-                map.put(season.getSeasonNumber(), season.getTranslations());
+            if (season == null || season.getSeasonNumber() == null || season.getEpisodes() == null) continue;
+            for (EpisodeDto episode : season.getEpisodes()) {
+                if (episode.getExternalId() != null) {
+                    map.put(episode.getExternalId(), season.getSeasonNumber());
+                }
             }
         }
         return map;

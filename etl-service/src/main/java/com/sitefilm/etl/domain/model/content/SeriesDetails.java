@@ -1,5 +1,7 @@
 package com.sitefilm.etl.domain.model.content;
 
+import com.sitefilm.etl.domain.model.enums.SeriesType;
+
 import java.time.LocalDate;
 import java.util.List;
 
@@ -8,7 +10,7 @@ public record SeriesDetails(
         Integer numberOfEpisodes,
         LocalDate firstAirDate,
         LocalDate lastAirDate,
-        Boolean inProduction,
+        SeriesType type,
         List<Season> seasons
 ) implements Details {
 }

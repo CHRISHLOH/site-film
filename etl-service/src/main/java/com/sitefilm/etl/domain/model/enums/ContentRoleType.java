@@ -5,19 +5,19 @@ import lombok.Getter;
 import java.util.Arrays;
 
 @Getter
-public enum MovieRoleType {
+public enum ContentRoleType {
     CAST((short) 1, "Cast"),
     CREW((short) 2, "Crew");
 
     private final short id;
     private final String value;
 
-    MovieRoleType(short id, String value) {
+    ContentRoleType(short id, String value) {
         this.id = id;
         this.value = value;
     }
 
-    public static MovieRoleType fromTmdb(String role) {
+    public static ContentRoleType fromTmdb(String role) {
         return Arrays.stream(values())
                 .filter(c -> c.value.equals(role))
                 .findFirst()

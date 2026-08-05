@@ -25,6 +25,12 @@ public class StartEtlController {
         return "Отработало";
     }
 
+    @PostMapping("/series")
+    public String loadSeries() {
+        tmdbLoadContentUseCase.loadAll(LoadContentType.TMDB_SERIES);
+        return "Отработало";
+    }
+
     @PostMapping("/series/{page}")
     public String LoadSeries(@PathVariable("page") int page) {
         tmdbLoadContentUseCase.loadOne(LoadContentType.TMDB_SERIES,  page);

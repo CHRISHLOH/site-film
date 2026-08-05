@@ -1,6 +1,7 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response.series;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCastDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCrewDto;
 import lombok.Data;
@@ -30,4 +31,6 @@ public class EpisodeDto {
     private List<PersonCrewDto> crew;
     @JsonProperty("guest_stars")
     private List<PersonCastDto> guestStars;
+    @JsonProperty("translations")
+    private SeriesTranslations translations;
 }

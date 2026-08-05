@@ -118,7 +118,6 @@ CREATE TABLE IF NOT EXISTS content_service.series_details (
                                                               total_episodes SMALLINT DEFAULT 1,
                                                               average_episode_duration SMALLINT,
                                                               end_date DATE,
-                                                              series_status SMALLINT,
                                                               series_type SMALLINT,
                                                               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                                                               updated_at TIMESTAMPTZ DEFAULT NOW(),
@@ -657,3 +656,13 @@ CREATE INDEX IF NOT EXISTS idx_episode_persons_episode ON content_service.episod
 CREATE INDEX IF NOT EXISTS idx_episode_persons_person ON content_service.episode_persons(person_id);
 CREATE INDEX IF NOT EXISTS idx_episode_persons_episode_order ON content_service.episode_persons(episode_id, display_order);
 CREATE INDEX IF NOT EXISTS idx_episode_persons_career ON content_service.episode_persons(career_id);
+
+--changeset author:new11 runOnChange:false
+--comment: Add external_id to episodes for TMDB episode id resolution
+ALTER TABLE content_service.episodes
+ADD COLUMN IF NOT EXISTS external_id BIGINT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_episodes_external_id
+    ON content_service.episodes(external_id) WHERE external_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_episodes_external_id
+    ON content_service.episodes(external_id);

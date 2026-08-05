@@ -4,6 +4,7 @@ import com.sitefilm.etl.configuration.convert.JsonbMapper;
 import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.model.content.MovieDetails;
+import com.sitefilm.etl.domain.model.content.SeriesDetails;
 import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.failed.Stage;
@@ -12,6 +13,7 @@ import com.sitefilm.etl.domain.model.ref.ContentCountry;
 import com.sitefilm.etl.domain.model.ref.ContentGenre;
 import com.sitefilm.etl.domain.model.ref.ContentLanguage;
 import com.sitefilm.etl.domain.model.ref.ContentPerson;
+import com.sitefilm.etl.domain.model.ref.EpisodePerson;
 import com.sitefilm.etl.domain.model.person.PersonIds;
 import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
 import org.springframework.stereotype.Component;
@@ -53,6 +55,19 @@ public class FailedRecordFactory {
     }
 
     public FailedRecord getSaveDetailsFailedRecord(MovieDetails details, Long externalId, RuntimeException e) {
+        return new FailedRecord(
+                null,
+                EntityType.CONTENT_DETAILS,
+                externalId,
+                Stage.DB_SAVE,
+                e.getClass().getName(),
+                e.getMessage(),
+                jsonbMapper.toJson(details),
+                null
+        );
+    }
+
+    public FailedRecord getSaveSeriesDetailsFailedRecord(SeriesDetails details, Long externalId, RuntimeException e) {
         return new FailedRecord(
                 null,
                 EntityType.CONTENT_DETAILS,
@@ -151,6 +166,19 @@ public class FailedRecordFactory {
                 e.getClass().getName(),
                 e.getMessage(),
                 jsonbMapper.toJson(contentPerson),
+                null
+        );
+    }
+
+    public FailedRecord getEpisodePersonFailedRecord(EpisodePerson episodePerson, RuntimeException e) {
+        return new FailedRecord(
+                null,
+                EntityType.EPISODE_PERSON,
+                episodePerson.episodeId(),
+                Stage.DB_SAVE,
+                e.getClass().getName(),
+                e.getMessage(),
+                jsonbMapper.toJson(episodePerson),
                 null
         );
     }

@@ -10,8 +10,6 @@ import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsReposi
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
-import java.util.Map;
-
 @Service
 public class MovieDetailsPersistenceService implements ContentDetailsPersistenceService {
     private final DetailsRepositoryPort<MovieDetails> movieRepository;
@@ -30,7 +28,7 @@ public class MovieDetailsPersistenceService implements ContentDetailsPersistence
     }
 
     @Override
-    public Map<Long, Long> saveDetails(Details details, Long contentId, Long externalId, short contentStatusId) {
+    public void saveDetails(Details details, Long contentId, Long externalId) {
         MovieDetails movieDetails = (MovieDetails) details;
         try {
             movieRepository.saveDetails(movieDetails, contentId);
@@ -39,6 +37,5 @@ public class MovieDetailsPersistenceService implements ContentDetailsPersistence
                     failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
             );
         }
-        return Map.of();
     }
 }

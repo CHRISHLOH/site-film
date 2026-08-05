@@ -29,12 +29,33 @@ tmdb:
     person-details: '/person/{person_id}'
     series-details: '/tv/{series_id}'
     season-details: '/tv/{series_id}/season/{season_number}'
+    episode-details: '/tv/{series_id}/season/{season_number}/episode/{episode_number}'
     series-page: '/tv/top_rated'
+
+axelix:
+  sbs:
+    auth:
+      jwt:
+        algorithm: HMAC256
+        signing-key: 8DrZJSOJ8vkbxdjUB3sSsyeiG4Xidf1sDNmJq1Slkkn
+    discovery:
+      self-registration: true
+      instance-name: etl-service
+      instance-actuator-url: http://host.docker.internal:9090/actuator
+      master-url: http://localhost:9444/api/internal/service/register
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
 
 translation:
   libre:
     url: 'http://localhost:5000'
     translation: '/translate'
+    scheduler:
+      enabled: false
 
 server:
   port: 9090

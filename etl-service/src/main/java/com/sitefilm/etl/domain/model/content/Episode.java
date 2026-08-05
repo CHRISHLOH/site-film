@@ -12,6 +12,7 @@ public record Episode(
         LocalDate airDate,
         Integer runtime,
         String episodeType,
-        List<EpisodeCredit> credits
+        List<EpisodeCredit> credits,
+        List<DataContentTranslation> translations
 ) {
 }

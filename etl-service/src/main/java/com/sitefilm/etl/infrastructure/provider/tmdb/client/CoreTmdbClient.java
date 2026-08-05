@@ -5,6 +5,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.CountPageResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonDetailsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.TmdbMoviePageResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeriesDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.TmdbSeriesPageResponse;
@@ -55,7 +56,7 @@ public class CoreTmdbClient {
     }
 
     public CountPageResponse loadTopRatedMovieCountPage() {
-        log.info("Запрос на кол-во страниц");
+        log.info("Запрос на кол-во страниц фильмов");
         return restClient.get()
                 .uri(uriBuilder ->
                         uriBuilder.path(urlProperties.getMoviePage())
@@ -69,7 +70,7 @@ public class CoreTmdbClient {
         return restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(urlProperties.getSeriesDetails())
-                        .queryParam("append_to_response", "translations,aggregate_credits")
+                        .queryParam("append_to_response", "translations,credits")
                         .build(seriesId))
                 .retrieve()
                 .body(SeriesDetailsResponse.class);
@@ -80,10 +81,21 @@ public class CoreTmdbClient {
         return restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(urlProperties.getSeasonDetails())
-                        .queryParam("append_to_response", "translations")
+                        .queryParam("append_to_response", "translations,credits")
                         .build(seriesId, seasonNumber))
                 .retrieve()
                 .body(SeasonDetailsResponse.class);
+    }
+
+    public EpisodeDetailsResponse loadEpisodeDetails(Long seriesId, Integer seasonNumber, Integer episodeNumber) {
+        log.info("Запрос на данные эпизода S{}E{} сериала с id={}", seasonNumber, episodeNumber, seriesId);
+        return restClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path(urlProperties.getEpisodeDetails())
+                        .queryParam("append_to_response", "translations,credits")
+                        .build(seriesId, seasonNumber, episodeNumber))
+                .retrieve()
+                .body(EpisodeDetailsResponse.class);
     }
 
     public TmdbSeriesPageResponse loadTopRatedSeriesPage(Integer page) {
@@ -99,7 +111,7 @@ public class CoreTmdbClient {
     }
 
     public CountPageResponse loadTopRatedSeriesCountPage() {
-        log.info("Запрос на кол-во страниц");
+        log.info("Запрос на кол-во страниц сериалов");
         return restClient.get()
                 .uri(uriBuilder ->
                         uriBuilder.path(urlProperties.getSeriesPage())

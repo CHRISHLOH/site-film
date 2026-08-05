@@ -1,30 +1,27 @@
 package com.sitefilm.etl.domain.port.repository;
 
-import com.sitefilm.etl.domain.model.content.DataContentTranslation;
-import com.sitefilm.etl.domain.model.content.Episode;
 import com.sitefilm.etl.domain.model.content.Season;
 import com.sitefilm.etl.domain.model.content.SeriesDetails;
+import com.sitefilm.etl.domain.model.ref.EpisodeInsertRow;
+import com.sitefilm.etl.domain.model.ref.EpisodeTranslationRow;
+import com.sitefilm.etl.domain.model.ref.SeasonTranslationRow;
 
 import java.util.List;
+import java.util.Map;
 
-/**
- * Thin CRUD port for series-related persistence. All orchestration logic
- * (find-or-insert, building id-maps, wiring translations) lives in the
- * service layer, not here.
- */
 public interface SeriesDetailsRepositoryPort {
 
-    void saveSeriesHeader(SeriesDetails details, Long contentId, short seriesStatusId);
+    void saveSeriesDetails(SeriesDetails details, Long contentId);
 
-    Long findSeasonId(Long contentId, short seasonNumber);
+    void insertSeasons(List<Season> seasons, Long contentId);
 
-    Long insertSeason(Season season, Long contentId);
+    Map<Short, Long> findSeasonIds(Long contentId);
 
-    Long findEpisodeId(Long seasonId, Integer episodeNumber);
+    void insertEpisodes(List<EpisodeInsertRow> rows);
 
-    Long insertEpisode(Episode episode, Long seasonId);
+    Map<Long, Long> findEpisodeIdsByExternalId(Long contentId);
 
-    void saveSeasonTranslations(Long seasonId, List<DataContentTranslation> translations);
+    void saveSeasonTranslations(List<SeasonTranslationRow> rows);
 
-    void saveEpisodeTranslations(Long episodeId, List<DataContentTranslation> translations);
+    void saveEpisodeTranslations(List<EpisodeTranslationRow> rows);
 }

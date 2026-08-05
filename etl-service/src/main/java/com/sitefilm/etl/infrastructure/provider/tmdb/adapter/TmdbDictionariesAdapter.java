@@ -67,7 +67,7 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
                 String key = type.getId() + "|" + job;
                 if (seen.add(key)) {
                     Map<String, String> translations = new HashMap<>();
-                    translations.put(DBIso.ISO_EN.getCode(), job );
+                    translations.put(DBIso.ISO_EN.getCode(), job);
                     ProviderCareer career = new ProviderCareer(
                             type,
                             translations

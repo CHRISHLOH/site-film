@@ -5,6 +5,7 @@ import com.sitefilm.etl.domain.model.translations.TranslationStatus;
 import com.sitefilm.etl.infrastructure.persistense.translation.TranslationsRepositoryAdapter;
 import com.sitefilm.etl.infrastructure.provider.translation.adapter.MachineTranslationAdapter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -16,6 +17,12 @@ import java.util.concurrent.Semaphore;
 
 @Slf4j
 @Component
+@ConditionalOnProperty(
+        prefix = "translation.libre.scheduler",
+        name = "enabled",
+        havingValue = "true",
+        matchIfMissing = true
+)
 public class TranslationUseCase {
     private final Semaphore batchSemaphore = new Semaphore(1);
     private final Semaphore processSemaphore = new Semaphore(4);

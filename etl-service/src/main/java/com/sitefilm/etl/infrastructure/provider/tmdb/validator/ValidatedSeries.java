@@ -3,7 +3,8 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.AggregateCreditsDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDto;
 
@@ -22,13 +23,17 @@ public record ValidatedSeries(
         Set<RelationshipsCountryDto> countries,
         LocalDate firstAirDate,
         LocalDate lastAirDate,
-        Boolean inProduction,
+        String type,
         Integer numberOfSeasons,
         Integer numberOfEpisodes,
         List<SeasonDto> seasons,
         Map<Integer, List<EpisodeDto>> episodesBySeason,
+        Set<String> languages,
         SeriesTranslations seriesTranslations,
         Map<Integer, SeriesTranslations> seasonTranslations,
-        AggregateCreditsDto aggregateCredits
+        PersonsInMovieResponseDto seriesCredits,
+        Map<Integer, PersonsInMovieResponseDto> seasonCredits,
+        Map<Long, EpisodeDetailsResponse> episodeDetails,
+        Map<Long, Integer> episodeSeasonNumber
 ) {
 }

@@ -22,9 +22,21 @@ public class MissingTranslationProcessor {
     }
 
     public void saveMissingContentTranslations(List<DataContentTranslation> contentTranslations, Long contentId) {
-        List<DataContentTranslatableField> translatableFields = contentTranslations.stream().map(DataContentTranslatableField::new).toList();
-        List<TranslationProcess> tp = missingTranslationCollector.collectMissingTranslations(translatableFields, contentId, TranslationContentType.CONTENT);
-        if(!tp.isEmpty()){
+        saveMissingTranslations(contentTranslations, contentId, TranslationContentType.CONTENT);
+    }
+
+    public void saveMissingSeasonTranslations(List<DataContentTranslation> seasonTranslations, Long seasonId) {
+        saveMissingTranslations(seasonTranslations, seasonId, TranslationContentType.SEASON);
+    }
+
+    public void saveMissingEpisodeTranslations(List<DataContentTranslation> episodeTranslations, Long episodeId) {
+        saveMissingTranslations(episodeTranslations, episodeId, TranslationContentType.EPISODE);
+    }
+
+    private void saveMissingTranslations(List<DataContentTranslation> translations, Long entityId, TranslationContentType contentType) {
+        List<DataContentTranslatableField> translatableFields = translations.stream().map(DataContentTranslatableField::new).toList();
+        List<TranslationProcess> tp = missingTranslationCollector.collectMissingTranslations(translatableFields, entityId, contentType);
+        if (!tp.isEmpty()) {
             translationsRepositoryAdapter.saveProcess(tp);
         }
     }

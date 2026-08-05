@@ -28,20 +28,15 @@ public class ContentTranslationSeriesMapper {
         List<DataContentTranslation> result = new ArrayList<>();
         if (translations != null) {
             for (SeriesTranslationsDto translation : translations) {
-                if (translation == null
-                        || translation.getIso639() == null
-                        || translation.getIso3166() == null
-                        || !ISO_639_1.contains(translation.getIso639())
-                        || !ISO_3166_1.contains(translation.getIso3166())) {
+                String iso639 = translation.getIso639();
+                String iso3166 = translation.getIso3166();
+                if (!ISO_639_1.contains(iso639) || !ISO_3166_1.contains(iso3166)) {
                     continue;
                 }
-                String locale = localeRegistry.locale639ToDB(translation.getIso639());
                 SeriesDataTranslations data = translation.getData();
-                String title = (data != null && data.getName() != null && !data.getName().isBlank())
-                        ? data.getName() : null;
-                String description = (data != null && data.getOverview() != null && !data.getOverview().isBlank())
-                        ? data.getOverview() : null;
-                result.add(new DataContentTranslation(locale, title, description, null));
+                String title = data != null && !data.getName().isBlank() ? data.getName() : null;
+                String description = data != null && !data.getOverview().isBlank() ? data.getOverview() : null;
+                result.add(new DataContentTranslation(localeRegistry.locale639ToDB(iso639), title, description, null));
             }
         }
         result.add(requestTranslation(requestName, requestOverview));

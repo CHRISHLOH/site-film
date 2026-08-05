@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DbClientSqlFileBindings">
+    <bindings>
+      <Binding>
+        <option name="connectionId" value="8285ee53-4a3f-4f37-a06b-ceb68a83f9fa" />
+        <option name="database" value="site_film" />
+        <option name="url" value="file://$PROJECT_DIR$/content-service/src/main/resources/db/changelog/dev-0.1.0/db.changelog-001.sql" />
+      </Binding>
+    </bindings>
+  </component>
+</project>

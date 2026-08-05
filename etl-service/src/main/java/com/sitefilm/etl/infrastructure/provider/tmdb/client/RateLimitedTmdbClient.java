@@ -2,6 +2,7 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.client;
 
 import com.sitefilm.etl.application.ex.PersonNotFoundException;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.CountPageResponse;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.TmdbMoviePageResponse;
@@ -86,6 +87,10 @@ public class RateLimitedTmdbClient {
 
     public SeasonDetailsResponse loadSeasonDetails(Long seriesId, Integer seasonNumber) {
         return callRateLimited(() -> delegate.loadSeasonDetails(seriesId, seasonNumber));
+    }
+
+    public EpisodeDetailsResponse loadEpisodeDetails(Long seriesId, Integer seasonNumber, Integer episodeNumber) {
+        return callRateLimited(() -> delegate.loadEpisodeDetails(seriesId, seasonNumber, episodeNumber));
     }
 
     public TmdbSeriesPageResponse loadTopRatedSerisPage(Integer page) {

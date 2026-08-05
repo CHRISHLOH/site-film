@@ -26,9 +26,12 @@ public enum ContentStatus {
     }
 
     public static ContentStatus getByStatusName(String status) {
+        if (status == null) {
+            return UNKNOWN;
+        }
         return Stream.of(ContentStatus.values())
                 .filter(contentStatus -> contentStatus.getStatus().equals(status))
                 .findFirst()
-                .orElse(ContentStatus.UNKNOWN);
+                .orElse(UNKNOWN);
     }
 }

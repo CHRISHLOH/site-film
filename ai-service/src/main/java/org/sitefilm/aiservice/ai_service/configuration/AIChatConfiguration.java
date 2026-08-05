@@ -10,7 +10,7 @@ import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.ChatMemoryRepository;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.embedding.EmbeddingModel;
-import org.springframework.ai.ollama.api.OllamaOptions;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.pgvector.PgVectorStore;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -24,7 +24,7 @@ public class AIChatConfiguration {
     @Qualifier("nluChatClient")
     public ChatClient nluChatClient(ChatClient.Builder builder) {
         return builder
-                .defaultOptions(OllamaOptions.builder()
+                .defaultOptions(OllamaChatOptions.builder()
                         .temperature(0.0)
                         .topK(1)
                         .topP(0.0)
@@ -37,8 +37,7 @@ public class AIChatConfiguration {
                         .useMLock(false)
                         .lowVRAM(true)
                         .f16KV(true)
-                        .format("json")
-                        .build())
+                        .format("json"))
                 .build();
     }
 
@@ -51,7 +50,7 @@ public class AIChatConfiguration {
                 .build();
 
         return builder
-                .defaultOptions(OllamaOptions.builder()
+                .defaultOptions(OllamaChatOptions.builder()
                         .temperature(0.7)
                         .topK(50)
                         .topP(0.92)
@@ -63,8 +62,7 @@ public class AIChatConfiguration {
                         .useMMap(true)
                         .useMLock(false)
                         .lowVRAM(true)
-                        .f16KV(true)
-                        .build())
+                        .f16KV(true))
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(memory).build())
                 .build();
     }

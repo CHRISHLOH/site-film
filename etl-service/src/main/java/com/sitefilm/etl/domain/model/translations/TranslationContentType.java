@@ -7,7 +7,9 @@ import java.util.Arrays;
 @Getter
 public enum TranslationContentType {
     CONTENT((short)1),
-    PERSON((short)2);
+    PERSON((short)2),
+    SEASON((short)3),
+    EPISODE((short)4);
 
     private final Short value;
 

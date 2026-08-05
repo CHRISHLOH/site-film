@@ -2,6 +2,8 @@ package com.sitefilm.etl.infrastructure.persistense.tmdb.service;
 
 import com.sitefilm.etl.domain.model.ref.EpisodePerson;
 import com.sitefilm.etl.domain.port.repository.EpisodePersonRepositoryPort;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -14,9 +16,15 @@ import java.util.List;
 @Service
 public class EpisodePersonPersistenceService {
     private final EpisodePersonRepositoryPort repository;
+    private final FailedRecordsRepository failedRecordsRepository;
+    private final FailedRecordFactory failedRecordFactory;
 
-    public EpisodePersonPersistenceService(EpisodePersonRepositoryPort repository) {
+    public EpisodePersonPersistenceService(EpisodePersonRepositoryPort repository,
+                                            FailedRecordsRepository failedRecordsRepository,
+                                            FailedRecordFactory failedRecordFactory) {
         this.repository = repository;
+        this.failedRecordsRepository = failedRecordsRepository;
+        this.failedRecordFactory = failedRecordFactory;
     }
 
     @Transactional
@@ -36,6 +44,9 @@ public class EpisodePersonPersistenceService {
         } catch (DataAccessException ex) {
             log.error("Failed to save episode person: episodeId={}, personId={}, careerId={}, guest={}",
                     p.episodeId(), p.personId(), p.jobId(), p.guest(), ex);
+            failedRecordsRepository.saveFailedRecord(
+                    failedRecordFactory.getEpisodePersonFailedRecord(p, ex)
+            );
         }
     }
 }

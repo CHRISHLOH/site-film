@@ -1,12 +1,13 @@
 package com.sitefilm.etl.domain.model.provider;
 
-import com.sitefilm.etl.domain.model.enums.MovieRoleType;
+import com.sitefilm.etl.domain.model.enums.ContentRoleType;
 
 public record ProviderRole(
         Long externalId,
-        MovieRoleType type,
+        ContentRoleType type,
         Short order,
         String character,
-        Short careerId
+        Short careerId,
+        boolean guest
 ) {
 }

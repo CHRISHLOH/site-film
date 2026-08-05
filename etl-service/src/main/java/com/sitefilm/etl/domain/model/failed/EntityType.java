@@ -12,7 +12,8 @@ public enum EntityType {
     PERSON_TRANSLATION((short)4),
     TRANSLATION_PROCESS((short)5),
     CONTENT_DETAILS((short)6),
-    RELATIONSHIP((short)7);
+    RELATIONSHIP((short)7),
+    EPISODE_PERSON((short)8);
 
     private final Short value;
 
