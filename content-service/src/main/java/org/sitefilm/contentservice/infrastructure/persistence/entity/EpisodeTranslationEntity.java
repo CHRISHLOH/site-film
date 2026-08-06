@@ -27,7 +27,7 @@ public class EpisodeTranslationEntity {
     @EmbeddedId
     private Id id;
 
-    @Column(name = "title", length = 500, nullable = false)
+    @Column(name = "title", length = 500)
     private String title;
 
     @Column(name = "description", columnDefinition = "TEXT")

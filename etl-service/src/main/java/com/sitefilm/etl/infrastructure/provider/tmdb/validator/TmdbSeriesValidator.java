@@ -1,12 +1,8 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeriesDetailsResponse;
 import org.springframework.stereotype.Component;
 
@@ -15,8 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.function.Function;
 
 @Component
 public class TmdbSeriesValidator {
@@ -52,46 +46,24 @@ public class TmdbSeriesValidator {
                 series.getType(),
                 series.getNumberOfSeasons(),
                 series.getNumberOfEpisodes(),
-                Objects.requireNonNullElseGet(series.getSeasons(), Collections::emptyList),
-                collectBySeasonNumber(seasonResponses, s -> s.getEpisodes() != null ? s.getEpisodes() : Collections.emptyList()),
+                Objects.requireNonNullElseGet(series.getEpisodeRunTime(), Collections::emptyList),
                 Objects.requireNonNullElseGet(series.getLanguages(), Collections::emptySet),
                 series.getTranslations(),
-                collectBySeasonNumber(seasonResponses, SeasonDetailsResponse::getTranslations),
+                collectSeasonDetails(seasonResponses),
                 series.getCredits(),
-                collectBySeasonNumber(seasonResponses, SeasonDetailsResponse::getCredits),
                 Objects.requireNonNullElseGet(episodeDetails, Collections::emptyMap),
-                collectEpisodeSeasonNumbers(seasonResponses)
+                series.getPosterPath()
         );
     }
 
-    private <V> Map<Integer, V> collectBySeasonNumber(List<SeasonDetailsResponse> seasonResponses,
-                                                       Function<SeasonDetailsResponse, V> extractor) {
+    private Map<Integer, SeasonDetailsResponse> collectSeasonDetails(List<SeasonDetailsResponse> seasonResponses) {
         if (seasonResponses == null || seasonResponses.isEmpty()) {
             return Collections.emptyMap();
         }
-        Map<Integer, V> map = new HashMap<>();
+        Map<Integer, SeasonDetailsResponse> map = new HashMap<>();
         for (SeasonDetailsResponse season : seasonResponses) {
             if (season == null || season.getSeasonNumber() == null) continue;
-            V value = extractor.apply(season);
-            if (value != null) {
-                map.put(season.getSeasonNumber(), value);
-            }
-        }
-        return map;
-    }
-
-    private Map<Long, Integer> collectEpisodeSeasonNumbers(List<SeasonDetailsResponse> seasonResponses) {
-        if (seasonResponses == null || seasonResponses.isEmpty()) {
-            return Collections.emptyMap();
-        }
-        Map<Long, Integer> map = new HashMap<>();
-        for (SeasonDetailsResponse season : seasonResponses) {
-            if (season == null || season.getSeasonNumber() == null || season.getEpisodes() == null) continue;
-            for (EpisodeDto episode : season.getEpisodes()) {
-                if (episode.getExternalId() != null) {
-                    map.put(episode.getExternalId(), season.getSeasonNumber());
-                }
-            }
+            map.put(season.getSeasonNumber(), season);
         }
         return map;
     }

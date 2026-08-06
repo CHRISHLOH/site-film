@@ -24,7 +24,7 @@ public class FetchContent implements LoadStep {
     public ContentLoadContext execute(ContentLoadContext context) {
         ProviderContent rawData = adapterFactory.provider(context.loadContentType()).fetchDetails(context.externalId());
         Content content = contentMapper.aggregateToDomain(rawData);
-        content = resolver.resolveReferences(content, rawData.genreExternalIds(), rawData.countryIsoCodes(),rawData.languageIsoCodes());
+        content = resolver.resolveReferences(content, rawData.genreExternalIds(), rawData.countryIsoCodes(), rawData.languageIsoCodes());
         return context.withFetchedContent(rawData.credits(), content);
     }
 }

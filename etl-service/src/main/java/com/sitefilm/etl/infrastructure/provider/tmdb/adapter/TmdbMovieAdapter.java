@@ -51,6 +51,7 @@ public class TmdbMovieAdapter implements ContentProviderPort {
         return new ProviderContent(
                 raw.originalTitle(), raw.contentType(), raw.status(),
                 raw.externalId(), raw.source(), raw.ageRating(),
+                raw.posterUrl(),
                 raw.translations(), raw.details(),
                 raw.genreExternalIds(), raw.countryIsoCodes(), raw.languageIsoCodes(),
                 credits

@@ -5,8 +5,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCount
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -26,14 +25,12 @@ public record ValidatedSeries(
         String type,
         Integer numberOfSeasons,
         Integer numberOfEpisodes,
-        List<SeasonDto> seasons,
-        Map<Integer, List<EpisodeDto>> episodesBySeason,
+        List<Integer> episodeRunTime,
         Set<String> languages,
         SeriesTranslations seriesTranslations,
-        Map<Integer, SeriesTranslations> seasonTranslations,
+        Map<Integer, SeasonDetailsResponse> seasonDetails,
         PersonsInMovieResponseDto seriesCredits,
-        Map<Integer, PersonsInMovieResponseDto> seasonCredits,
         Map<Long, EpisodeDetailsResponse> episodeDetails,
-        Map<Long, Integer> episodeSeasonNumber
+        String posterPath
 ) {
 }

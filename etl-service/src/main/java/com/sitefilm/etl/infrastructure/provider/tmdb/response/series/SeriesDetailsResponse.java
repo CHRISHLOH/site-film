@@ -25,6 +25,8 @@ public class SeriesDetailsResponse {
     private String overview;
     @JsonProperty("status")
     private String status;
+    @JsonProperty("poster_path")
+    private String posterPath;
     @JsonProperty("genres")
     private List<GenreDto> genres;
     @JsonProperty("production_countries")

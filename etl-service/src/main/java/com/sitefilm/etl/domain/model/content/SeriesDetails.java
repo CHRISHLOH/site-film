@@ -11,6 +11,7 @@ public record SeriesDetails(
         LocalDate firstAirDate,
         LocalDate lastAirDate,
         SeriesType type,
+        Integer averageEpisodeDuration,
         List<Season> seasons
 ) implements Details {
 }

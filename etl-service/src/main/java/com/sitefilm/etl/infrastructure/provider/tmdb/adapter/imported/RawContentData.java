@@ -20,6 +20,7 @@ public record RawContentData(
         Long externalId,
         Source source,
         AgeRating ageRating,
+        String posterUrl,
         List<DataContentTranslation> translations,
         Details details,
         List<Genre> genreExternalIds,

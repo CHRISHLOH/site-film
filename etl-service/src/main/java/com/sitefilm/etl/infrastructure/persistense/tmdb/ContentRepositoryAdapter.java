@@ -19,9 +19,13 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
 
     public Long saveContent(Content content) {
         String sql = """
-                INSERT INTO content_service.content(original_title, content_type, status, external_id, source)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (content_type, external_id, source) DO NOTHING
+                INSERT INTO content_service.content(original_title, content_type, status, poster_url, external_id, source)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (content_type, external_id, source) DO UPDATE SET
+                    original_title = EXCLUDED.original_title,
+                    status = COALESCE(EXCLUDED.status, content.status),
+                    poster_url = COALESCE(EXCLUDED.poster_url, content.poster_url),
+                    updated_at = NOW()
                 RETURNING id,  original_title, content_type, poster_url, status, age_rating, external_id, source
                 """;
 
@@ -32,6 +36,7 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                 content.getOriginalTitle(),
                 content.getContentType().getContentTypeId(),
                 content.getStatus().getId(),
+                content.getPosterUrl(),
                 content.getExternalId(),
                 content.getSource().getId()
         );

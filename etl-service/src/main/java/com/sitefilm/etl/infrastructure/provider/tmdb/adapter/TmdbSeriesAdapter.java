@@ -59,10 +59,14 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
         }
         List<CompletableFuture<SeasonDetailsResponse>> futures = series.getSeasons().stream()
                 .filter(season -> season.getSeasonNumber() != null)
-                .map(season -> CompletableFuture.supplyAsync(
-                        () -> coreTmdbClient.loadSeasonDetails(externalId, season.getSeasonNumber()),
-                        executorService
-                ))
+                .map(season -> CompletableFuture.supplyAsync(() -> {
+                    try {
+                        return coreTmdbClient.loadSeasonDetails(externalId, season.getSeasonNumber());
+                    } catch (RuntimeException e) {
+                        log.warn("Не удалось загрузить сезон {} сериала id={}: {}", season.getSeasonNumber(), externalId, e.getMessage());
+                        return null;
+                    }
+                }, executorService))
                 .toList();
         return futures.stream()
                 .map(CompletableFuture::join)
@@ -120,6 +124,7 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                 raw.externalId(),
                 raw.source(),
                 raw.ageRating(),
+                raw.posterUrl(),
                 raw.translations(),
                 raw.details(),
                 raw.genreExternalIds(),

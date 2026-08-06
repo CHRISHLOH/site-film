@@ -22,6 +22,7 @@ public class Content {
     private ContentType contentType;
     private ContentStatus status;
     private AgeRating ageRating;
+    private String posterUrl;
     private Long externalId;
     private Source source;
     private List<DataContentTranslation> translations;

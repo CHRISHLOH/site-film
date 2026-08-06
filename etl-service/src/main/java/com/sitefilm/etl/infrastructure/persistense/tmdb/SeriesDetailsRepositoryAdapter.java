@@ -29,12 +29,13 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
     public void saveSeriesDetails(SeriesDetails details, Long contentId) {
         String sql = """
                 INSERT INTO content_service.series_details
-                (content_id, first_air_date, total_seasons, total_episodes, end_date, series_type)
-                VALUES (?, ?, ?, ?, ?, ?)
+                (content_id, first_air_date, total_seasons, total_episodes, average_episode_duration, end_date, series_type)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (content_id) DO UPDATE SET
                     first_air_date = COALESCE(EXCLUDED.first_air_date, series_details.first_air_date),
                     total_seasons = COALESCE(EXCLUDED.total_seasons, series_details.total_seasons),
                     total_episodes = COALESCE(EXCLUDED.total_episodes, series_details.total_episodes),
+                    average_episode_duration = COALESCE(EXCLUDED.average_episode_duration, series_details.average_episode_duration),
                     end_date = COALESCE(EXCLUDED.end_date, series_details.end_date),
                     series_type = COALESCE(EXCLUDED.series_type, series_details.series_type)
                 """;
@@ -44,8 +45,9 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                 details.firstAirDate(),
                 details.numberOfSeasons() == null ? null : details.numberOfSeasons().shortValue(),
                 details.numberOfEpisodes() == null ? null : details.numberOfEpisodes().shortValue(),
+                details.averageEpisodeDuration() == null ? null : details.averageEpisodeDuration().shortValue(),
                 details.lastAirDate(),
-                details.type()
+                details.type().getId()
         );
     }
 
@@ -53,9 +55,13 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
     public void insertSeasons(List<Season> seasons, Long contentId) {
         if (seasons == null || seasons.isEmpty()) return;
         String sql = """
-                INSERT INTO content_service.seasons(content_id, season_number, release_date, episodes_count)
-                VALUES (?, ?, ?, ?)
-                ON CONFLICT (content_id, season_number) DO NOTHING
+                INSERT INTO content_service.seasons(content_id, season_number, poster_url, release_date, episodes_count)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (content_id, season_number) DO UPDATE SET
+                    poster_url = COALESCE(EXCLUDED.poster_url, seasons.poster_url),
+                    release_date = COALESCE(EXCLUDED.release_date, seasons.release_date),
+                    episodes_count = COALESCE(EXCLUDED.episodes_count, seasons.episodes_count),
+                    updated_at = NOW()
                 """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -64,8 +70,9 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                 (ps, season) -> {
                     ps.setLong(1, contentId);
                     ps.setObject(2, season.seasonNumber() == null ? null : season.seasonNumber().shortValue());
-                    ps.setObject(3, season.airDate() == null ? null : java.sql.Date.valueOf(season.airDate()));
-                    ps.setObject(4, season.episodeCount() == null ? null : season.episodeCount().shortValue());
+                    ps.setString(3, season.posterUrl());
+                    ps.setObject(4, season.airDate() == null ? null : java.sql.Date.valueOf(season.airDate()));
+                    ps.setObject(5, season.episodeCount() == null ? null : season.episodeCount().shortValue());
                 }
         );
     }
@@ -87,9 +94,14 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
     public void insertEpisodes(List<EpisodeInsertRow> rows) {
         if (rows == null || rows.isEmpty()) return;
         String sql = """
-                INSERT INTO content_service.episodes(season_id, episode_number, duration_minutes, air_date, external_id)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (season_id, episode_number) DO NOTHING
+                INSERT INTO content_service.episodes(season_id, episode_number, duration_minutes, air_date, episode_type, external_id)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (season_id, episode_number) DO UPDATE SET
+                    duration_minutes = COALESCE(EXCLUDED.duration_minutes, episodes.duration_minutes),
+                    air_date = COALESCE(EXCLUDED.air_date, episodes.air_date),
+                    episode_type = COALESCE(EXCLUDED.episode_type, episodes.episode_type),
+                    external_id = COALESCE(EXCLUDED.external_id, episodes.external_id),
+                    updated_at = NOW()
                 """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -100,7 +112,8 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                     ps.setObject(2, row.episodeNumber());
                     ps.setObject(3, row.runtime());
                     ps.setObject(4, row.airDate() == null ? null : java.sql.Date.valueOf(row.airDate()));
-                    ps.setObject(5, row.externalId());
+                    ps.setString(5, row.episodeType());
+                    ps.setObject(6, row.externalId());
                 }
         );
     }

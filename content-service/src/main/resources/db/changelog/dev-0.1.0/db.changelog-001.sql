@@ -629,10 +629,6 @@ CREATE TABLE IF NOT EXISTS content_service.etl_failed_record(
     created_at timestamptz default now()
 );
 
-ALTER TABLE content_service.movie_details
-ADD CONSTRAINT uq_movie_details_content_id
-UNIQUE (content_id);
-
 --changeset author:new10 runOnChange:false
 --comment: Create episode_persons table
 CREATE TABLE IF NOT EXISTS content_service.episode_persons (

@@ -41,6 +41,9 @@ public class EpisodeEntity {
     @Column(name = "air_date")
     private LocalDate airDate;
 
+    @Column(name = "episode_type")
+    private String episodeType;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

@@ -19,18 +19,18 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Crew;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCastDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCrewDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeCreditsDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.validator.ValidatedSeries;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -59,7 +59,11 @@ public class TmdbSeriesMapper {
         List<Genre> genres = genresReferenceMapping(series.genres());
         Set<Country> countries = countriesReferenceMapping(series.countries());
         Set<Language> languages = languagesReferenceMapping(series.languages());
-        CreditsImported credits = combineSeriesAndSeasonCredits(series.seriesCredits(), series.seasonCredits());
+        CreditsImported credits = combineSeriesAndSeasonCredits(
+                series.seriesCredits(),
+                series.seasonDetails().values().stream()
+                        .map(SeasonDetailsResponse::getCredits)
+                        .toList());
         return new RawContentData(
                 series.originalName(),
                 CONTENT_TYPE,
@@ -67,6 +71,7 @@ public class TmdbSeriesMapper {
                 series.externalId(),
                 SOURCE,
                 null,
+                series.posterPath(),
                 contentTranslations,
                 seriesDetails,
                 genres,
@@ -77,77 +82,78 @@ public class TmdbSeriesMapper {
     }
 
     private SeriesDetails mapSeriesDetails(ValidatedSeries series) {
-        List<Season> seasons = mapSeasons(series.seasons(), series.episodesBySeason(),
-                series.seasonTranslations(), series.episodeDetails());
+        List<Season> seasons = mapSeasons(series.seasonDetails(), series.episodeDetails());
         return new SeriesDetails(
                 series.numberOfSeasons(),
                 series.numberOfEpisodes(),
                 series.firstAirDate(),
                 series.lastAirDate(),
                 SeriesType.toDb(series.type()),
+                averageEpisodeDuration(series.episodeRunTime()),
                 seasons
         );
     }
 
-    private List<Season> mapSeasons(List<SeasonDto> seasons,
-                                     Map<Integer, List<EpisodeDto>> episodesBySeason,
-                                     Map<Integer, SeriesTranslations> seasonTranslations,
+    private Integer averageEpisodeDuration(List<Integer> runtimes) {
+        if (runtimes == null || runtimes.isEmpty()) return null;
+        java.util.OptionalDouble average = runtimes.stream()
+                .filter(Objects::nonNull)
+                .mapToInt(Integer::intValue)
+                .average();
+        return average.isPresent() ? (int) Math.round(average.getAsDouble()) : null;
+    }
+
+    private List<Season> mapSeasons(Map<Integer, SeasonDetailsResponse> seasonDetails,
                                      Map<Long, EpisodeDetailsResponse> episodeDetails) {
-        return seasons.stream()
-                .map(season -> {
-                    Integer seasonNumber = season.getSeasonNumber();
-                    List<EpisodeDto> episodeDtos = episodesBySeason.getOrDefault(seasonNumber, Collections.emptyList());
-                    List<Episode> episodes = episodeDtos.stream()
-                            .map(ep -> mapEpisode(ep, episodeDetails))
-                            .toList();
-                    SeriesTranslations translations = seasonTranslations.get(seasonNumber);
-                    List<DataContentTranslation> seasonTranslationList = translationMapper.aggregate(
-                            translations == null ? null : translations.getSeriesTranslations(),
-                            season.getName(),
-                            season.getOverview());
-                    return new Season(
-                            seasonNumber,
-                            season.getEpisodeCount(),
-                            season.getAirDate(),
-                            season.getName(),
-                            season.getOverview(),
-                            seasonTranslationList,
-                            episodes
-                    );
-                })
+        return seasonDetails.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> mapSeason(entry.getValue(), episodeDetails))
                 .toList();
     }
 
-    private Episode mapEpisode(EpisodeDto episodeDto, Map<Long, EpisodeDetailsResponse> episodeDetails) {
-        EpisodeDetailsResponse details = episodeDetails != null
-                ? episodeDetails.get(episodeDto.getExternalId())
-                : null;
-        List<EpisodeCredit> credits = new ArrayList<>();
-        List<DataContentTranslation> episodeTranslations;
-        if (details != null) {
-            collectGuestStars(details.getCredits(), credits);
-            collectCrew(details.getCredits(), credits);
-            episodeTranslations = translationMapper.aggregate(
-                    details.getTranslations() == null ? null : details.getTranslations().getSeriesTranslations(),
-                    details.getName(),
-                    details.getOverview());
-        } else {
-            collectGuestStars(episodeDto, credits);
-            collectCrew(episodeDto, credits);
-            episodeTranslations = translationMapper.aggregate(
-                    episodeDto.getTranslations() == null ? null : episodeDto.getTranslations().getSeriesTranslations(),
-                    episodeDto.getName(),
-                    episodeDto.getOverview());
+    private Season mapSeason(SeasonDetailsResponse season, Map<Long, EpisodeDetailsResponse> episodeDetails) {
+        List<Episode> episodes = new ArrayList<>();
+        if (season.getEpisodes() != null) {
+            for (EpisodeDto episodeDto : season.getEpisodes()) {
+                if (episodeDto.getExternalId() == null) continue;
+                EpisodeDetailsResponse details = episodeDetails.get(episodeDto.getExternalId());
+                if (details == null) continue;
+                episodes.add(mapEpisode(details, episodeDto.getEpisodeType()));
+            }
         }
+        List<DataContentTranslation> seasonTranslationList = translationMapper.aggregate(
+                season.getTranslations() == null ? null : season.getTranslations().getSeriesTranslations(),
+                season.getName(),
+                season.getOverview());
+        return new Season(
+                season.getSeasonNumber(),
+                season.getEpisodes() == null ? null : season.getEpisodes().size(),
+                season.getAirDate(),
+                season.getName(),
+                season.getOverview(),
+                season.getPosterPath(),
+                seasonTranslationList,
+                episodes
+        );
+    }
+
+    private Episode mapEpisode(EpisodeDetailsResponse details, String episodeType) {
+        List<EpisodeCredit> credits = new ArrayList<>();
+        collectGuestStars(details.getCredits(), credits);
+        collectCrew(details.getCredits(), credits);
+        List<DataContentTranslation> episodeTranslations = translationMapper.aggregate(
+                details.getTranslations() == null ? null : details.getTranslations().getSeriesTranslations(),
+                details.getName(),
+                details.getOverview());
         return new Episode(
-                episodeDto.getExternalId(),
-                episodeDto.getEpisodeNumber(),
-                episodeDto.getSeasonNumber(),
-                episodeDto.getName(),
-                episodeDto.getOverview(),
-                episodeDto.getAirDate(),
-                episodeDto.getRuntime(),
-                episodeDto.getEpisodeType(),
+                details.getExternalId(),
+                details.getEpisodeNumber(),
+                details.getSeasonNumber(),
+                details.getName(),
+                details.getOverview(),
+                details.getAirDate(),
+                details.getRuntime(),
+                episodeType,
                 credits,
                 episodeTranslations
         );
@@ -167,23 +173,9 @@ public class TmdbSeriesMapper {
         }
     }
 
-    private void collectGuestStars(EpisodeDto episodeDto, List<EpisodeCredit> target) {
-        if (episodeDto.getGuestStars() == null) return;
-        for (PersonCastDto g : episodeDto.getGuestStars()) {
-            target.add(new EpisodeCredit(g.getExternalId(), g.getCharacter(), g.getOrder(), null, null, true));
-        }
-    }
-
-    private void collectCrew(EpisodeDto episodeDto, List<EpisodeCredit> target) {
-        if (episodeDto.getCrew() == null) return;
-        for (PersonCrewDto c : episodeDto.getCrew()) {
-            target.add(new EpisodeCredit(c.getExternalId(), null, null, c.getDepartment(), c.getJob(), false));
-        }
-    }
-
     private CreditsImported combineSeriesAndSeasonCredits(
             PersonsInMovieResponseDto seriesCredits,
-            Map<Integer, PersonsInMovieResponseDto> seasonCredits) {
+            Collection<PersonsInMovieResponseDto> seasonCredits) {
         Set<Cast> castSet = new LinkedHashSet<>();
         Set<Crew> crewSet = new LinkedHashSet<>();
         Stream.of(seriesCredits)
@@ -192,14 +184,12 @@ public class TmdbSeriesMapper {
                     addCast(sc.getCast(), castSet);
                     addCrew(sc.getCrew(), crewSet);
                 });
-        if (seasonCredits != null) {
-            seasonCredits.values().stream()
-                    .filter(Objects::nonNull)
-                    .forEach(sc -> {
-                        addCast(sc.getCast(), castSet);
-                        addCrew(sc.getCrew(), crewSet);
-                    });
-        }
+        seasonCredits.stream()
+                .filter(Objects::nonNull)
+                .forEach(sc -> {
+                    addCast(sc.getCast(), castSet);
+                    addCrew(sc.getCrew(), crewSet);
+                });
         return new CreditsImported(new ArrayList<>(castSet), new ArrayList<>(crewSet));
     }
 

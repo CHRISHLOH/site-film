@@ -14,6 +14,7 @@ public class ContentMapper {
                 .contentType(data.contentType())
                 .status(data.status())
                 .ageRating(data.ageRating())
+                .posterUrl(data.posterUrl())
                 .externalId(data.externalId())
                 .source(data.source())
                 .translations(data.translations())
