@@ -26,7 +26,7 @@ public class TokenCookieAuthenticationConfigurer
 
 
     @Override
-    public void init(HttpSecurity builder) throws Exception {
+    public void init(HttpSecurity builder) {
         builder.logout(logout -> logout.addLogoutHandler(
                         new CookieClearingLogoutHandler("__Host-auth-token"))
                 .addLogoutHandler((request, response, authentication) -> {
@@ -43,7 +43,7 @@ public class TokenCookieAuthenticationConfigurer
     }
 
     @Override
-    public void configure(HttpSecurity builder) throws Exception {
+    public void configure(HttpSecurity builder) {
         System.out.println("Начало метода configure класса TokenCookieAuthenticationConfigurer");
         AuthenticationFilter cookieAuthenticationFilter = new AuthenticationFilter(
                 builder.getSharedObject(AuthenticationManager.class),

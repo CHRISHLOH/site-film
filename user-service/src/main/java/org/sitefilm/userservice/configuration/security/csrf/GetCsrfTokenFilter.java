@@ -12,7 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -22,7 +22,7 @@ import java.util.Collections;
 @Setter
 public class GetCsrfTokenFilter extends OncePerRequestFilter {
 
-    private RequestMatcher requestMatcher = new AntPathRequestMatcher("/csrf", HttpMethod.GET.name());
+    private RequestMatcher requestMatcher = PathPatternRequestMatcher.pathPattern(HttpMethod.GET, "/csrf");
 
     private CsrfTokenRepository csrfTokenRepository = new CookieCsrfTokenRepository();
 

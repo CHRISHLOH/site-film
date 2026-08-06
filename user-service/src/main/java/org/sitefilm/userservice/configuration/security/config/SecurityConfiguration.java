@@ -146,7 +146,7 @@ public class SecurityConfiguration {
             @Override
             protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
                     throws ServletException, IOException {
-                ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request);
+                ContentCachingRequestWrapper wrappedRequest = new ContentCachingRequestWrapper(request, 0);
                 filterChain.doFilter(wrappedRequest, response);
                 byte[] buf = wrappedRequest.getContentAsByteArray();
                 if (buf.length > 0) {

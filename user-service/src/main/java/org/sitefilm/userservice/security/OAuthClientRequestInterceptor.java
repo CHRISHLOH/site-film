@@ -29,7 +29,7 @@ public class OAuthClientRequestInterceptor implements ClientHttpRequestIntercept
     @Override
     public ClientHttpResponse intercept(HttpRequest request, byte[] body, ClientHttpRequestExecution execution)
             throws IOException {
-        if (!request.getHeaders().containsKey(HttpHeaders.AUTHORIZATION)) {
+        if (!request.getHeaders().containsHeader(HttpHeaders.AUTHORIZATION)) {
             OAuth2AuthorizedClient authorizedClient = this.authorizedClientManager.authorize(
                     OAuth2AuthorizeRequest.withClientRegistrationId(this.registrationId)
                             .principal(this.securityContextHolderStrategy.getContext().getAuthentication())
