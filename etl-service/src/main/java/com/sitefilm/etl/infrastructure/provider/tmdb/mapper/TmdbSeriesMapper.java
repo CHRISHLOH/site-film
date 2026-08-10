@@ -31,7 +31,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -128,7 +127,7 @@ public class TmdbSeriesMapper {
                 season.getOverview());
         return new Season(
                 season.getSeasonNumber(),
-                season.getEpisodes() == null ? null : season.getEpisodes().size(),
+                season.getEpisodes() == null ? null : episodes.size(),
                 season.getAirDate(),
                 season.getName(),
                 season.getOverview(),
@@ -225,7 +224,7 @@ public class TmdbSeriesMapper {
         return languages.stream().map(iso -> new Language(
                 null,
                 iso,
-                Collections.emptyMap()
+                Map.of(DBIso.ISO_EN.getCode(), iso)
         )).collect(Collectors.toUnmodifiableSet());
     }
 }

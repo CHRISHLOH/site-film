@@ -62,8 +62,12 @@ public class TmdbDictionariesAdapter implements DictionariesProviderPort {
         Set<String> seen = new HashSet<>();
         Set<ProviderCareer> result = new HashSet<>();
         for (CareerResponseDto dto : careerResponseDtoList) {
+            if (dto == null || dto.getDepartment() == null || dto.getJobs() == null) {
+                continue;
+            }
             CareerType type = CareerType.fromTmdb(dto.getDepartment());
             for (String job : dto.getJobs()) {
+                if (job == null || job.isBlank()) continue;
                 String key = type.getId() + "|" + job;
                 if (seen.add(key)) {
                     Map<String, String> translations = new HashMap<>();

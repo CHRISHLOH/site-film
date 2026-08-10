@@ -31,6 +31,7 @@ public class RoleCollector {
     public Map<Long, List<ProviderRole>> collectRoles(ProviderCredits credits) {
         Map<Long, Map<Short, ProviderRole>> dedupByPersonAndCareer = new HashMap<>();
         for (ProviderCast cast : credits.cast()) {
+            if (cast == null || cast.externalId() == null) continue;
             Career career = new Career(null, CareerType.ACTORS, Map.of(DBIso.ISO_EN.getCode(), "Actor"));
             Short careerId = dictionaryRegistry.getCareer(career).getId();
             dedupByPersonAndCareer
@@ -44,6 +45,9 @@ public class RoleCollector {
                     ));
         }
         for (ProviderCrew crew : credits.crew()) {
+            if (crew == null || crew.externalId() == null || crew.department() == null || crew.job() == null) {
+                continue;
+            }
             Career career = new Career(null, CareerType.fromTmdb(crew.department()), Map.of(DBIso.ISO_EN.getCode(), crew.job()));
             Short careerId = dictionaryRegistry.getCareer(career).getId();
             dedupByPersonAndCareer

@@ -14,6 +14,7 @@ import com.sitefilm.etl.domain.port.repository.SeriesDetailsRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -55,6 +56,12 @@ public class SeriesDetailsPersistenceService implements ContentDetailsPersistenc
             failureRecordsRepository.saveFailedRecord(
                     failedRecordFactory.getSaveSeriesDetailsFailedRecord(seriesDetails, externalId, e)
             );
+        } catch (DataAccessException e) {
+            log.error("Неожиданная ошибка БД при сохранении деталей сериала контента {} (externalId={})", contentId, externalId, e);
+            failureRecordsRepository.saveFailedRecord(
+                    failedRecordFactory.getSaveSeriesDetailsFailedRecord(seriesDetails, externalId, e)
+            );
+            throw e;
         }
     }
 

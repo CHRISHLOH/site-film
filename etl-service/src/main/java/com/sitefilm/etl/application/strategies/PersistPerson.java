@@ -37,7 +37,6 @@ public class PersistPerson implements LoadStep {
                         .externalId(p.external_id())
                         .build())
                 .collect(Collectors.toSet());
-
         Set<Person> allPersons = new HashSet<>(newlySaved);
         allPersons.addAll(existingRefs);
 

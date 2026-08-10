@@ -10,6 +10,7 @@ import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.LanguageRepos
 import org.springframework.stereotype.Component;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 @Component
@@ -19,10 +20,7 @@ public class DictionaryRegistry {
     private final CountryRepositoryAdapter countryRepository;
     private final LanguageRepositoryAdapter languageRepository;
 
-    private Map<Integer, Genre> genreMap = new ConcurrentHashMap<>();
-    private Map<String, Country> countryMap = new ConcurrentHashMap<>();
-    private Map<CareerKey, Career> careerMap = new ConcurrentHashMap<>();
-    private Map<String, Language> languageMap = new ConcurrentHashMap<>();
+    private final AtomicReference<Snapshot> snapshot = new AtomicReference<>(Snapshot.EMPTY);
 
     public DictionaryRegistry(GenreRepositoryAdapter genreRepository,
                               CareerRepositoryAdapter careerRepository,
@@ -35,28 +33,29 @@ public class DictionaryRegistry {
     }
 
     public void register(DictionariesData dictionariesData) {
-        this.genreMap = dictionariesData.genres().stream()
-                .collect(Collectors.toMap(Genre::getExternalId, g -> g));
-        this.countryMap = dictionariesData.countries().stream()
-                .collect(Collectors.toMap(Country::getIso_3166_1, c -> c));
-        this.careerMap = dictionariesData.careers().stream()
-                .collect(Collectors.toMap(
-                        c -> new CareerKey(c.getType(), c.getTranslations().get(DBIso.ISO_EN.getCode())),
-                        c -> c
-                ));
-        this.languageMap = dictionariesData.languages().stream()
-                .collect(Collectors.toMap(Language::getIso_639_1, l -> l));
+        snapshot.set(new Snapshot(
+                dictionariesData.genres().stream()
+                        .collect(Collectors.toConcurrentMap(Genre::getExternalId, g -> g)),
+                dictionariesData.countries().stream()
+                        .collect(Collectors.toConcurrentMap(Country::getIso_3166_1, c -> c)),
+                dictionariesData.careers().stream()
+                        .collect(Collectors.toConcurrentMap(
+                                c -> new CareerKey(c.getType(), c.getTranslations().get(DBIso.ISO_EN.getCode())),
+                                c -> c)),
+                dictionariesData.languages().stream()
+                        .collect(Collectors.toConcurrentMap(Language::getIso_639_1, l -> l))
+        ));
     }
 
     public Genre getGenre(Genre genre) {
-        return genreMap.computeIfAbsent(
+        return snapshot.get().genres().computeIfAbsent(
                 genre.getExternalId(),
                 key -> genreRepository.save(genre)
         );
     }
 
     public Country getCountry(Country country) {
-        return countryMap.computeIfAbsent(
+        return snapshot.get().countries().computeIfAbsent(
                 country.getIso_3166_1(),
                 key -> countryRepository.save(country)
         );
@@ -64,16 +63,30 @@ public class DictionaryRegistry {
 
     public Career getCareer(Career career) {
         CareerKey key = new CareerKey(career.getType(), career.getTranslations().get(DBIso.ISO_EN.getCode()));
-        return careerMap.computeIfAbsent(
+        return snapshot.get().careers().computeIfAbsent(
                 key,
                 k -> careerRepository.save(career)
         );
     }
 
     public Language getLanguage(Language language) {
-        return languageMap.computeIfAbsent(
+        return snapshot.get().languages().computeIfAbsent(
                 language.getIso_639_1(),
                 key -> languageRepository.save(language)
+        );
+    }
+
+    private record Snapshot(
+            Map<Integer, Genre> genres,
+            Map<String, Country> countries,
+            Map<CareerKey, Career> careers,
+            Map<String, Language> languages
+    ) {
+        static final Snapshot EMPTY = new Snapshot(
+                new ConcurrentHashMap<>(),
+                new ConcurrentHashMap<>(),
+                new ConcurrentHashMap<>(),
+                new ConcurrentHashMap<>()
         );
     }
 }

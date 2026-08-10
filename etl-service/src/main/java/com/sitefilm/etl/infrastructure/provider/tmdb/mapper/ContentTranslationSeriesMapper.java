@@ -34,8 +34,10 @@ public class ContentTranslationSeriesMapper {
                     continue;
                 }
                 SeriesDataTranslations data = translation.getData();
-                String title = data != null && !data.getName().isBlank() ? data.getName() : null;
-                String description = data != null && !data.getOverview().isBlank() ? data.getOverview() : null;
+                String title = data != null && data.getName() != null && !data.getName().isBlank()
+                        ? data.getName() : null;
+                String description = data != null && data.getOverview() != null && !data.getOverview().isBlank()
+                        ? data.getOverview() : null;
                 result.add(new DataContentTranslation(localeRegistry.locale639ToDB(iso639), title, description, null));
             }
         }

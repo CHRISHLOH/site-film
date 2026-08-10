@@ -35,9 +35,7 @@ public enum CareerType {
         return Arrays.stream(values())
                 .filter(c -> c.value.equals(department))
                 .findFirst()
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Unknown TMDB department: " + department)
-                );
+                .orElse(UNKNOWN);
     }
 
     public static CareerType fromId(Short id) {

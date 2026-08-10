@@ -120,6 +120,38 @@ public class FailedRecordFactory {
         );
     }
 
+    public FailedRecord getLoadSeasonFailedRecord(Long seriesExternalId,
+                                                   Integer seasonNumber,
+                                                   RuntimeException e) {
+        return new FailedRecord(
+                null,
+                EntityType.CONTENT_DETAILS,
+                seriesExternalId,
+                Stage.REQUEST,
+                e.getClass().getName(),
+                e.getMessage(),
+                jsonbMapper.toJson(new SeriesPartRequest(seriesExternalId, seasonNumber, null, null)),
+                null
+        );
+    }
+
+    public FailedRecord getLoadEpisodeFailedRecord(Long seriesExternalId,
+                                                    Long episodeExternalId,
+                                                    Integer seasonNumber,
+                                                    Integer episodeNumber,
+                                                    RuntimeException e) {
+        return new FailedRecord(
+                null,
+                EntityType.CONTENT_DETAILS,
+                episodeExternalId == null ? seriesExternalId : episodeExternalId,
+                Stage.REQUEST,
+                e.getClass().getName(),
+                e.getMessage(),
+                jsonbMapper.toJson(new SeriesPartRequest(seriesExternalId, seasonNumber, episodeNumber, episodeExternalId)),
+                null
+        );
+    }
+
     public FailedRecord getContentGenreFailedRecord(ContentGenre contentGenre, RuntimeException e) {
         return new FailedRecord(
                 null,
@@ -181,5 +213,13 @@ public class FailedRecordFactory {
                 jsonbMapper.toJson(episodePerson),
                 null
         );
+    }
+
+    private record SeriesPartRequest(
+            Long seriesExternalId,
+            Integer seasonNumber,
+            Integer episodeNumber,
+            Long episodeExternalId
+    ) {
     }
 }
