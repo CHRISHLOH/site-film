@@ -88,6 +88,7 @@ public class TmdbSeriesMapper {
                 series.numberOfEpisodes(),
                 series.firstAirDate(),
                 series.lastAirDate(),
+                ContentStatus.getByStatusName(series.status()),
                 SeriesType.toDb(series.type()),
                 averageEpisodeDuration(series.episodeRunTime()),
                 seasons

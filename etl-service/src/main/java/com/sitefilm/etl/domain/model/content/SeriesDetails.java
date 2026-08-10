@@ -1,5 +1,6 @@
 package com.sitefilm.etl.domain.model.content;
 
+import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.enums.SeriesType;
 
 import java.time.LocalDate;
@@ -10,6 +11,7 @@ public record SeriesDetails(
         Integer numberOfEpisodes,
         LocalDate firstAirDate,
         LocalDate lastAirDate,
+        ContentStatus seriesStatus,
         SeriesType type,
         Integer averageEpisodeDuration,
         List<Season> seasons

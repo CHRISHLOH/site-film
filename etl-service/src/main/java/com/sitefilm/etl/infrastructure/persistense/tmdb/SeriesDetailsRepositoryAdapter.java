@@ -29,12 +29,13 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
     public void saveSeriesDetails(SeriesDetails details, Long contentId) {
         String sql = """
                 INSERT INTO content_service.series_details
-                (content_id, first_air_date, total_seasons, total_episodes, average_episode_duration, end_date, series_type)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                (content_id, first_air_date, total_seasons, total_episodes, series_status, average_episode_duration, end_date, series_type)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (content_id) DO UPDATE SET
                     first_air_date = COALESCE(EXCLUDED.first_air_date, series_details.first_air_date),
                     total_seasons = COALESCE(EXCLUDED.total_seasons, series_details.total_seasons),
                     total_episodes = COALESCE(EXCLUDED.total_episodes, series_details.total_episodes),
+                    series_status = COALESCE(EXCLUDED.series_status, series_details.series_status),
                     average_episode_duration = COALESCE(EXCLUDED.average_episode_duration, series_details.average_episode_duration),
                     end_date = COALESCE(EXCLUDED.end_date, series_details.end_date),
                     series_type = COALESCE(EXCLUDED.series_type, series_details.series_type)
@@ -45,6 +46,7 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                 details.firstAirDate(),
                 details.numberOfSeasons() == null ? null : details.numberOfSeasons().shortValue(),
                 details.numberOfEpisodes() == null ? null : details.numberOfEpisodes().shortValue(),
+                details.seriesStatus() == null ? null : details.seriesStatus().getId(),
                 details.averageEpisodeDuration() == null ? null : details.averageEpisodeDuration().shortValue(),
                 details.lastAirDate(),
                 details.type().getId()
