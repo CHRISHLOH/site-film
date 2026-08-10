@@ -21,7 +21,7 @@ public record ContentLoadContext(
         List<PersonIds> existingPersonIds,
         Set<Person> savedPersons,
         Map<Long, List<ProviderRole>> personRoles,
-        Map<Long, Map<Long, List<ProviderRole>>> episodeRoles
+        SeriesExtras seriesExtras
 ){
     public static ContentLoadContext start(Long externalId, LoadContentType loadContentType) {
         return new ContentLoadContext(loadContentType, externalId, null, null, null, null, null, null, null, null);
@@ -29,24 +29,27 @@ public record ContentLoadContext(
 
     public ContentLoadContext withFetchedContent(ProviderCredits credits, Content content) {
         return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, episodeRoles);
+                newPersons, existingPersonIds, savedPersons, personRoles, seriesExtras);
     }
 
     public ContentLoadContext withSavedContentId(Long savedContentId) {
         return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, episodeRoles);
+                newPersons, existingPersonIds, savedPersons, personRoles, seriesExtras);
     }
 
     public ContentLoadContext withFetchedPersons(Map<Long, List<ProviderRole>> personRoles,
                                                    List<Person> newPersons,
                                                    List<PersonIds> existingPersonIds,
                                                    Map<Long, Map<Long, List<ProviderRole>>> episodeRoles) {
+        SeriesExtras extras = (episodeRoles == null || episodeRoles.isEmpty())
+                ? null
+                : new SeriesExtras(episodeRoles);
         return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, episodeRoles);
+                newPersons, existingPersonIds, savedPersons, personRoles, extras);
     }
 
     public ContentLoadContext withSavedPersons(Set<Person> savedPersons) {
         return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, episodeRoles);
+                newPersons, existingPersonIds, savedPersons, personRoles, seriesExtras);
     }
 }

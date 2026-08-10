@@ -1,6 +1,7 @@
 package com.sitefilm.etl.application.strategies;
 
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
+import com.sitefilm.etl.application.strategies.context.SeriesExtras;
 import com.sitefilm.etl.domain.model.person.Person;
 import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import com.sitefilm.etl.domain.model.ref.EpisodePerson;
@@ -28,10 +29,17 @@ public class PersistEpisodeRelationships implements LoadStep {
 
     @Override
     public ContentLoadContext execute(ContentLoadContext context) {
-        Map<Long, Map<Long, List<ProviderRole>>> episodeRoles = context.episodeRoles();
+        SeriesExtras seriesExtras = context.seriesExtras();
+        if (seriesExtras == null) {
+            return context;
+        }
+        Map<Long, Map<Long, List<ProviderRole>>> episodeRoles = seriesExtras.episodeRoles();
+        if (episodeRoles.isEmpty()) {
+            return context;
+        }
         Set<Person> savedPersons = context.savedPersons();
         Long contentId = context.savedContentId();
-        if (episodeRoles == null || episodeRoles.isEmpty() || savedPersons == null || contentId == null) {
+        if (savedPersons == null || contentId == null) {
             return context;
         }
         Map<Long, Long> episodeDbIdByRef = seriesDetailsRepository.findEpisodeIdsByExternalId(contentId);
