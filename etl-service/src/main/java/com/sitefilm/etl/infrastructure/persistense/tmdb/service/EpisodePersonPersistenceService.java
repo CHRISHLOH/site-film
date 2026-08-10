@@ -33,7 +33,7 @@ public class EpisodePersonPersistenceService {
         try {
             repository.saveEpisodePersons(persons);
         } catch (DataIntegrityViolationException e) {
-            log.warn("Batch insert for episode_persons failed; retrying one-by-one", e);
+            log.warn("Пакетная вставка episode_persons не удалась, пробуем по одной", e);
             persons.forEach(this::saveOneSafely);
         }
     }
@@ -42,7 +42,7 @@ public class EpisodePersonPersistenceService {
         try {
             repository.saveOneEpisodePerson(p);
         } catch (DataAccessException ex) {
-            log.error("Failed to save episode person: episodeId={}, personId={}, careerId={}, guest={}",
+            log.error("Ошибка сохранения episode_person: episodeId={}, personId={}, careerId={}, guest={}",
                     p.episodeId(), p.personId(), p.jobId(), p.guest(), ex);
             failedRecordsRepository.saveFailedRecord(
                     failedRecordFactory.getEpisodePersonFailedRecord(p, ex)

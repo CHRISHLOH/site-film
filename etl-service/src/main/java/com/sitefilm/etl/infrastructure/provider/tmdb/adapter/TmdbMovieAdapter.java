@@ -1,5 +1,6 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
+import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
 import com.sitefilm.etl.domain.model.provider.ProviderCredits;
@@ -34,6 +35,9 @@ public class TmdbMovieAdapter implements ContentProviderPort {
     @Override
     public ProviderContent fetchDetails(Long externalId) {
         MovieDetailsResponseDto movie = coreTmdbClient.loadMovieDetails(externalId);
+        if (movie == null) {
+            throw new ContentValidationException("movie details response is null");
+        }
         ValidatedMovie validatedMovie = validator.validateResponseAndGet(movie);
         RawContentData raw = movieMapper.fetchDetails(validatedMovie);
         return toProviderContent(raw);

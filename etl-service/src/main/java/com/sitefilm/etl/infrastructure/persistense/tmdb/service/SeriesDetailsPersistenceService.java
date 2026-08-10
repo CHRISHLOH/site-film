@@ -87,7 +87,7 @@ public class SeriesDetailsPersistenceService implements ContentDetailsPersistenc
         for (Season season : validSeasons) {
             Long seasonId = seasonIdsByNumber.get(season.seasonNumber().shortValue());
             if (seasonId == null) {
-                log.warn("Сезон #{} контента {} could not be resolved to a DB id; skipping it together with its episodes and translations",
+                log.warn("Сезон #{} контента {} не удалось найти в БД; пропускаем вместе с эпизодами и переводами",
                         season.seasonNumber(), contentId);
                 continue;
             }
@@ -118,7 +118,7 @@ public class SeriesDetailsPersistenceService implements ContentDetailsPersistenc
                 if (episode.externalId() == null) continue;
                 Long episodeDbId = episodeDbIdsByExternalId.get(episode.externalId());
                 if (episodeDbId == null) {
-                    log.warn("Episode {} (externalId={}) of content {} could not be resolved to a DB id; skipping its translations",
+                    log.warn("Эпизод {} (externalId={}) контента {} не удалось найти в БД; пропускаем переводы",
                             episode.episodeNumber(), episode.externalId(), contentId);
                     continue;
                 }

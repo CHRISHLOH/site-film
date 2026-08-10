@@ -1,5 +1,6 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
+import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
@@ -57,6 +58,9 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
     @Override
     public ProviderContent fetchDetails(Long externalId) {
         SeriesDetailsResponse series = coreTmdbClient.loadSeriesDetails(externalId);
+        if (series == null) {
+            throw new ContentValidationException("series details response is null");
+        }
         List<SeasonDetailsResponse> seasons = loadSeasons(externalId, series);
         Map<Long, EpisodeDetailsResponse> episodeDetails = loadEpisodeDetails(externalId, seasons);
         ValidatedSeries validated = validator.validateAndGet(series, seasons, episodeDetails);

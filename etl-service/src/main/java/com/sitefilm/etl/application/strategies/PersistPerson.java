@@ -31,6 +31,10 @@ public class PersistPerson implements LoadStep {
                 .toList();
         missingTranslationProcessor.saveMissingPersonTranslations(ptt);
 
+        // Существующие персоны представлены заглушкой: только id и externalId.
+        // Поля name, gender, birthDate и др. — null. Потребители вниз по pipeline
+        // (RelationshipsAggregator, PersistEpisodeRelationships) используют только
+        // getId() и getExternalId() — безопасно. При рефакторинге проверять контракт.
         Set<Person> existingRefs = context.existingPersonIds().stream()
                 .map(p -> Person.builder()
                         .id(p.id())

@@ -19,7 +19,7 @@ public class MachineTranslationClient {
     }
 
     public TranslationResponse getTranslation(TranslationRequest translationRequest) {
-        log.info("Translation request: source={}, target={}, q={}",
+        log.info("Запрос на перевод: source={}, target={}, q={}",
                 translationRequest.source(),
                 translationRequest.target(),
                 translationRequest.q());
@@ -32,7 +32,7 @@ public class MachineTranslationClient {
                 .retrieve()
                 .body(TranslationResponse.class);
 
-        log.info("Translation response: {}", response);
+        log.info("Ответ перевода: {}", response);
         return response;
     }
 }

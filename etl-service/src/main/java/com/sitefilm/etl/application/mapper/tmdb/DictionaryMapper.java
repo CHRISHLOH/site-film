@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Component
 public class DictionaryMapper {
@@ -38,9 +39,11 @@ public class DictionaryMapper {
     }
 
     public List<Career> careerMapping(List<ProviderCareer> importedCareers) {
-        return importedCareers.stream().map(dto ->
-                new Career(null, dto.type(), dto.translations())
-        ).toList();
+        return importedCareers.stream().map(dto -> {
+            Objects.requireNonNull(dto.translations().get(DBIso.ISO_EN.getCode()),
+                    "career must have en-US translation");
+            return new Career(null, dto.type(), dto.translations());
+        }).toList();
     }
 
     public List<Country> countryMapping(List<ProviderCountry> importedCountries) {
