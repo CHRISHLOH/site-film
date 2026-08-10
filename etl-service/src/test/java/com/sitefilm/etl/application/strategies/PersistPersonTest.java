@@ -1,7 +1,6 @@
 package com.sitefilm.etl.application.strategies;
 
 import com.sitefilm.etl.application.collector.MissingTranslationProcessor;
-import com.sitefilm.etl.application.collector.dto.PersonTransferTranslation;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
 import com.sitefilm.etl.domain.model.Source;
@@ -26,6 +25,11 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class PersistPersonTest {
 
+    private static final Person NEW_PERSON = Person.builder().name("John").externalId(101L)
+            .source(Source.TMDB).personTranslation(List.of(new DataPersonTranslation("ru-RU", "Джон", null)))
+            .build();
+    private static final PersonIds EXISTING = new PersonIds(50L, 201L);
+
     @Mock
     private PersonPersistenceService personPersistenceService;
 
@@ -37,47 +41,28 @@ class PersistPersonTest {
 
     @Test
     void savesNewPersonsAndMergesWithExisting() {
-        Person newPerson = Person.builder()
-                .name("John").externalId(101L).source(Source.TMDB)
-                .personTranslation(List.of(new DataPersonTranslation("ru-RU", "Джон", null)))
-                .build();
-        PersonIds existing = new PersonIds(50L, 201L);
+        ContentLoadContext context = start(List.of(NEW_PERSON), List.of(EXISTING));
 
-        ContentLoadContext context = ContentLoadContext.start(1L, LoadContentType.TMDB_SERIES)
-                .withFetchedPersons(null,
-                        List.of(newPerson),
-                        List.of(existing),
-                        null);
-
-        Person saved = Person.builder().id(99L).name("John").externalId(101L)
-                .source(Source.TMDB)
-                .personTranslation(List.of(new DataPersonTranslation("ru-RU", "Джон", null)))
-                .build();
+        Person saved = build(99L, "John", 101L, List.of(new DataPersonTranslation("ru-RU", "Джон", null)));
         when(personPersistenceService.save(any())).thenReturn(Set.of(saved));
 
         ContentLoadContext result = persistPerson.execute(context);
 
-        verify(personPersistenceService).save(List.of(newPerson));
+        verify(personPersistenceService).save(List.of(NEW_PERSON));
         verify(missingTranslationProcessor).saveMissingPersonTranslations(any());
 
         assertThat(result.savedPersons()).hasSize(2);
-        Person savedPersisted = findById(result.savedPersons(), 99L);
-        assertThat(savedPersisted.getExternalId()).isEqualTo(101L);
-
-        Person existingStub = findById(result.savedPersons(), 50L);
-        assertThat(existingStub.getExternalId()).isEqualTo(201L);
-        assertThat(existingStub.getName()).isNull();
+        Person persisted = find(result.savedPersons(), 99L);
+        assertThat(persisted.getExternalId()).isEqualTo(101L);
+        Person stub = find(result.savedPersons(), 50L);
+        assertThat(stub.getExternalId()).isEqualTo(201L);
+        assertThat(stub.getName()).isNull();
     }
 
     @Test
     void noExistingPersons_onlyNewReturned() {
-        Person newPerson = Person.builder().name("Jane").externalId(102L).source(Source.TMDB).build();
-        ContentLoadContext context = ContentLoadContext.start(1L, LoadContentType.TMDB_MOVIE)
-                .withFetchedPersons(null, List.of(newPerson), List.of(), null);
-
-        Person saved = Person.builder().id(100L).name("Jane").externalId(102L)
-                .source(Source.TMDB).build();
-        when(personPersistenceService.save(any())).thenReturn(Set.of(saved));
+        ContentLoadContext context = start(List.of(NEW_PERSON), List.of());
+        when(personPersistenceService.save(any())).thenReturn(Set.of(build(100L, "Jane", 102L, null)));
 
         ContentLoadContext result = persistPerson.execute(context);
 
@@ -87,20 +72,29 @@ class PersistPersonTest {
 
     @Test
     void noNewPersons_onlyExistingReturned() {
-        PersonIds existing = new PersonIds(51L, 202L);
-        ContentLoadContext context = ContentLoadContext.start(1L, LoadContentType.TMDB_SERIES)
-                .withFetchedPersons(null, List.of(), List.of(existing), null);
+        ContentLoadContext context = start(List.of(), List.of(EXISTING));
         when(personPersistenceService.save(any())).thenReturn(Set.of());
 
         ContentLoadContext result = persistPerson.execute(context);
 
         assertThat(result.savedPersons()).hasSize(1);
         Person stub = result.savedPersons().iterator().next();
-        assertThat(stub.getId()).isEqualTo(51L);
-        assertThat(stub.getExternalId()).isEqualTo(202L);
+        assertThat(stub.getId()).isEqualTo(50L);
+        assertThat(stub.getExternalId()).isEqualTo(201L);
     }
 
-    private static Person findById(Set<Person> persons, Long id) {
+    private static ContentLoadContext start(List<Person> newPersons, List<PersonIds> existingPersonIds) {
+        return ContentLoadContext.start(1L, LoadContentType.TMDB_SERIES)
+                .withFetchedPersons(null, newPersons, existingPersonIds, null);
+    }
+
+    private static Person build(Long id, String name, Long externalId,
+                                 List<DataPersonTranslation> translations) {
+        return Person.builder().id(id).name(name).externalId(externalId)
+                .source(Source.TMDB).personTranslation(translations).build();
+    }
+
+    private static Person find(Set<Person> persons, Long id) {
         return persons.stream().filter(p -> id.equals(p.getId())).findFirst().orElseThrow();
     }
 }

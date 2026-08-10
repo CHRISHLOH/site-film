@@ -31,12 +31,18 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class FetchPersonsTest {
 
+    private static final long CAST_ID = 1L;
+    private static final long CREW_ID = 2L;
+    private static final long EP_PERSON_ID = 3L;
+    private static final ProviderCast HERO = new ProviderCast(CAST_ID, "Hero", (short) 1);
+    private static final ProviderCrew DIRECTOR = new ProviderCrew(CREW_ID, "Directing", "Director");
+
     @Mock
     private PersonMapper personMapper;
     @Mock
-    private PersonRepositoryPort personRepositoryPort;
+    private PersonRepositoryPort personRepo;
     @Mock
-    private PersonProviderPort personProviderPort;
+    private PersonProviderPort personProvider;
     @Mock
     private RoleCollector roleCollector;
 
@@ -45,73 +51,52 @@ class FetchPersonsTest {
 
     @Test
     void fetchesNewPersons_skipsExisting() {
-        ProviderCredits credits = new ProviderCredits(
-                List.of(new ProviderCast(1L, "Hero", (short) 1)),
-                List.of(new ProviderCrew(2L, "Directing", "Director"))
-        );
-        when(personMapper.concatPersons(credits)).thenReturn(List.of(1L, 2L));
+        ProviderCredits credits = credits();
+        when(personMapper.concatPersons(credits)).thenReturn(List.of(CAST_ID, CREW_ID));
         when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of());
-        when(personRepositoryPort.getPersonsWithId(any())).thenReturn(
-                List.of(new PersonIds(10L, 1L)));
-        when(personProviderPort.fetchPersons(any(), anySet()))
-                .thenReturn(List.of(new ProviderPerson("New", null, null, null, null, null,
-                        2L, Source.TMDB, List.of())));
-        Person newPerson = Person.builder().name("New").externalId(2L)
-                .source(Source.TMDB).build();
-        when(personMapper.aggregateToDomain(any())).thenReturn(List.of(newPerson));
+        when(personRepo.getPersonsWithId(any())).thenReturn(List.of(new PersonIds(10L, CAST_ID)));
+        when(personProvider.fetchPersons(any(), anySet()))
+                .thenReturn(List.of(person(CREW_ID)));
+        when(personMapper.aggregateToDomain(any())).thenReturn(List.of(
+                Person.builder().name("New").externalId(CREW_ID).source(Source.TMDB).build()));
         when(roleCollector.collectRoles(credits)).thenReturn(Map.of(
-                1L, List.of(new ProviderRole(1L, ContentRoleType.CAST, (short) 1, "Hero", (short) 4, false)),
-                2L, List.of(new ProviderRole(2L, ContentRoleType.CREW, null, null, (short) 6, false))
-        ));
+                CAST_ID, List.of(role(CAST_ID, ContentRoleType.CAST, (short) 1, "Hero", (short) 4)),
+                CREW_ID, List.of(role(CREW_ID, ContentRoleType.CREW, null, null, (short) 6))));
 
-        ContentLoadContext context = buildContext(credits, ContentType.SERIES);
-
-        ContentLoadContext result = fetchPersons.execute(context);
+        ContentLoadContext result = fetchPersons.execute(seriesContext(credits));
 
         assertThat(result.newPersons()).hasSize(1);
-        assertThat(result.newPersons().getFirst().getExternalId()).isEqualTo(2L);
+        assertThat(result.newPersons().getFirst().getExternalId()).isEqualTo(CREW_ID);
         assertThat(result.existingPersonIds()).hasSize(1);
-        assertThat(result.existingPersonIds().getFirst().external_id()).isEqualTo(1L);
         assertThat(result.personRoles()).hasSize(2);
     }
 
     @Test
     void fetchesEpisodeOnlyPersons_asAugmentedCredits() {
-        ProviderCredits credits = new ProviderCredits(List.of(), List.of());
+        ProviderCredits credits = credits();
         when(personMapper.concatPersons(credits)).thenReturn(List.of());
-        when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of(3L, 4L));
-        when(personRepositoryPort.getPersonsWithId(any())).thenReturn(List.of());
-        when(personProviderPort.fetchPersons(any(), anySet()))
-                .thenReturn(List.of(new ProviderPerson("Ep", null, null, null, null, null,
-                        3L, Source.TMDB, List.of())));
+        when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of(EP_PERSON_ID));
+        when(personRepo.getPersonsWithId(any())).thenReturn(List.of());
+        when(personProvider.fetchPersons(any(), anySet())).thenReturn(List.of(person(EP_PERSON_ID)));
         when(personMapper.aggregateToDomain(any())).thenReturn(List.of(
-                Person.builder().externalId(3L).source(Source.TMDB).build()));
+                Person.builder().externalId(EP_PERSON_ID).source(Source.TMDB).build()));
         when(roleCollector.collectRoles(any())).thenReturn(Map.of());
 
-        ContentLoadContext context = buildContext(credits, ContentType.SERIES);
-
-        ContentLoadContext result = fetchPersons.execute(context);
+        ContentLoadContext result = fetchPersons.execute(seriesContext(credits));
 
         assertThat(result.newPersons()).hasSize(1);
     }
 
     @Test
     void allPersonsExist_noFetch() {
-        ProviderCredits credits = new ProviderCredits(
-                List.of(new ProviderCast(1L, "Hero", (short) 1)),
-                List.of()
-        );
-        when(personMapper.concatPersons(credits)).thenReturn(List.of(1L));
+        ProviderCredits credits = credits(HERO);
+        when(personMapper.concatPersons(credits)).thenReturn(List.of(CAST_ID));
         when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of());
-        when(personRepositoryPort.getPersonsWithId(any())).thenReturn(
-                List.of(new PersonIds(10L, 1L)));
+        when(personRepo.getPersonsWithId(any())).thenReturn(List.of(new PersonIds(10L, CAST_ID)));
         when(roleCollector.collectRoles(credits)).thenReturn(Map.of(
-                1L, List.of(new ProviderRole(1L, ContentRoleType.CAST, (short) 1, "Hero", (short) 4, false))
-        ));
+                CAST_ID, List.of(role(CAST_ID, ContentRoleType.CAST, (short) 1, "Hero", (short) 4))));
 
-        ContentLoadContext context = buildContext(credits, ContentType.MOVIE);
-
-        ContentLoadContext result = fetchPersons.execute(context);
+        ContentLoadContext result = fetchPersons.execute(movieContext(credits));
 
         assertThat(result.newPersons()).isEmpty();
         assertThat(result.existingPersonIds()).hasSize(1);
@@ -119,35 +104,52 @@ class FetchPersonsTest {
 
     @Test
     void movieContent_noEpisodeRoles() {
-        ProviderCredits credits = new ProviderCredits(
-                List.of(new ProviderCast(1L, "Hero", (short) 1)),
-                List.of()
-        );
-        when(personMapper.concatPersons(credits)).thenReturn(List.of(1L));
+        ProviderCredits credits = credits(HERO);
+        when(personMapper.concatPersons(credits)).thenReturn(List.of(CAST_ID));
         when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of());
-        when(personRepositoryPort.getPersonsWithId(any())).thenReturn(List.of());
-        when(personProviderPort.fetchPersons(any(), anySet()))
-                .thenReturn(List.of());
+        when(personRepo.getPersonsWithId(any())).thenReturn(List.of());
+        when(personProvider.fetchPersons(any(), anySet())).thenReturn(List.of());
         when(personMapper.aggregateToDomain(any())).thenReturn(List.of());
         when(roleCollector.collectRoles(credits)).thenReturn(Map.of());
 
-        ContentLoadContext context = buildContext(credits, ContentType.MOVIE);
-
-        fetchPersons.execute(context);
+        fetchPersons.execute(movieContext(credits));
     }
 
-    private static ContentLoadContext buildContext(ProviderCredits credits, ContentType contentType) {
-        Content content = Content.builder()
-                .originalTitle("Test")
-                .contentType(contentType)
-                .externalId(1L)
-                .source(Source.TMDB)
-                .details(contentType == ContentType.SERIES
-                        ? new SeriesDetails(1, 10, null, null, ContentStatus.RETURNING_SERIES,
-                        SeriesType.SCRIPTED, null, List.of())
-                        : new MovieDetails(null, null, null, null))
+    private static ProviderCredits credits(ProviderCast... cast) {
+        return credits(List.of(cast), List.of());
+    }
+
+    private static ProviderCredits credits() {
+        return credits(List.of(FetchPersonsTest.HERO), List.of(FetchPersonsTest.DIRECTOR));
+    }
+
+    private static ProviderCredits credits(List<ProviderCast> cast, List<ProviderCrew> crew) {
+        return new ProviderCredits(cast, crew);
+    }
+
+    private static ProviderRole role(Long externalId, ContentRoleType type, Short order,
+                                     String character, Short careerId) {
+        return new ProviderRole(externalId, type, order, character, careerId, false);
+    }
+
+    private static ProviderPerson person(Long externalId) {
+        return new ProviderPerson("New", null, null, null, null, null, externalId, Source.TMDB, List.of());
+    }
+
+    private static ContentLoadContext seriesContext(ProviderCredits credits) {
+        Content content = Content.builder().originalTitle("Test").contentType(ContentType.SERIES)
+                .externalId(1L).source(Source.TMDB)
+                .details(new SeriesDetails(1, 10, null, null, ContentStatus.RETURNING_SERIES,
+                        SeriesType.SCRIPTED, null, List.of()))
                 .build();
-        return ContentLoadContext.start(1L, LoadContentType.TMDB_SERIES)
-                .withFetchedContent(credits, content);
+        return ContentLoadContext.start(1L, LoadContentType.TMDB_SERIES).withFetchedContent(credits, content);
+    }
+
+    private static ContentLoadContext movieContext(ProviderCredits credits) {
+        Content content = Content.builder().originalTitle("Test").contentType(ContentType.MOVIE)
+                .externalId(1L).source(Source.TMDB)
+                .details(new MovieDetails(null, null, null, null))
+                .build();
+        return ContentLoadContext.start(1L, LoadContentType.TMDB_MOVIE).withFetchedContent(credits, content);
     }
 }

@@ -15,23 +15,20 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class PersonMapperTest {
 
+    private static final LocalDate BIRTH = LocalDate.of(1980, 1, 1);
+    private static final LocalDate DEATH = LocalDate.of(2025, 1, 1);
+    private static final ProviderPerson FULL = new ProviderPerson("John Doe", BIRTH, DEATH,
+            Gender.MALE, "New York", CareerType.ACTORS, 101L, Source.TMDB, List.of());
+
     private final PersonMapper mapper = new PersonMapper();
 
     @Test
     void aggregateToDomain_mapsAllFields() {
-        ProviderPerson p = new ProviderPerson("John Doe",
-                LocalDate.of(1980, 1, 1),
-                LocalDate.of(2025, 1, 1),
-                Gender.MALE, "New York", CareerType.ACTORS,
-                101L, Source.TMDB, List.of());
+        Person person = mapper.aggregateToDomain(List.of(FULL)).getFirst();
 
-        List<Person> result = mapper.aggregateToDomain(List.of(p));
-
-        assertThat(result).hasSize(1);
-        Person person = result.getFirst();
         assertThat(person.getName()).isEqualTo("John Doe");
-        assertThat(person.getBirthDate()).isEqualTo(LocalDate.of(1980, 1, 1));
-        assertThat(person.getDeathDate()).isEqualTo(LocalDate.of(2025, 1, 1));
+        assertThat(person.getBirthDate()).isEqualTo(BIRTH);
+        assertThat(person.getDeathDate()).isEqualTo(DEATH);
         assertThat(person.getGender()).isEqualTo(Gender.MALE);
         assertThat(person.getBirthPlace()).isEqualTo("New York");
         assertThat(person.getKnownAs()).isEqualTo(CareerType.ACTORS);
@@ -41,12 +38,10 @@ class PersonMapperTest {
 
     @Test
     void aggregateToDomain_nullFieldsPreserved() {
-        ProviderPerson p = new ProviderPerson("Name", null, null, null, null, null,
-                1L, Source.TMDB, List.of());
+        Person person = mapper.aggregateToDomain(List.of(
+                new ProviderPerson("Name", null, null, null, null, null, 1L, Source.TMDB, List.of())
+        )).getFirst();
 
-        List<Person> result = mapper.aggregateToDomain(List.of(p));
-
-        Person person = result.getFirst();
         assertThat(person.getBirthDate()).isNull();
         assertThat(person.getDeathDate()).isNull();
         assertThat(person.getGender()).isNull();
@@ -61,32 +56,26 @@ class PersonMapperTest {
 
     @Test
     void concatPersons_mergesCastAndCrew() {
-        ProviderCredits credits = new ProviderCredits(
+        assertThat(mapper.concatPersons(credits(
                 List.of(new ProviderCast(1L, "Hero", (short) 1)),
-                List.of(new ProviderCrew(2L, "Directing", "Director"))
-        );
-
-        List<Long> ids = mapper.concatPersons(credits);
-
-        assertThat(ids).containsExactly(1L, 2L);
+                List.of(new ProviderCrew(2L, "Directing", "Director")))))
+                .containsExactly(1L, 2L);
     }
 
     @Test
     void concatPersons_removesDuplicates() {
-        ProviderCredits credits = new ProviderCredits(
+        assertThat(mapper.concatPersons(credits(
                 List.of(new ProviderCast(1L, "Hero", (short) 1)),
-                List.of(new ProviderCrew(1L, "Directing", "Director"))
-        );
-
-        List<Long> ids = mapper.concatPersons(credits);
-
-        assertThat(ids).containsExactly(1L);
+                List.of(new ProviderCrew(1L, "Directing", "Director")))))
+                .containsExactly(1L);
     }
 
     @Test
     void concatPersons_emptyLists() {
-        ProviderCredits credits = new ProviderCredits(List.of(), List.of());
+        assertThat(mapper.concatPersons(credits(List.of(), List.of()))).isEmpty();
+    }
 
-        assertThat(mapper.concatPersons(credits)).isEmpty();
+    private static ProviderCredits credits(List<ProviderCast> cast, List<ProviderCrew> crew) {
+        return new ProviderCredits(cast, crew);
     }
 }

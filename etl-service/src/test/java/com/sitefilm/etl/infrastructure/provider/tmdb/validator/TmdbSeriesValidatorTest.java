@@ -1,13 +1,11 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeriesDetailsResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -25,9 +23,7 @@ class TmdbSeriesValidatorTest {
 
     @Test
     void throwsWhenExternalIdIsNull() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setName("Test");
-
+        SeriesDetailsResponse series = series(null, "Test", null);
         assertThatThrownBy(() -> validator.validateAndGet(series, List.of(), Map.of()))
                 .isInstanceOf(ContentValidationException.class)
                 .hasMessage("externalId is null");
@@ -35,56 +31,33 @@ class TmdbSeriesValidatorTest {
 
     @Test
     void throwsWhenBothNamesNull() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-
-        assertThatThrownBy(() -> validator.validateAndGet(series, List.of(), Map.of()))
+        assertThatThrownBy(() -> validator.validateAndGet(series(1L, null, null), List.of(), Map.of()))
                 .isInstanceOf(ContentValidationException.class);
     }
 
     @Test
     void throwsWhenBothNamesBlank() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName("  ");
-        series.setOriginalTitle("  ");
-
-        assertThatThrownBy(() -> validator.validateAndGet(series, List.of(), Map.of()))
+        assertThatThrownBy(() -> validator.validateAndGet(series(1L, "  ", "  "), List.of(), Map.of()))
                 .isInstanceOf(ContentValidationException.class);
     }
 
     @Test
     void usesOriginalNameAsFallback() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName(null);
-        series.setOriginalTitle("Original");
-
-        ValidatedSeries result = validator.validateAndGet(series, List.of(), Map.of());
-
+        ValidatedSeries result = validator.validateAndGet(series(1L, null, "Original"), List.of(), Map.of());
         assertThat(result.name()).isEqualTo("Original");
         assertThat(result.originalName()).isEqualTo("Original");
     }
 
     @Test
     void usesNameAsFallbackForOriginal() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName("Name");
-        series.setOriginalTitle(null);
-
-        ValidatedSeries result = validator.validateAndGet(series, List.of(), Map.of());
-
+        ValidatedSeries result = validator.validateAndGet(series(1L, "Name", null), List.of(), Map.of());
         assertThat(result.originalName()).isEqualTo("Name");
         assertThat(result.name()).isEqualTo("Name");
     }
 
     @Test
     void passesThroughAllFields() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1399L);
-        series.setName("Game of Thrones");
-        series.setOriginalTitle("Game of Thrones");
+        SeriesDetailsResponse series = series(1399L, "Game of Thrones", "Game of Thrones");
         series.setOverview("Overview");
         series.setStatus("Returning Series");
         series.setPosterPath("/poster.jpg");
@@ -108,12 +81,7 @@ class TmdbSeriesValidatorTest {
 
     @Test
     void nullCollections_defaultToEmpty() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName("Test");
-
-        ValidatedSeries result = validator.validateAndGet(series, List.of(), Map.of());
-
+        ValidatedSeries result = validator.validateAndGet(series(1L, "Test", null), List.of(), Map.of());
         assertThat(result.genres()).isEmpty();
         assertThat(result.countries()).isEmpty();
         assertThat(result.languages()).isEmpty();
@@ -123,19 +91,8 @@ class TmdbSeriesValidatorTest {
 
     @Test
     void collectSeasonDetails_buildsMap() {
-        SeasonDetailsResponse s1 = new SeasonDetailsResponse();
-        s1.setSeasonNumber(1);
-        s1.setName("Season 1");
-
-        SeasonDetailsResponse s2 = new SeasonDetailsResponse();
-        s2.setSeasonNumber(2);
-        s2.setName("Season 2");
-
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName("Test");
-
-        ValidatedSeries result = validator.validateAndGet(series, List.of(s1, s2), Map.of());
+        ValidatedSeries result = validator.validateAndGet(series(1L, "Test", null),
+                List.of(season(1, "Season 1"), season(2, "Season 2")), Map.of());
 
         assertThat(result.seasonDetails()).hasSize(2);
         assertThat(result.seasonDetails().get(1).getName()).isEqualTo("Season 1");
@@ -144,41 +101,36 @@ class TmdbSeriesValidatorTest {
 
     @Test
     void collectSeasonDetails_skipsNullSeasonNumber() {
-        SeasonDetailsResponse s1 = new SeasonDetailsResponse();
-        s1.setSeasonNumber(null);
-
-        SeasonDetailsResponse s2 = new SeasonDetailsResponse();
-        s2.setSeasonNumber(1);
-        s2.setName("Season 1");
-
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName("Test");
-
-        ValidatedSeries result = validator.validateAndGet(series, List.of(s1, s2), Map.of());
+        ValidatedSeries result = validator.validateAndGet(series(1L, "Test", null),
+                List.of(season(null, "Bad"), season(1, "Season 1")), Map.of());
 
         assertThat(result.seasonDetails()).hasSize(1);
     }
 
     @Test
     void nullSeasonResponses_emptyMap() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName("Test");
-
-        ValidatedSeries result = validator.validateAndGet(series, null, Map.of());
-
+        ValidatedSeries result = validator.validateAndGet(series(1L, "Test", null), null, Map.of());
         assertThat(result.seasonDetails()).isEmpty();
     }
 
     @Test
     void nullEpisodeDetails_emptyMap() {
-        SeriesDetailsResponse series = new SeriesDetailsResponse();
-        series.setExternalId(1L);
-        series.setName("Test");
-
-        ValidatedSeries result = validator.validateAndGet(series, List.of(), null);
-
+        ValidatedSeries result = validator.validateAndGet(series(1L, "Test", null), List.of(), null);
         assertThat(result.episodeDetails()).isEmpty();
+    }
+
+    private static SeriesDetailsResponse series(Long id, String name, String originalTitle) {
+        SeriesDetailsResponse s = new SeriesDetailsResponse();
+        s.setExternalId(id);
+        s.setName(name);
+        s.setOriginalTitle(originalTitle);
+        return s;
+    }
+
+    private static SeasonDetailsResponse season(Integer number, String name) {
+        SeasonDetailsResponse s = new SeasonDetailsResponse();
+        s.setSeasonNumber(number);
+        s.setName(name);
+        return s;
     }
 }

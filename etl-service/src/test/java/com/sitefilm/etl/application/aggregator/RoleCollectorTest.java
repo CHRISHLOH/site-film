@@ -5,7 +5,6 @@ import com.sitefilm.etl.domain.model.content.*;
 import com.sitefilm.etl.domain.model.dictionaries.Career;
 import com.sitefilm.etl.domain.model.person.CareerType;
 import com.sitefilm.etl.domain.model.provider.*;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -23,6 +22,10 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class RoleCollectorTest {
 
+    private static final long EPISODE_ID = 10L;
+    private static final Career ACTORS_CAREER = new Career((short) 4, CareerType.ACTORS, Map.of("en-US", "Test"));
+    private static final Career DIRECTING_CAREER = new Career((short) 6, CareerType.DIRECTING, Map.of("en-US", "Test"));
+
     @Mock
     private DictionaryRegistry registry;
 
@@ -35,14 +38,10 @@ class RoleCollectorTest {
 
     @Test
     void collectRoles_castOnly() {
-        when(registry.getCareer(any())).thenReturn(career((short) 4, CareerType.ACTORS));
+        when(registry.getCareer(any())).thenReturn(ACTORS_CAREER);
 
-        ProviderCredits credits = new ProviderCredits(
-                List.of(new ProviderCast(101L, "Hero", (short) 1)),
-                List.of()
-        );
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
+                List.of(new ProviderCast(101L, "Hero", (short) 1)), List.of()));
 
         assertThat(result).hasSize(1);
         List<ProviderRole> roles = result.get(101L);
@@ -54,40 +53,28 @@ class RoleCollectorTest {
 
     @Test
     void collectRoles_skipsNullCast() {
-        when(registry.getCareer(any())).thenReturn(career((short) 4, CareerType.ACTORS));
+        when(registry.getCareer(any())).thenReturn(ACTORS_CAREER);
         List<ProviderCast> castList = new ArrayList<>();
         castList.add(new ProviderCast(101L, "Hero", (short) 1));
         castList.add(null);
 
-        ProviderCredits credits = new ProviderCredits(castList, List.of());
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
-
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(castList, List.of()));
         assertThat(result).hasSize(1);
     }
 
     @Test
-    void collectRoles_skipsNullExternalIdCast() {
-        ProviderCredits credits = new ProviderCredits(
-                List.of(new ProviderCast(null, "Hero", (short) 1)),
-                List.of()
-        );
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
-
+    void collectRoles_skipsNullExternalId() {
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
+                List.of(new ProviderCast(null, "Hero", (short) 1)), List.of()));
         assertThat(result).isEmpty();
     }
 
     @Test
     void collectRoles_crewOnly() {
-        when(registry.getCareer(any())).thenReturn(career((short) 6, CareerType.DIRECTING));
+        when(registry.getCareer(any())).thenReturn(DIRECTING_CAREER);
 
-        ProviderCredits credits = new ProviderCredits(
-                List.of(),
-                List.of(new ProviderCrew(102L, "Directing", "Director"))
-        );
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
+                List.of(), List.of(new ProviderCrew(102L, "Directing", "Director"))));
 
         assertThat(result).hasSize(1);
         assertThat(result.get(102L)).hasSize(1);
@@ -95,56 +82,37 @@ class RoleCollectorTest {
 
     @Test
     void collectRoles_skipsNullCrew() {
-        when(registry.getCareer(any())).thenReturn(career((short) 6, CareerType.DIRECTING));
-
+        when(registry.getCareer(any())).thenReturn(DIRECTING_CAREER);
         List<ProviderCrew> crewList = new ArrayList<>();
         crewList.add(new ProviderCrew(102L, "Directing", "Director"));
         crewList.add(null);
 
-        ProviderCredits credits = new ProviderCredits(List.of(), crewList);
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
-
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(List.of(), crewList));
         assertThat(result).hasSize(1);
     }
 
     @Test
     void collectRoles_skipsCrewWithNullDepartment() {
-        ProviderCredits credits = new ProviderCredits(
-                List.of(),
-                List.of(new ProviderCrew(102L, null, "Director"))
-        );
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
-
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
+                List.of(), List.of(new ProviderCrew(102L, null, "Director"))));
         assertThat(result).isEmpty();
     }
 
     @Test
     void collectRoles_skipsCrewWithNullJob() {
-        ProviderCredits credits = new ProviderCredits(
-                List.of(),
-                List.of(new ProviderCrew(102L, "Directing", null))
-        );
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
-
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
+                List.of(), List.of(new ProviderCrew(102L, "Directing", null))));
         assertThat(result).isEmpty();
     }
 
     @Test
     void collectRoles_dedupPersonWithMultipleRoles() {
-        when(registry.getCareer(any())).thenReturn(career((short) 4, CareerType.ACTORS));
+        when(registry.getCareer(any())).thenReturn(ACTORS_CAREER);
 
-        ProviderCredits credits = new ProviderCredits(
-                List.of(
-                        new ProviderCast(101L, "Hero", (short) 1),
-                        new ProviderCast(101L, "Villain", (short) 2)
-                ),
-                List.of()
-        );
-
-        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits);
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
+                List.of(new ProviderCast(101L, "Hero", (short) 1),
+                        new ProviderCast(101L, "Villain", (short) 2)),
+                List.of()));
 
         assertThat(result).hasSize(1);
         assertThat(result.get(101L)).hasSize(1);
@@ -153,91 +121,55 @@ class RoleCollectorTest {
 
     @Test
     void collectEpisodeRoles_buildsFromSeriesDetails() {
-        when(registry.getCareer(any())).thenReturn(career((short) 4, CareerType.ACTORS));
+        when(registry.getCareer(any())).thenReturn(ACTORS_CAREER);
 
-        SeriesDetails details = getSeriesDetails();
+        SeriesDetails details = seriesDetails(episode(List.of(
+                new EpisodeCredit(201L, "Guest", (short) 1, null, null, true),
+                new EpisodeCredit(202L, null, null, "Directing", "Director", false))));
 
         Map<Long, Map<Long, List<ProviderRole>>> result = collector.collectEpisodeRoles(details);
 
         assertThat(result).hasSize(1);
-        Map<Long, List<ProviderRole>> personRoles = result.get(10L);
+        Map<Long, List<ProviderRole>> personRoles = result.get(EPISODE_ID);
         assertThat(personRoles).hasSize(2);
         assertThat(personRoles.get(201L).getFirst().guest()).isTrue();
         assertThat(personRoles.get(202L).getFirst().guest()).isFalse();
     }
 
-    private static @NonNull SeriesDetails getSeriesDetails() {
-        List<EpisodeCredit> credits = List.of(
-                new EpisodeCredit(201L, "Guest", (short) 1, null, null, true),
-                new EpisodeCredit(202L, null, null, "Directing", "Director", false)
-        );
-        Episode episode = new Episode(10L, 1, 1, "Ep", "Overview", null, 60, "standard", credits, List.of());
-        Season season = new Season(1, 1, null, "S1", "Overview", null, List.of(), List.of(episode));
-        return new SeriesDetails(1, 1, null, null, null, null, null, List.of(season));
-    }
-
     @Test
     void collectEpisodeRoles_skipsNullExternalIdEpisode() {
-        Episode episode = new Episode(null, 1, 1, "Ep", "Overview", null, 60, "standard", List.of(), List.of());
-        Season season = new Season(1, 1, null, "S1", "Overview", null, List.of(), List.of(episode));
-        SeriesDetails details = new SeriesDetails(1, 1, null, null, null, null, null, List.of(season));
-
-        Map<Long, Map<Long, List<ProviderRole>>> result = collector.collectEpisodeRoles(details);
-
-        assertThat(result).isEmpty();
+        SeriesDetails details = seriesDetails(new Episode(null, 1, 1, "Ep", "Overview", null, 60, "standard", List.of(), List.of()));
+        assertThat(collector.collectEpisodeRoles(details)).isEmpty();
     }
 
     @Test
-    void collectEpisodeRoles_skipsNullCreditsEpisode() {
-        Episode episode = new Episode(10L, 1, 1, "Ep", "Overview", null, 60, "standard", null, List.of());
-        Season season = new Season(1, 1, null, "S1", "Overview", null, List.of(), List.of(episode));
-        SeriesDetails details = new SeriesDetails(1, 1, null, null, null, null, null, List.of(season));
-
+    void collectEpisodeRoles_skipsNullCredits() {
+        SeriesDetails details = seriesDetails(episode(null));
         Map<Long, Map<Long, List<ProviderRole>>> result = collector.collectEpisodeRoles(details);
-
-        assertThat(result).isNotEmpty();
-        assertThat(result.get(10L)).isEmpty();
+        assertThat(result.get(EPISODE_ID)).isEmpty();
     }
 
     @Test
     void collectEpisodeRoles_skipsNullCreditExternalId() {
-        List<EpisodeCredit> credits = List.of(
-                new EpisodeCredit(null, "Guest", (short) 1, null, null, true)
-        );
-        Episode episode = new Episode(10L, 1, 1, "Ep", "Overview", null, 60, "standard", credits, List.of());
-        Season season = new Season(1, 1, null, "S1", "Overview", null, List.of(), List.of(episode));
-        SeriesDetails details = new SeriesDetails(1, 1, null, null, null, null, null, List.of(season));
-
+        SeriesDetails details = seriesDetails(episode(
+                List.of(new EpisodeCredit(null, "Guest", (short) 1, null, null, true))));
         Map<Long, Map<Long, List<ProviderRole>>> result = collector.collectEpisodeRoles(details);
-
-        assertThat(result).isNotEmpty();
-        assertThat(result.get(10L)).isEmpty();
+        assertThat(result.get(EPISODE_ID)).isEmpty();
     }
 
     @Test
     void collectEpisodeRoles_skipsCrewWithNullDepartment() {
-        List<EpisodeCredit> credits = List.of(
-                new EpisodeCredit(202L, null, null, null, null, false)
-        );
-        Episode episode = new Episode(10L, 1, 1, "Ep", "Overview", null, 60, "standard", credits, List.of());
-        Season season = new Season(1, 1, null, "S1", "Overview", null, List.of(), List.of(episode));
-        SeriesDetails details = new SeriesDetails(1, 1, null, null, null, null, null, List.of(season));
-
+        SeriesDetails details = seriesDetails(episode(
+                List.of(new EpisodeCredit(202L, null, null, null, null, false))));
         Map<Long, Map<Long, List<ProviderRole>>> result = collector.collectEpisodeRoles(details);
-
-        assertThat(result).isNotEmpty();
-        assertThat(result.get(10L)).isEmpty();
+        assertThat(result.get(EPISODE_ID)).isEmpty();
     }
 
     @Test
     void episodePersonExternalIds_extractsUnique() {
-        Map<Long, Map<Long, List<ProviderRole>>> episodeRoles = Map.of(
+        List<Long> ids = collector.episodePersonExternalIds(Map.of(
                 10L, Map.of(1L, List.of(), 2L, List.of()),
-                11L, Map.of(2L, List.of(), 3L, List.of())
-        );
-
-        List<Long> ids = collector.episodePersonExternalIds(episodeRoles);
-
+                11L, Map.of(2L, List.of(), 3L, List.of())));
         assertThat(ids).containsExactlyInAnyOrder(1L, 2L, 3L);
     }
 
@@ -246,7 +178,16 @@ class RoleCollectorTest {
         assertThat(collector.episodePersonExternalIds(null)).isEmpty();
     }
 
-    private static Career career(short id, CareerType type) {
-        return new Career(id, type, Map.of("en-US", "Test"));
+    private static ProviderCredits credits(List<ProviderCast> cast, List<ProviderCrew> crew) {
+        return new ProviderCredits(cast, crew);
+    }
+
+    private static Episode episode(List<EpisodeCredit> credits) {
+        return new Episode(RoleCollectorTest.EPISODE_ID, 1, 1, "Ep", "Overview", null, 60, "standard", credits, List.of());
+    }
+
+    private static SeriesDetails seriesDetails(Episode episode) {
+        Season season = new Season(1, 1, null, "S1", "Overview", null, List.of(), List.of(episode));
+        return new SeriesDetails(1, 1, null, null, null, null, null, List.of(season));
     }
 }
