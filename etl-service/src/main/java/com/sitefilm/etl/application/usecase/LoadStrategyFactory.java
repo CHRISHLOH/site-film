@@ -17,6 +17,10 @@ public class LoadStrategyFactory {
     }
 
     public ContentLoadStrategy getStrategy(LoadContentType contentType) {
-        return strategies.get(contentType);
+        ContentLoadStrategy strategy = strategies.get(contentType);
+        if (strategy == null) {
+            throw new IllegalStateException("No ContentLoadStrategy registered for " + contentType);
+        }
+        return strategy;
     }
 }

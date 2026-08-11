@@ -36,14 +36,22 @@ public class MovieDetailsPersistenceService implements ContentDetailsPersistence
             fallbackService.persistMovieDetails(movieDetails, contentId);
         } catch (DataIntegrityViolationException e) {
             log.error("Ошибка сохранения деталей фильма контента {} (externalId={})", contentId, externalId, e);
-            failureRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
-            );
+            try {
+                failureRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для фильма externalId={}", externalId, ex);
+            }
         } catch (DataAccessException e) {
             log.error("Неожиданная ошибка БД при сохранении деталей фильма контента {} (externalId={})", contentId, externalId, e);
-            failureRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
-            );
+            try {
+                failureRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для фильма externalId={}", externalId, ex);
+            }
             throw e;
         }
     }

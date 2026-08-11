@@ -39,14 +39,22 @@ public class SeriesDetailsPersistenceService implements ContentDetailsPersistenc
             fallbackService.persistSeriesDetails(seriesDetails, contentId);
         } catch (DataIntegrityViolationException e) {
             log.error("Ошибка сохранения деталей сериала контента {} (externalId={})", contentId, externalId, e);
-            failureRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getSaveSeriesDetailsFailedRecord(seriesDetails, externalId, e)
-            );
+            try {
+                failureRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSaveSeriesDetailsFailedRecord(seriesDetails, externalId, e)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для сериала externalId={}", externalId, ex);
+            }
         } catch (DataAccessException e) {
             log.error("Неожиданная ошибка БД при сохранении деталей сериала контента {} (externalId={})", contentId, externalId, e);
-            failureRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getSaveSeriesDetailsFailedRecord(seriesDetails, externalId, e)
-            );
+            try {
+                failureRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSaveSeriesDetailsFailedRecord(seriesDetails, externalId, e)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для сериала externalId={}", externalId, ex);
+            }
             throw e;
         }
     }

@@ -18,6 +18,10 @@ public class TmdbContentAdapterFactory {
     }
 
     public ContentProviderPort provider(LoadContentType loadContentType) {
-        return providers.get(loadContentType);
+        ContentProviderPort provider = providers.get(loadContentType);
+        if (provider == null) {
+            throw new IllegalStateException("No ContentProviderPort registered for " + loadContentType);
+        }
+        return provider;
     }
 }

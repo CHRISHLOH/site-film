@@ -6,6 +6,7 @@ import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import com.sitefilm.etl.domain.model.person.PersonIds;
 import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class PersonPersistenceFallbackService {
     private final PersonRepositoryPort repository;
@@ -33,9 +35,13 @@ public class PersonPersistenceFallbackService {
         } catch (DataAccessException e1) {
             personMap.remove(person.getExternalId());
             externalIds.remove(person.getExternalId());
-            failedRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getSavePersonFailedRecord(person, e1)
-            );
+            try {
+                failedRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSavePersonFailedRecord(person, e1)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для персоны externalId={}", person.getExternalId(), ex);
+            }
         }
     }
 
@@ -44,9 +50,13 @@ public class PersonPersistenceFallbackService {
         try {
             repository.saveOnePersonTranslation(translationRow);
         } catch (DataAccessException e1){
-            failedRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getSavePersonTranslationFailedRecord(translationRow, personsWithId, e1)
-            );
+            try {
+                failedRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSavePersonTranslationFailedRecord(translationRow, personsWithId, e1)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для перевода персоны personId={}", translationRow.personId(), ex);
+            }
         }
     }
 }

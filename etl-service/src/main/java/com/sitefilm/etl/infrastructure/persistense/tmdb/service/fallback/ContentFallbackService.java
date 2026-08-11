@@ -40,9 +40,13 @@ public class ContentFallbackService {
         try {
             return contentRepository.saveContent(content);
         } catch (DataAccessException e) {
-            failureRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getSaveContentFailedRecord(content, e)
-            );
+            try {
+                failureRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSaveContentFailedRecord(content, e)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для контента externalId={}", content.getExternalId(), ex);
+            }
             throw e;
         }
     }

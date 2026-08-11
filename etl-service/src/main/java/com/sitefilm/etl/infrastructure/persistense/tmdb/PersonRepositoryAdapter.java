@@ -82,14 +82,20 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
                 FROM content_service.persons
                 WHERE external_id IN (:externalIds)
                 """;
-        return namedParameterJdbcTemplate.query(
-                sql,
-                new MapSqlParameterSource("externalIds" ,ids),
-                (rs, rowNum) -> new PersonIds(
-                        rs.getLong("id"),
-                        rs.getLong("external_id")
-                )
-        );
+        List<PersonIds> result = new java.util.ArrayList<>();
+        int chunkSize = 1000;
+        for (int i = 0; i < ids.size(); i += chunkSize) {
+            List<Long> chunk = ids.subList(i, Math.min(i + chunkSize, ids.size()));
+            result.addAll(namedParameterJdbcTemplate.query(
+                    sql,
+                    new MapSqlParameterSource("externalIds", chunk),
+                    (rs, rowNum) -> new PersonIds(
+                            rs.getLong("id"),
+                            rs.getLong("external_id")
+                    )
+            ));
+        }
+        return result;
     }
 
     public void  saveOnePerson(Person person) {
