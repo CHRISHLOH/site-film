@@ -17,7 +17,11 @@ public class MovieRepositoryAdapter implements DetailsRepositoryPort<MovieDetail
         String sql = """
                 INSERT INTO content_service.movie_details(content_id, budget, box_office, duration, release_date)
                 VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (content_id) DO NOTHING
+                ON CONFLICT (content_id) DO UPDATE SET
+                    budget = COALESCE(EXCLUDED.budget, movie_details.budget),
+                    box_office = COALESCE(EXCLUDED.box_office, movie_details.box_office),
+                    duration = COALESCE(EXCLUDED.duration, movie_details.duration),
+                    release_date = COALESCE(EXCLUDED.release_date, movie_details.release_date)
                 """;
         jdbcTemplate.update(
                 sql,

@@ -22,7 +22,7 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                 INSERT INTO content_service.content(original_title, content_type, status, poster_url, external_id, source)
                 VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT (content_type, external_id, source) DO UPDATE SET
-                    original_title = EXCLUDED.original_title,
+                    original_title = COALESCE(EXCLUDED.original_title, content.original_title),
                     status = COALESCE(EXCLUDED.status, content.status),
                     poster_url = COALESCE(EXCLUDED.poster_url, content.poster_url),
                     updated_at = NOW()

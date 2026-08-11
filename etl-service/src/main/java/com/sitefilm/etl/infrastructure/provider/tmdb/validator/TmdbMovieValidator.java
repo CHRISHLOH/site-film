@@ -1,13 +1,10 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
 import java.util.Collections;
 import java.util.Objects;
 import java.util.Set;

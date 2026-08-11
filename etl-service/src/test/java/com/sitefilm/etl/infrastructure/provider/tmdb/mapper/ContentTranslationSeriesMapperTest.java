@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Collections;
 import java.util.List;
 
+import static com.sitefilm.etl.infrastructure.provider.tmdb.mapper.TranslationTestSupport.findContentByLocale;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ContentTranslationSeriesMapperTest {
@@ -32,15 +33,15 @@ class ContentTranslationSeriesMapperTest {
                 translations, "Original Title", "Original Overview");
 
         assertThat(result).hasSize(6);
-        var en = findByLocale(result, "en-US");
+        var en = findContentByLocale(result, "en-US");
         assertThat(en.title()).isEqualTo("Original Title");
         assertThat(en.description()).isEqualTo("Original Overview");
 
-        var ru = findByLocale(result, "ru-RU");
+        var ru = findContentByLocale(result, "ru-RU");
         assertThat(ru.title()).isEqualTo("Название");
         assertThat(ru.description()).isEqualTo("Описание на русском");
 
-        var fr = findByLocale(result, "fr-FR");
+        var fr = findContentByLocale(result, "fr-FR");
         assertThat(fr.title()).isEqualTo("Le Titre");
         assertThat(fr.description()).isEqualTo("La Description");
     }
@@ -50,7 +51,7 @@ class ContentTranslationSeriesMapperTest {
         List<DataContentTranslation> result = mapper.aggregate(
                 Collections.emptyList(), null, null);
 
-        var en = findByLocale(result, "en-US");
+        var en = findContentByLocale(result, "en-US");
         assertThat(en.title()).isNull();
         assertThat(en.description()).isNull();
     }
@@ -61,7 +62,7 @@ class ContentTranslationSeriesMapperTest {
                 null, "Title", "Desc");
 
         assertThat(result).hasSize(6);
-        var en = findByLocale(result, "en-US");
+        var en = findContentByLocale(result, "en-US");
         assertThat(en.title()).isEqualTo("Title");
     }
 
@@ -76,7 +77,7 @@ class ContentTranslationSeriesMapperTest {
                 translations, "Title", "Desc");
 
         assertThat(result.stream().filter(t -> "it-IT".equals(t.locale()))).isEmpty();
-        assertThat(findByLocale(result, "ru-RU").title()).isEqualTo("Название");
+        assertThat(findContentByLocale(result, "ru-RU").title()).isEqualTo("Название");
     }
 
     @Test
@@ -88,7 +89,7 @@ class ContentTranslationSeriesMapperTest {
         List<DataContentTranslation> result = mapper.aggregate(
                 translations, "Title", "Desc");
 
-        var ru = findByLocale(result, "ru-RU");
+        var ru = findContentByLocale(result, "ru-RU");
         assertThat(ru.title()).isNull();
         assertThat(ru.description()).isNull();
     }
@@ -126,10 +127,4 @@ class ContentTranslationSeriesMapperTest {
         return dto;
     }
 
-    private static DataContentTranslation findByLocale(List<DataContentTranslation> list, String locale) {
-        return list.stream()
-                .filter(t -> locale.equals(t.locale()))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("Locale " + locale + " not found"));
     }
-}

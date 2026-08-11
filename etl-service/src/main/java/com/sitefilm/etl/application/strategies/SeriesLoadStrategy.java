@@ -30,6 +30,10 @@ public class SeriesLoadStrategy implements ContentLoadStrategy {
 
     @Override
     public void loadContent(Long externalId, LoadContentType loadContentType) {
+        if (loadContentType != contentType) {
+            throw new IllegalArgumentException(
+                    "Mismatched LoadContentType: strategy supports " + contentType + " but got " + loadContentType);
+        }
         ContentLoadContext context = ContentLoadContext.start(externalId, loadContentType);
         for (LoadStep step : loadSteps) {
             context = step.execute(context);

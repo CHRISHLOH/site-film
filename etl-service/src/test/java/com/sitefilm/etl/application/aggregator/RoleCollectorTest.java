@@ -183,7 +183,7 @@ class RoleCollectorTest {
     }
 
     private static Episode episode(List<EpisodeCredit> credits) {
-        return new Episode(RoleCollectorTest.EPISODE_ID, 1, 1, "Ep", "Overview", null, 60, "standard", credits, List.of());
+        return new Episode(EPISODE_ID, 1, 1, "Ep", "Overview", null, 60, "standard", credits, List.of());
     }
 
     private static SeriesDetails seriesDetails(Episode episode) {

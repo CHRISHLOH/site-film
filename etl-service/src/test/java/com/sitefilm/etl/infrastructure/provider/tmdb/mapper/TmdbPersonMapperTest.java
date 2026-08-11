@@ -1,6 +1,7 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.mapper;
 
 import com.sitefilm.etl.domain.model.Source;
+import com.sitefilm.etl.domain.model.person.CareerType;
 import com.sitefilm.etl.domain.model.person.Gender;
 import com.sitefilm.etl.domain.service.LocaleRegistry;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawPersonData;
@@ -81,8 +82,7 @@ class TmdbPersonMapperTest {
         PersonDetailsResponseDto dto = personWithGender((short) 1);
         dto.setKnownAs("Nonexistent");
         RawPersonData r = mapper.castMapping(List.of(dto)).getFirst();
-        assertThat(r.getKnownAs()).isEqualTo(
-                com.sitefilm.etl.domain.model.person.CareerType.UNKNOWN);
+        assertThat(r.getKnownAs()).isEqualTo(CareerType.UNKNOWN);
     }
 
     private static PersonDetailsResponseDto personWithGender(Short gender) {

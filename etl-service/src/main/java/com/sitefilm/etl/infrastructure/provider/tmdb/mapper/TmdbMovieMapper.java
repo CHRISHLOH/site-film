@@ -19,8 +19,10 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCrewD
 import com.sitefilm.etl.infrastructure.provider.tmdb.validator.ValidatedMovie;
 import org.springframework.stereotype.Component;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,13 +38,15 @@ public class TmdbMovieMapper {
 
     public RawContentData fetchDetails(ValidatedMovie movie) {
         List<DataContentTranslation> translations = translationMovieMapper.aggregate(
-                movie.movieTranslations().getMovieTranslations(), movie.title(), movie.overview());
+                movie.movieTranslations() == null ? Collections.emptyList()
+                        : Objects.requireNonNullElseGet(movie.movieTranslations().getMovieTranslations(), Collections::emptyList),
+                movie.title(), movie.overview());
         MovieDetails movieDetails = mapMovieDetails(movie);
         List<Genre> genres = genresReferenceMapping(movie.genres());
         Set<Country> countries = countriesReferenceMapping(movie.countries());
         Set<Language> spokenLanguages = languagesReferenceMapping(movie.spokenLanguages());
-        List<Cast> cast = mapCast(movie.persons().getCast());
-        List<Crew> crew = mapCrew(movie.persons().getCrew());
+        List<Cast> cast = mapCast(movie.persons() == null ? null : movie.persons().getCast());
+        List<Crew> crew = mapCrew(movie.persons() == null ? null : movie.persons().getCrew());
         CreditsImported credits = new CreditsImported(cast, crew);
         return new RawContentData(
                 movie.originalTitle(),
@@ -92,6 +96,7 @@ public class TmdbMovieMapper {
     }
 
     private List<Cast> mapCast(List<PersonCastDto> cast) {
+        if (cast == null) return Collections.emptyList();
         return cast.stream().map(personDto -> new Cast(
                 personDto.getExternalId(),
                 personDto.getCharacter(),
@@ -100,6 +105,7 @@ public class TmdbMovieMapper {
     }
 
     private List<Crew> mapCrew(List<PersonCrewDto> crew) {
+        if (crew == null) return Collections.emptyList();
         return crew.stream().map(personDto -> new Crew(
                 personDto.getExternalId(),
                 personDto.getDepartment(),

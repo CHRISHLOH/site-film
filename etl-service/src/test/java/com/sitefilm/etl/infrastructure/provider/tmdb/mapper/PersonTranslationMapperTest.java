@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Collections;
 import java.util.List;
 
+import static com.sitefilm.etl.infrastructure.provider.tmdb.mapper.TranslationTestSupport.findPersonByLocale;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class PersonTranslationMapperTest {
@@ -33,7 +34,7 @@ class PersonTranslationMapperTest {
                 translations, "Original Name", "Original Biography");
 
         assertThat(result).hasSize(6);
-        var en = findByLocale(result, DBIso.ISO_EN.getCode());
+        var en = findPersonByLocale(result, DBIso.ISO_EN.getCode());
         assertThat(en.getLocaleName()).isEqualTo("Original Name");
         assertThat(en.getBiography()).isEqualTo("Original Biography");
     }
@@ -43,7 +44,7 @@ class PersonTranslationMapperTest {
         List<DataPersonTranslation> result = mapper.mapTranslation(
                 Collections.emptyList(), null, null);
 
-        var en = findByLocale(result, DBIso.ISO_EN.getCode());
+        var en = findPersonByLocale(result, DBIso.ISO_EN.getCode());
         assertThat(en.getLocaleName()).isNull();
         assertThat(en.getBiography()).isNull();
     }
@@ -58,7 +59,7 @@ class PersonTranslationMapperTest {
         List<DataPersonTranslation> result = mapper.mapTranslation(translations, "Name", "Bio");
 
         assertThat(result.stream().filter(t -> "it-IT".equals(t.getLocale()))).isEmpty();
-        assertThat(findByLocale(result, "ru-RU").getLocaleName()).isEqualTo("Имя");
+        assertThat(findPersonByLocale(result, "ru-RU").getLocaleName()).isEqualTo("Имя");
     }
 
     private static PersonTranslationDto dto(String iso639, String iso3166,
@@ -73,10 +74,4 @@ class PersonTranslationMapperTest {
         return dto;
     }
 
-    private static DataPersonTranslation findByLocale(List<DataPersonTranslation> list, String locale) {
-        return list.stream()
-                .filter(t -> locale.equals(t.getLocale()))
-                .findFirst()
-                .orElseThrow(() -> new AssertionError("Locale " + locale + " not found"));
     }
-}

@@ -3,21 +3,23 @@ package com.sitefilm.etl.infrastructure.persistense.tmdb.service;
 import com.sitefilm.etl.domain.model.content.Details;
 import com.sitefilm.etl.domain.model.content.MovieDetails;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.DetailsRepositoryPort;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.MovieRepositoryAdapter;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.service.fallback.MovieDetailsFallbackService;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class MovieDetailsPersistenceService implements ContentDetailsPersistenceService {
-    private final DetailsRepositoryPort<MovieDetails> movieRepository;
+    private final MovieDetailsFallbackService fallbackService;
     private final FailedRecordsRepository failureRecordsRepository;
     private final FailedRecordFactory failedRecordFactory;
 
-    public MovieDetailsPersistenceService(MovieRepositoryAdapter movieRepository, FailedRecordsRepository failureRecordsRepository, FailedRecordFactory failedRecordFactory) {
-        this.movieRepository = movieRepository;
+    public MovieDetailsPersistenceService(MovieDetailsFallbackService fallbackService, FailedRecordsRepository failureRecordsRepository, FailedRecordFactory failedRecordFactory) {
+        this.fallbackService = fallbackService;
         this.failureRecordsRepository = failureRecordsRepository;
         this.failedRecordFactory = failedRecordFactory;
     }
@@ -31,11 +33,18 @@ public class MovieDetailsPersistenceService implements ContentDetailsPersistence
     public void saveDetails(Details details, Long contentId, Long externalId) {
         MovieDetails movieDetails = (MovieDetails) details;
         try {
-            movieRepository.saveDetails(movieDetails, contentId);
+            fallbackService.persistMovieDetails(movieDetails, contentId);
         } catch (DataIntegrityViolationException e) {
+            log.error("Ошибка сохранения деталей фильма контента {} (externalId={})", contentId, externalId, e);
             failureRecordsRepository.saveFailedRecord(
                     failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
             );
+        } catch (DataAccessException e) {
+            log.error("Неожиданная ошибка БД при сохранении деталей фильма контента {} (externalId={})", contentId, externalId, e);
+            failureRecordsRepository.saveFailedRecord(
+                    failedRecordFactory.getSaveDetailsFailedRecord(movieDetails, externalId, e)
+            );
+            throw e;
         }
     }
 }

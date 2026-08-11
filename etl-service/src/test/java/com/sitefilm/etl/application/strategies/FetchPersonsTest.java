@@ -120,7 +120,7 @@ class FetchPersonsTest {
     }
 
     private static ProviderCredits credits() {
-        return credits(List.of(FetchPersonsTest.HERO), List.of(FetchPersonsTest.DIRECTOR));
+        return credits(List.of(HERO), List.of(DIRECTOR));
     }
 
     private static ProviderCredits credits(List<ProviderCast> cast, List<ProviderCrew> crew) {

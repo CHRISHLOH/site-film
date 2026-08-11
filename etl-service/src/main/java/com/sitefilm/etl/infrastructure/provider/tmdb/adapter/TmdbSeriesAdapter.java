@@ -27,7 +27,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Semaphore;
 
 @Slf4j
 @Component
@@ -39,7 +38,6 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
     private final ExecutorService executorService;
     private final FailedRecordFactory failedRecordFactory;
     private final FailedRecordsRepository failedRecordsRepository;
-    private final Semaphore semaphore = new Semaphore(20);
 
     public TmdbSeriesAdapter(RateLimitedTmdbClient coreTmdbClient,
                               TmdbSeriesMapper seriesMapper,
@@ -76,12 +74,6 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                 .filter(season -> season.getSeasonNumber() != null)
                 .map(season -> CompletableFuture.supplyAsync(() -> {
                     try {
-                        semaphore.acquire();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        throw new RuntimeException(e);
-                    }
-                    try {
                         SeasonDetailsResponse response = coreTmdbClient.loadSeasonDetails(externalId, season.getSeasonNumber());
                         if (response == null) {
                             throw new IllegalStateException("TMDB returned an empty season response");
@@ -91,8 +83,6 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                         log.warn("Не удалось загрузить сезон {} сериала id={}: {}", season.getSeasonNumber(), externalId, e.getMessage());
                         saveRequestFailure(failedRecordFactory.getLoadSeasonFailedRecord(externalId, season.getSeasonNumber(), e));
                         return null;
-                    } finally {
-                        semaphore.release();
                     }
                 }, executorService))
                 .toList();
@@ -120,12 +110,6 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                 final Integer episodeNumber = episode.getEpisodeNumber();
                 futures.add(CompletableFuture.supplyAsync(() -> {
                     try {
-                        semaphore.acquire();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                        throw new RuntimeException(e);
-                    }
-                    try {
                         EpisodeDetailsResponse ep = coreTmdbClient.loadEpisodeDetails(externalId, seasonNumber, episodeNumber);
                         if (ep == null) {
                             throw new IllegalStateException("TMDB returned an empty episode response");
@@ -140,8 +124,6 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                         saveRequestFailure(failedRecordFactory.getLoadEpisodeFailedRecord(
                                 externalId, episode.getExternalId(), seasonNumber, episodeNumber, e));
                         return null;
-                    } finally {
-                        semaphore.release();
                     }
                 }, executorService));
             }
