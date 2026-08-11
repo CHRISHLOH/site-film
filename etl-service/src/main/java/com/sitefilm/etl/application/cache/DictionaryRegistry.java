@@ -1,5 +1,7 @@
 package com.sitefilm.etl.application.cache;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.sitefilm.etl.domain.model.dictionaries.DictionariesData;
 import com.sitefilm.etl.domain.model.dictionaries.*;
 import com.sitefilm.etl.domain.model.locale.DBIso;
@@ -8,19 +10,19 @@ import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.CountryReposi
 import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.GenreRepositoryAdapter;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.LanguageRepositoryAdapter;
 import org.springframework.stereotype.Component;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.stream.Collectors;
 
 @Component
 public class DictionaryRegistry {
+
     private final GenreRepositoryAdapter genreRepository;
     private final CareerRepositoryAdapter careerRepository;
     private final CountryRepositoryAdapter countryRepository;
     private final LanguageRepositoryAdapter languageRepository;
 
-    private final AtomicReference<Snapshot> snapshot = new AtomicReference<>(Snapshot.EMPTY);
+    private final Cache<Integer, Genre> genres = Caffeine.newBuilder().build();
+    private final Cache<String, Country> countries = Caffeine.newBuilder().build();
+    private final Cache<CareerKey, Career> careers = Caffeine.newBuilder().build();
+    private final Cache<String, Language> languages = Caffeine.newBuilder().build();
 
     public DictionaryRegistry(GenreRepositoryAdapter genreRepository,
                               CareerRepositoryAdapter careerRepository,
@@ -32,61 +34,30 @@ public class DictionaryRegistry {
         this.languageRepository = languageRepository;
     }
 
-    public void register(DictionariesData dictionariesData) {
-        snapshot.set(new Snapshot(
-                dictionariesData.genres().stream()
-                        .collect(Collectors.toConcurrentMap(Genre::getExternalId, g -> g)),
-                dictionariesData.countries().stream()
-                        .collect(Collectors.toConcurrentMap(Country::getIso_3166_1, c -> c)),
-                dictionariesData.careers().stream()
-                        .collect(Collectors.toConcurrentMap(
-                                c -> new CareerKey(c.getType(), c.getTranslations().get(DBIso.ISO_EN.getCode())),
-                                c -> c)),
-                dictionariesData.languages().stream()
-                        .collect(Collectors.toConcurrentMap(Language::getIso_639_1, l -> l))
-        ));
+    public void register(DictionariesData data) {
+        data.genres().forEach(g -> genres.put(g.getExternalId(), g));
+        data.countries().forEach(c -> countries.put(c.getIso_3166_1(), c));
+        data.careers().forEach(c -> careers.put(careerKey(c), c));
+        data.languages().forEach(l -> languages.put(l.getIso_639_1(), l));
     }
 
     public Genre getGenre(Genre genre) {
-        return snapshot.get().genres().computeIfAbsent(
-                genre.getExternalId(),
-                key -> genreRepository.save(genre)
-        );
+        return genres.get(genre.getExternalId(), _ -> genreRepository.save(genre));
     }
 
     public Country getCountry(Country country) {
-        return snapshot.get().countries().computeIfAbsent(
-                country.getIso_3166_1(),
-                key -> countryRepository.save(country)
-        );
+        return countries.get(country.getIso_3166_1(), _ -> countryRepository.save(country));
     }
 
     public Career getCareer(Career career) {
-        CareerKey key = new CareerKey(career.getType(), career.getTranslations().get(DBIso.ISO_EN.getCode()));
-        return snapshot.get().careers().computeIfAbsent(
-                key,
-                k -> careerRepository.save(career)
-        );
+        return careers.get(careerKey(career), _ -> careerRepository.save(career));
     }
 
     public Language getLanguage(Language language) {
-        return snapshot.get().languages().computeIfAbsent(
-                language.getIso_639_1(),
-                key -> languageRepository.save(language)
-        );
+        return languages.get(language.getIso_639_1(), _ -> languageRepository.save(language));
     }
 
-    private record Snapshot(
-            Map<Integer, Genre> genres,
-            Map<String, Country> countries,
-            Map<CareerKey, Career> careers,
-            Map<String, Language> languages
-    ) {
-        static final Snapshot EMPTY = new Snapshot(
-                new ConcurrentHashMap<>(),
-                new ConcurrentHashMap<>(),
-                new ConcurrentHashMap<>(),
-                new ConcurrentHashMap<>()
-        );
+    private static CareerKey careerKey(Career career) {
+        return new CareerKey(career.getType(), career.getTranslations().get(DBIso.ISO_EN.getCode()));
     }
 }

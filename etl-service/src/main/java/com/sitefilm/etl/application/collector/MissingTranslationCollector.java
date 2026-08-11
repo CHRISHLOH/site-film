@@ -80,8 +80,10 @@ public class MissingTranslationCollector {
                     TranslatableFieldProvider otherTfp = translationsByLocale.get(locale);
                     if (otherTfp != null) {
                         String otherValue = otherTfp.fields().get(field);
-                        result.put(field, new OriginalTranslationInfo(otherValue, locale));
-                        break;
+                        if (otherValue != null) {
+                            result.put(field, new OriginalTranslationInfo(otherValue, locale));
+                            break;
+                        }
                     }
                 }
             }
