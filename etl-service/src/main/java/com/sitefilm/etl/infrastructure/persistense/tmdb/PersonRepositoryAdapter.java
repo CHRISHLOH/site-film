@@ -89,7 +89,7 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
             result.addAll(namedParameterJdbcTemplate.query(
                     sql,
                     new MapSqlParameterSource("externalIds", chunk),
-                    (rs, rowNum) -> new PersonIds(
+                    (rs, _) -> new PersonIds(
                             rs.getLong("id"),
                             rs.getLong("external_id")
                     )
