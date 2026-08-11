@@ -5,6 +5,7 @@ import com.sitefilm.etl.domain.model.locale.Iso3166;
 import com.sitefilm.etl.domain.model.locale.Iso639;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -57,6 +58,15 @@ public class LocaleRegistry {
             Iso3166.ISO_3166_1_JP.getCode()
     );
 
+    private static final List<String> SORTED_LOCALES = List.of(
+            DBIso.ISO_EN.getCode(),
+            DBIso.ISO_RU.getCode(),
+            DBIso.ISO_FR.getCode(),
+            DBIso.ISO_ES.getCode(),
+            DBIso.ISO_DE.getCode(),
+            DBIso.ISO_JP.getCode()
+    );
+
     private static final Map<String, String> ISO_3166_1_TO_DB = Map.of(
             Iso3166.ISO_3166_1_RU.getCode(), DBIso.ISO_RU.getCode(),
             Iso3166.ISO_3166_1_FR.getCode(), DBIso.ISO_FR.getCode(),
@@ -107,6 +117,8 @@ public class LocaleRegistry {
         }
         return code;
     }
+
+    public static List<String> getSortedLocales() {return SORTED_LOCALES;}
 
     public static Set<String> getDBLocales() {
         return DB_LOCALES;

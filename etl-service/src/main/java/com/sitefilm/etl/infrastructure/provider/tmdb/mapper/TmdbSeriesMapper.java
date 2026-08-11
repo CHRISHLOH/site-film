@@ -127,7 +127,7 @@ public class TmdbSeriesMapper {
                 season.getOverview());
         return new Season(
                 season.getSeasonNumber(),
-                season.getEpisodes() == null ? null : episodes.size(),
+                season.getEpisodes() == null ? null : season.getEpisodes().size(),
                 season.getAirDate(),
                 season.getName(),
                 season.getOverview(),

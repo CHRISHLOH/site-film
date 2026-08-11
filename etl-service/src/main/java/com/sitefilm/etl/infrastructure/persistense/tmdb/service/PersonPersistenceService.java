@@ -37,8 +37,8 @@ public class PersonPersistenceService {
                 person.setId(p.id());
             }
         });
-        List<PersonTranslationRow> allTranslations = persons.stream()
-                .filter(p -> p.getPersonTranslation() != null)
+        List<PersonTranslationRow> allTranslations = personMap.values().stream()
+                .filter(p -> p.getId() != null && p.getPersonTranslation() != null)
                 .flatMap(p -> p.getPersonTranslation().stream()
                         .map(t -> new PersonTranslationRow(
                                 p.getId(),

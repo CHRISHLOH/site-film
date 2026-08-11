@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 @Component
 public class MissingTranslationCollector {
-    private static final Set<String> LOCALES = LocaleRegistry.getDBLocales();
+    private static final List<String> LOCALES = LocaleRegistry.getSortedLocales();
     private static final TranslationStatus RAW_STATUS = TranslationStatus.RAW;
     private static final TranslationStatus NULL_STATUS = TranslationStatus.NULL;
     private final LocaleRegistry localeRegistry;
