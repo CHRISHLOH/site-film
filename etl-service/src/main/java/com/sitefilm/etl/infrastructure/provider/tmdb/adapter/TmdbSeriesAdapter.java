@@ -4,20 +4,19 @@ import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
-import com.sitefilm.etl.domain.model.provider.ProviderCredits;
-import com.sitefilm.etl.domain.model.provider.ProviderCast;
-import com.sitefilm.etl.domain.model.provider.ProviderCrew;
 import com.sitefilm.etl.domain.port.api.ContentProviderPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.client.RateLimitedTmdbClient;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import com.sitefilm.etl.infrastructure.provider.tmdb.mapper.TmdbSeriesMapper;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentIdDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.CountPageResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeriesDetailsResponse;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SetiesIdDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.TmdbSeriesPageResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.validator.TmdbSeriesValidator;
 import com.sitefilm.etl.infrastructure.provider.tmdb.validator.ValidatedSeries;
 import lombok.extern.slf4j.Slf4j;
@@ -63,7 +62,7 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
         Map<Long, EpisodeDetailsResponse> episodeDetails = loadEpisodeDetails(externalId, seasons);
         ValidatedSeries validated = validator.validateAndGet(series, seasons, episodeDetails);
         RawContentData raw = seriesMapper.fetchDetails(validated);
-        return toProviderContent(raw);
+        return raw.toProviderContent();
     }
 
     private List<SeasonDetailsResponse> loadSeasons(Long externalId, SeriesDetailsResponse series) {
@@ -140,32 +139,6 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
         }
     }
 
-    private ProviderContent toProviderContent(RawContentData raw) {
-        ProviderCredits credits = new ProviderCredits(
-                raw.credits().cast().stream()
-                        .map(c -> new ProviderCast(c.externalId(), c.character(), c.order()))
-                        .toList(),
-                raw.credits().crew().stream()
-                        .map(c -> new ProviderCrew(c.externalId(), c.department(), c.job()))
-                        .toList()
-        );
-        return new ProviderContent(
-                raw.originalTitle(),
-                raw.contentType(),
-                raw.status(),
-                raw.externalId(),
-                raw.source(),
-                raw.ageRating(),
-                raw.posterUrl(),
-                raw.translations(),
-                raw.details(),
-                raw.genreExternalIds(),
-                raw.countryIsoCodes(),
-                raw.languageIsoCodes(),
-                credits
-        );
-    }
-
     @Override
     public LoadContentType loadContentType() {
         return LOAD_CONTENT_TYPE;
@@ -173,15 +146,21 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
 
     @Override
     public List<Long> fetchTopRatedIds(int page) {
-        return coreTmdbClient.loadTopRatedSerisPage(page)
-                .getSeriesId()
-                .stream()
-                .map(SetiesIdDto::id)
+        TmdbSeriesPageResponse response = coreTmdbClient.loadTopRatedSeriesPage(page);
+        if (response == null || response.getResults() == null) {
+            return List.of();
+        }
+        return response.getResults().stream()
+                .map(ContentIdDto::id)
                 .toList();
     }
 
     @Override
     public Short countPage() {
-        return coreTmdbClient.loadTopRatedSeriesCountPage().total_pages();
+        CountPageResponse response = coreTmdbClient.loadTopRatedSeriesCountPage();
+        if (response == null || response.total_pages() == null) {
+            return 0;
+        }
+        return response.total_pages();
     }
 }

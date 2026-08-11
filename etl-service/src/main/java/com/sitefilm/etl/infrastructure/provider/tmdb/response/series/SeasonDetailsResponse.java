@@ -1,8 +1,8 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response.series;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -27,5 +27,5 @@ public class SeasonDetailsResponse {
     @JsonProperty("translations")
     private SeriesTranslations translations;
     @JsonProperty("credits")
-    private PersonsInMovieResponseDto credits;
+    private CreditsResponseDto credits;
 }

@@ -1,12 +1,14 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response.movie;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.MovieTranslations;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -15,6 +17,7 @@ import java.util.Set;
 
 @Getter
 @Setter
+@NoArgsConstructor
 @AllArgsConstructor
 public class MovieDetailsResponseDto {
     @JsonProperty("id")
@@ -44,5 +47,5 @@ public class MovieDetailsResponseDto {
     @JsonProperty("translations")
     private MovieTranslations movieTranslations;
     @JsonProperty("credits")
-    private PersonsInMovieResponseDto persons;
+    private CreditsResponseDto persons;
 }

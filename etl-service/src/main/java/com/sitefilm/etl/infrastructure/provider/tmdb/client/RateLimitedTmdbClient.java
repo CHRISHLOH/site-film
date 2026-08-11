@@ -93,7 +93,7 @@ public class RateLimitedTmdbClient {
         return callRateLimited(() -> delegate.loadEpisodeDetails(seriesId, seasonNumber, episodeNumber));
     }
 
-    public TmdbSeriesPageResponse loadTopRatedSerisPage(Integer page) {
+    public TmdbSeriesPageResponse loadTopRatedSeriesPage(Integer page) {
         return callRateLimited(() -> delegate.loadTopRatedSeriesPage(page));
     }
 

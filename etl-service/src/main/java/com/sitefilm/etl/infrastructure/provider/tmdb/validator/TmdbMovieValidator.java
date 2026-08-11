@@ -3,6 +3,7 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
@@ -29,6 +30,7 @@ public class TmdbMovieValidator {
             title = originalTitle;
         }
         Set<LanguageResponseDto> spokenLanguages = movie.getSpokenLanguages();
+        CreditsResponseDto persons = Objects.requireNonNullElseGet(movie.getPersons(), CreditsResponseDto::new);
         return new ValidatedMovie(
                 externalId,
                 title,
@@ -43,7 +45,7 @@ public class TmdbMovieValidator {
                 Objects.requireNonNullElseGet(movie.getCountries(), Collections::emptySet),
                 Objects.requireNonNullElseGet(spokenLanguages, Collections::emptySet),
                 movie.getMovieTranslations(),
-                movie.getPersons()
+                persons
         );
     }
 }

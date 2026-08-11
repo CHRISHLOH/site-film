@@ -1,10 +1,10 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response.series;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -50,5 +50,5 @@ public class SeriesDetailsResponse {
     @JsonProperty("languages")
     private Set<String> languages;
     @JsonProperty("credits")
-    private PersonsInMovieResponseDto credits;
+    private CreditsResponseDto credits;
 }

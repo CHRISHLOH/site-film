@@ -1,11 +1,12 @@
 package com.sitefilm.etl.infrastructure.persistense.tmdb;
 
 import com.sitefilm.etl.domain.model.content.MovieDetails;
+import com.sitefilm.etl.domain.port.repository.MovieDetailsRepositoryPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public class MovieRepositoryAdapter implements DetailsRepositoryPort<MovieDetails> {
+public class MovieRepositoryAdapter implements MovieDetailsRepositoryPort {
 
     private final JdbcTemplate jdbcTemplate;
 

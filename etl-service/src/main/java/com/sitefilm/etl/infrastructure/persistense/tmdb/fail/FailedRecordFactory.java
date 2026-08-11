@@ -120,6 +120,19 @@ public class FailedRecordFactory {
         );
     }
 
+    public FailedRecord getLoadMovieDetailsFailedRecord(Long externalId, RuntimeException e) {
+        return new FailedRecord(
+                null,
+                EntityType.CONTENT,
+                externalId,
+                Stage.REQUEST,
+                e.getClass().getName(),
+                e.getMessage(),
+                jsonbMapper.toJson(new NullFailedRecord("Movie details load failed")),
+                null
+        );
+    }
+
     public FailedRecord getLoadSeasonFailedRecord(Long seriesExternalId,
                                                    Integer seasonNumber,
                                                    RuntimeException e) {

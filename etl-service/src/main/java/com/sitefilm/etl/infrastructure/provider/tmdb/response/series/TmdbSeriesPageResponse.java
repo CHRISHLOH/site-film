@@ -1,6 +1,7 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response.series;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentIdDto;
 import lombok.Data;
 
 import java.util.List;
@@ -10,5 +11,5 @@ public class TmdbSeriesPageResponse {
     @JsonProperty("page")
     private Integer page;
     @JsonProperty("results")
-    private List<SetiesIdDto> seriesId;
+    private List<ContentIdDto> results;
 }

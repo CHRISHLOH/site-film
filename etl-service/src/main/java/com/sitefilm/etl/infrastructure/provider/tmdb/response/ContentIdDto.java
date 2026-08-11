@@ -1,5 +1,5 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.response;
 
-public record MovieIdDto(
+public record ContentIdDto(
         Long id
-){}
+) {}

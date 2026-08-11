@@ -19,9 +19,9 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Crew;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCastDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCrewDto;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeCreditsDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
@@ -174,8 +174,8 @@ public class TmdbSeriesMapper {
     }
 
     private CreditsImported combineSeriesAndSeasonCredits(
-            PersonsInMovieResponseDto seriesCredits,
-            Collection<PersonsInMovieResponseDto> seasonCredits) {
+            CreditsResponseDto seriesCredits,
+            Collection<CreditsResponseDto> seasonCredits) {
         Set<Cast> castSet = new LinkedHashSet<>();
         Set<Crew> crewSet = new LinkedHashSet<>();
         Stream.of(seriesCredits)

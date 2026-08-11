@@ -3,7 +3,7 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.SeriesTranslations;
-import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.PersonsInMovieResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.SeasonDetailsResponse;
 
@@ -29,7 +29,7 @@ public record ValidatedSeries(
         Set<String> languages,
         SeriesTranslations seriesTranslations,
         Map<Integer, SeasonDetailsResponse> seasonDetails,
-        PersonsInMovieResponseDto seriesCredits,
+        CreditsResponseDto seriesCredits,
         Map<Long, EpisodeDetailsResponse> episodeDetails,
         String posterPath
 ) {
