@@ -17,7 +17,7 @@ public class CareerRepositoryAdapter extends AbstractDictionaryRepository<Career
     private static final String UPSERT = """
         INSERT INTO content_service.careers(type, translations)
         VALUES (?, ?::jsonb)
-        ON CONFLICT (type, (COALESCE(translations->>'en-US', '')))
+        ON CONFLICT (type, translations->>'en-US')
         DO UPDATE SET translations = excluded.translations
     """;
 
@@ -40,7 +40,7 @@ public class CareerRepositoryAdapter extends AbstractDictionaryRepository<Career
 
     @Override
     protected RowMapper<Career> rowMapper() {
-        return (rs, rowNum) -> new Career(
+        return (rs, _) -> new Career(
                 rs.getShort("id"),
                 CareerType.fromId(rs.getShort("type")),
                 jsonbMapper.readTranslations(rs.getString("translations"))

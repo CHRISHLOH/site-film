@@ -2,7 +2,7 @@ package com.sitefilm.etl.application.strategies;
 
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
 import com.sitefilm.etl.application.strategies.context.SeriesExtras;
-import com.sitefilm.etl.domain.model.person.Person;
+import com.sitefilm.etl.domain.model.person.PersonRef;
 import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import com.sitefilm.etl.domain.model.ref.EpisodePerson;
 import com.sitefilm.etl.domain.port.repository.SeriesDetailsRepositoryPort;
@@ -37,7 +37,7 @@ public class PersistEpisodeRelationships implements LoadStep {
         if (episodeRoles.isEmpty()) {
             return context;
         }
-        Set<Person> savedPersons = context.savedPersons();
+        Set<PersonRef> savedPersons = context.savedPersons();
         Long contentId = context.savedContentId();
         if (savedPersons == null || contentId == null) {
             return context;
@@ -46,19 +46,19 @@ public class PersistEpisodeRelationships implements LoadStep {
         if (episodeDbIdByRef.isEmpty()) {
             return context;
         }
-        Map<Long, Person> personByExternalId = savedPersons.stream()
-                .collect(Collectors.toMap(Person::getExternalId, Function.identity(), (a, b) -> a));
+        Map<Long, PersonRef> personByExternalId = savedPersons.stream()
+                .collect(Collectors.toMap(PersonRef::externalId, Function.identity(), (a, _) -> a));
         List<EpisodePerson> rows = new ArrayList<>();
         episodeRoles.forEach((episodeExternalId, personRoles) -> {
             Long dbEpisodeId = episodeDbIdByRef.get(episodeExternalId);
             if (dbEpisodeId == null) return;
             personRoles.forEach((personExternalId, roles) -> {
-                Person person = personByExternalId.get(personExternalId);
-                if (person == null || person.getId() == null) return;
+                PersonRef person = personByExternalId.get(personExternalId);
+                if (person == null || person.id() == null) return;
                 for (ProviderRole role : roles) {
                     rows.add(new EpisodePerson(
                             dbEpisodeId,
-                            person.getId(),
+                            person.id(),
                             role.careerId(),
                             role.character(),
                             role.order(),

@@ -1,6 +1,6 @@
 package com.sitefilm.etl.application.aggregator;
 
-import com.sitefilm.etl.domain.model.person.Person;
+import com.sitefilm.etl.domain.model.person.PersonRef;
 import com.sitefilm.etl.domain.model.provider.ProviderRole;
 import com.sitefilm.etl.domain.model.ref.*;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +17,7 @@ public class RelationshipsAggregator {
     public RelationshipsAggregatedData aggregatedData(Set<ContentGenre> contentGenres,
                                                        Set<Short> contentCountries,
                                                        Set<Short> contentLanguages,
-                                                       Set<Person> persons,
+                                                       Set<PersonRef> persons,
                                                        Long id,
                                                        Map<Long, List<ProviderRole>> personContentRoles) {
         List<ContentGenre> contentGenresRes = contentGenres.stream().map(
@@ -31,17 +31,17 @@ public class RelationshipsAggregator {
         ).toList();
 
         List<ContentPerson> contentPersonList = new ArrayList<>();
-        for (Person person : persons) {
-            List<ProviderRole> roles = personContentRoles.get(person.getExternalId());
+        for (PersonRef person : persons) {
+            List<ProviderRole> roles = personContentRoles.get(person.externalId());
             if (roles == null || roles.isEmpty()) {
                 log.debug("У персоны externalId={} нет ролей для контента id={} — пропускаем",
-                        person.getExternalId(), id);
+                        person.externalId(), id);
                 continue;
             }
             for (ProviderRole role : roles) {
                 contentPersonList.add(new ContentPerson(
                         id,
-                        person.getId(),
+                        person.id(),
                         role.careerId(),
                         role.character(),
                         role.order()

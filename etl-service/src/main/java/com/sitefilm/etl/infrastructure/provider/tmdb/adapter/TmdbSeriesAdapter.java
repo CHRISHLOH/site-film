@@ -2,13 +2,13 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
+import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
 import com.sitefilm.etl.domain.port.api.ContentProviderPort;
+import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.client.RateLimitedTmdbClient;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import com.sitefilm.etl.infrastructure.provider.tmdb.mapper.TmdbSeriesMapper;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentIdDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.CountPageResponse;
@@ -35,20 +35,17 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
     private final TmdbSeriesMapper seriesMapper;
     private final TmdbSeriesValidator validator;
     private final ExecutorService executorService;
-    private final FailedRecordFactory failedRecordFactory;
-    private final FailedRecordsRepository failedRecordsRepository;
+    private final FailedRecordRepositoryPort failedRecordsRepository;
 
     public TmdbSeriesAdapter(RateLimitedTmdbClient coreTmdbClient,
                               TmdbSeriesMapper seriesMapper,
                               TmdbSeriesValidator validator,
                               ExecutorService executorService,
-                              FailedRecordFactory failedRecordFactory,
-                              FailedRecordsRepository failedRecordsRepository) {
+                              FailedRecordRepositoryPort failedRecordsRepository) {
         this.coreTmdbClient = coreTmdbClient;
         this.seriesMapper = seriesMapper;
         this.validator = validator;
         this.executorService = executorService;
-        this.failedRecordFactory = failedRecordFactory;
         this.failedRecordsRepository = failedRecordsRepository;
     }
 
@@ -80,7 +77,8 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                         return response;
                     } catch (RuntimeException e) {
                         log.warn("Не удалось загрузить сезон {} сериала id={}: {}", season.getSeasonNumber(), externalId, e.getMessage());
-                        saveRequestFailure(failedRecordFactory.getLoadSeasonFailedRecord(externalId, season.getSeasonNumber(), e));
+                        String payload = "{\"seriesExternalId\":" + externalId + ",\"seasonNumber\":" + season.getSeasonNumber() + "}";
+                        saveRequestFailure(FailedRecord.forRequest(EntityType.CONTENT_DETAILS, externalId, e, payload));
                         return null;
                     }
                 }, executorService))
@@ -120,8 +118,10 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                         return ep;
                     } catch (RuntimeException e) {
                         log.warn("Не удалось загрузить эпизод S{}E{} сериала id={}: {}", seasonNumber, episodeNumber, externalId, e.getMessage());
-                        saveRequestFailure(failedRecordFactory.getLoadEpisodeFailedRecord(
-                                externalId, episode.getExternalId(), seasonNumber, episodeNumber, e));
+                        String payload = "{\"seriesExternalId\":" + externalId + ",\"seasonNumber\":" + seasonNumber
+                                + ",\"episodeNumber\":" + episodeNumber + ",\"episodeExternalId\":" + episode.getExternalId() + "}";
+                        Long recordId = episode.getExternalId() != null ? episode.getExternalId() : externalId;
+                        saveRequestFailure(FailedRecord.forRequest(EntityType.CONTENT_DETAILS, recordId, e, payload));
                         return null;
                     }
                 }, executorService));

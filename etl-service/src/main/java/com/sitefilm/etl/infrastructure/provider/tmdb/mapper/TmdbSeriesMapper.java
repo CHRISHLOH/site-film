@@ -13,10 +13,10 @@ import com.sitefilm.etl.domain.model.dictionaries.Genre;
 import com.sitefilm.etl.domain.model.dictionaries.Language;
 import com.sitefilm.etl.domain.model.enums.SeriesType;
 import com.sitefilm.etl.domain.model.locale.DBIso;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Cast;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CreditsImported;
-import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.Crew;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
+import com.sitefilm.etl.domain.model.provider.ProviderCast;
+import com.sitefilm.etl.domain.model.provider.ProviderCrew;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
@@ -30,8 +30,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.validator.ValidatedSeries;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -175,34 +174,42 @@ public class TmdbSeriesMapper {
 
     private CreditsImported combineSeriesAndSeasonCredits(
             CreditsResponseDto seriesCredits,
-            Collection<CreditsResponseDto> seasonCredits) {
-        Set<Cast> castSet = new LinkedHashSet<>();
-        Set<Crew> crewSet = new LinkedHashSet<>();
+            List<CreditsResponseDto> seasonCredits) {
+        Map<String, ProviderCast> castMap = new LinkedHashMap<>();
+        Map<String, ProviderCrew> crewMap = new LinkedHashMap<>();
         Stream.of(seriesCredits)
                 .filter(Objects::nonNull)
                 .forEach(sc -> {
-                    addCast(sc.getCast(), castSet);
-                    addCrew(sc.getCrew(), crewSet);
+                    addCast(sc.getCast(), castMap);
+                    addCrew(sc.getCrew(), crewMap);
                 });
         seasonCredits.stream()
                 .filter(Objects::nonNull)
                 .forEach(sc -> {
-                    addCast(sc.getCast(), castSet);
-                    addCrew(sc.getCrew(), crewSet);
+                    addCast(sc.getCast(), castMap);
+                    addCrew(sc.getCrew(), crewMap);
                 });
-        return new CreditsImported(new ArrayList<>(castSet), new ArrayList<>(crewSet));
+        return new CreditsImported(new ArrayList<>(castMap.values()), new ArrayList<>(crewMap.values()));
     }
 
-    private void addCast(List<PersonCastDto> cast, Set<Cast> target) {
+    private void addCast(List<PersonCastDto> cast, Map<String, ProviderCast> target) {
         if (cast == null) return;
-        cast.stream().filter(c -> c != null && c.getExternalId() != null)
-                .forEach(c -> target.add(new Cast(c.getExternalId(), c.getCharacter(), c.getOrder())));
+        cast.stream()
+                .filter(c -> c != null && c.getExternalId() != null)
+                .forEach(c -> {
+                    String key = c.getExternalId() + "|" + (c.getCharacter() != null ? c.getCharacter() : "");
+                    target.putIfAbsent(key, new ProviderCast(c.getExternalId(), c.getCharacter(), c.getOrder()));
+                });
     }
 
-    private void addCrew(List<PersonCrewDto> crew, Set<Crew> target) {
+    private void addCrew(List<PersonCrewDto> crew, Map<String, ProviderCrew> target) {
         if (crew == null) return;
-        crew.stream().filter(c -> c != null && c.getExternalId() != null)
-                .forEach(c -> target.add(new Crew(c.getExternalId(), c.getDepartment(), c.getJob())));
+        crew.stream()
+                .filter(c -> c != null && c.getExternalId() != null)
+                .forEach(c -> {
+                    String key = c.getExternalId() + "|" + c.getDepartment() + "|" + c.getJob();
+                    target.putIfAbsent(key, new ProviderCrew(c.getExternalId(), c.getDepartment(), c.getJob()));
+                });
     }
 
     private List<Genre> genresReferenceMapping(List<GenreDto> genres) {

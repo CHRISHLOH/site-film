@@ -5,7 +5,6 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCastD
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCrewDto;
 import lombok.*;
 
-import java.util.Collections;
 import java.util.List;
 
 
@@ -15,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 public class CreditsResponseDto {
     @JsonProperty("cast")
-    private List<PersonCastDto> cast = Collections.emptyList();
+    private List<PersonCastDto> cast;
     @JsonProperty("crew")
-    private List<PersonCrewDto> crew = Collections.emptyList();
+    private List<PersonCrewDto> crew;
 }

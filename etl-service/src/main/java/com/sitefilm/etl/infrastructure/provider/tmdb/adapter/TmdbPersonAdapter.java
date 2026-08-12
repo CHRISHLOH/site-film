@@ -1,8 +1,9 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
 import com.sitefilm.etl.application.ex.PersonNotFoundException;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
+import com.sitefilm.etl.domain.model.failed.EntityType;
+import com.sitefilm.etl.domain.model.failed.FailedRecord;
+import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawPersonData;
 import com.sitefilm.etl.domain.model.provider.ProviderCast;
 import com.sitefilm.etl.domain.model.provider.ProviderCredits;
@@ -28,14 +29,12 @@ public class TmdbPersonAdapter implements PersonProviderPort {
     private final ExecutorService executorService;
     private final TmdbPersonMapper mapper;
     private final Semaphore semaphore = new Semaphore(20);
-    private final FailedRecordFactory failedRecordFactory;
-    private final FailedRecordsRepository failedRecordsRepository;
+    private final FailedRecordRepositoryPort failedRecordsRepository;
 
-    public TmdbPersonAdapter(RateLimitedTmdbClient tmdbClient, ExecutorService executorService, TmdbPersonMapper mapper, FailedRecordFactory failedRecordFactory, FailedRecordsRepository failedRecordsRepository) {
+    public TmdbPersonAdapter(RateLimitedTmdbClient tmdbClient, ExecutorService executorService, TmdbPersonMapper mapper, FailedRecordRepositoryPort failedRecordsRepository) {
         this.tmdbClient = tmdbClient;
         this.executorService = executorService;
         this.mapper = mapper;
-        this.failedRecordFactory = failedRecordFactory;
         this.failedRecordsRepository = failedRecordsRepository;
     }
 
@@ -94,9 +93,14 @@ public class TmdbPersonAdapter implements PersonProviderPort {
                 return Optional.of(tmdbClient.loadPersonDetails(personId));
             } catch (PersonNotFoundException e) {
                 log.error("Человек не найден с id:{}", personId);
-                failedRecordsRepository.saveFailedRecord(
-                        failedRecordFactory.getSaveNotFoundPersonFailedRecord(personId, e)
-                );
+                String payload = "{\"reason\":\"Not found\"}";
+                try {
+                    failedRecordsRepository.saveFailedRecord(
+                            FailedRecord.forRequest(EntityType.PERSON, personId, e, payload)
+                    );
+                } catch (RuntimeException ex) {
+                    log.error("Не удалось сохранить failed-record для персоны id={}", personId, ex);
+                }
                 return Optional.empty();
             } finally {
                 semaphore.release();

@@ -4,13 +4,16 @@ import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.domain.model.person.Person;
 import com.sitefilm.etl.domain.model.person.PersonIds;
+import com.sitefilm.etl.domain.model.person.PersonRef;
 import com.sitefilm.etl.domain.model.provider.ProviderCredits;
 import com.sitefilm.etl.domain.model.provider.ProviderRole;
+import lombok.With;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+@With
 public record ContentLoadContext(
         LoadContentType loadContentType,
         Long externalId,
@@ -19,7 +22,7 @@ public record ContentLoadContext(
         Long savedContentId,
         List<Person> newPersons,
         List<PersonIds> existingPersonIds,
-        Set<Person> savedPersons,
+        Set<PersonRef> savedPersons,
         Map<Long, List<ProviderRole>> personRoles,
         SeriesExtras seriesExtras
 ){
@@ -28,13 +31,7 @@ public record ContentLoadContext(
     }
 
     public ContentLoadContext withFetchedContent(ProviderCredits credits, Content content) {
-        return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, seriesExtras);
-    }
-
-    public ContentLoadContext withSavedContentId(Long savedContentId) {
-        return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, seriesExtras);
+        return withCredits(credits).withContent(content);
     }
 
     public ContentLoadContext withFetchedPersons(Map<Long, List<ProviderRole>> personRoles,
@@ -44,12 +41,9 @@ public record ContentLoadContext(
         SeriesExtras extras = (episodeRoles == null || episodeRoles.isEmpty())
                 ? null
                 : new SeriesExtras(episodeRoles);
-        return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, extras);
-    }
-
-    public ContentLoadContext withSavedPersons(Set<Person> savedPersons) {
-        return new ContentLoadContext (loadContentType, externalId, credits, content, savedContentId,
-                newPersons, existingPersonIds, savedPersons, personRoles, seriesExtras);
+        return withPersonRoles(personRoles)
+                .withNewPersons(newPersons)
+                .withExistingPersonIds(existingPersonIds)
+                .withSeriesExtras(extras);
     }
 }

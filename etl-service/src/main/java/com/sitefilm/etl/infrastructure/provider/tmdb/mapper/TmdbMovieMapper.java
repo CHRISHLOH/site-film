@@ -8,6 +8,8 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContent
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.model.content.MovieDetails;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.*;
+import com.sitefilm.etl.domain.model.provider.ProviderCast;
+import com.sitefilm.etl.domain.model.provider.ProviderCrew;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
@@ -45,8 +47,8 @@ public class TmdbMovieMapper {
         List<Genre> genres = genresReferenceMapping(movie.genres());
         Set<Country> countries = countriesReferenceMapping(movie.countries());
         Set<Language> spokenLanguages = languagesReferenceMapping(movie.spokenLanguages());
-        List<Cast> cast = mapCast(movie.persons() == null ? null : movie.persons().getCast());
-        List<Crew> crew = mapCrew(movie.persons() == null ? null : movie.persons().getCrew());
+        List<ProviderCast> cast = mapCast(movie.persons() == null ? null : movie.persons().getCast());
+        List<ProviderCrew> crew = mapCrew(movie.persons() == null ? null : movie.persons().getCrew());
         CreditsImported credits = new CreditsImported(cast, crew);
         return new RawContentData(
                 movie.originalTitle(),
@@ -95,18 +97,18 @@ public class TmdbMovieMapper {
                 movie.releaseDate());
     }
 
-    private List<Cast> mapCast(List<PersonCastDto> cast) {
+    private List<ProviderCast> mapCast(List<PersonCastDto> cast) {
         if (cast == null) return Collections.emptyList();
-        return cast.stream().map(personDto -> new Cast(
+        return cast.stream().map(personDto -> new ProviderCast(
                 personDto.getExternalId(),
                 personDto.getCharacter(),
                 personDto.getOrder()
         )).toList();
     }
 
-    private List<Crew> mapCrew(List<PersonCrewDto> crew) {
+    private List<ProviderCrew> mapCrew(List<PersonCrewDto> crew) {
         if (crew == null) return Collections.emptyList();
-        return crew.stream().map(personDto -> new Crew(
+        return crew.stream().map(personDto -> new ProviderCrew(
                 personDto.getExternalId(),
                 personDto.getDepartment(),
                 personDto.getJob()

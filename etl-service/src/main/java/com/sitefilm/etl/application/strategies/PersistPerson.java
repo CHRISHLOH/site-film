@@ -4,13 +4,13 @@ import com.sitefilm.etl.application.collector.MissingTranslationProcessor;
 import com.sitefilm.etl.application.collector.dto.PersonTransferTranslation;
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
 import com.sitefilm.etl.domain.model.person.Person;
+import com.sitefilm.etl.domain.model.person.PersonRef;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.PersonPersistenceService;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Component
 public class PersistPerson implements LoadStep {
@@ -31,19 +31,14 @@ public class PersistPerson implements LoadStep {
                 .toList();
         missingTranslationProcessor.saveMissingPersonTranslations(ptt);
 
-        // Существующие персоны представлены заглушкой: только id и externalId.
-        // Поля name, gender, birthDate и др. — null. Потребители вниз по pipeline
-        // (RelationshipsAggregator, PersistEpisodeRelationships) используют только
-        // getId() и getExternalId() — безопасно. При рефакторинге проверять контракт.
-        Set<Person> existingRefs = context.existingPersonIds().stream()
-                .map(p -> Person.builder()
-                        .id(p.id())
-                        .externalId(p.external_id())
-                        .build())
-                .collect(Collectors.toSet());
-        Set<Person> allPersons = new HashSet<>(newlySaved);
-        allPersons.addAll(existingRefs);
+        Set<PersonRef> allRefs = new HashSet<>();
+        newlySaved.stream()
+                .map(person -> new PersonRef(person.getId(), person.getExternalId()))
+                .forEach(allRefs::add);
+        context.existingPersonIds().stream()
+                .map(p -> new PersonRef(p.id(), p.external_id()))
+                .forEach(allRefs::add);
 
-        return context.withSavedPersons(allPersons);
+        return context.withSavedPersons(allRefs);
     }
 }

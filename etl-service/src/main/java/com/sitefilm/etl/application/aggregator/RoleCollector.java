@@ -23,6 +23,8 @@ import java.util.Map;
 @Component
 public class RoleCollector {
     private final DictionaryRegistry dictionaryRegistry;
+    private static final Career ACTORS_CAREER =
+            new Career(null, CareerType.ACTORS, Map.of(DBIso.ISO_EN.getCode(), "Actor"));
 
     public RoleCollector(DictionaryRegistry dictionaryRegistry) {
         this.dictionaryRegistry = dictionaryRegistry;
@@ -30,17 +32,16 @@ public class RoleCollector {
 
     public Map<Long, List<ProviderRole>> collectRoles(ProviderCredits credits) {
         Map<Long, Map<Short, ProviderRole>> dedupByPersonAndCareer = new HashMap<>();
+        Short actorsCareerId = dictionaryRegistry.getCareer(ACTORS_CAREER).getId();
         for (ProviderCast cast : credits.cast()) {
             if (cast == null || cast.externalId() == null) continue;
-            Career career = new Career(null, CareerType.ACTORS, Map.of(DBIso.ISO_EN.getCode(), "Actor"));
-            Short careerId = dictionaryRegistry.getCareer(career).getId();
             dedupByPersonAndCareer
-                    .computeIfAbsent(cast.externalId(), k -> new HashMap<>())
-                    .putIfAbsent(careerId, new ProviderRole(cast.externalId(),
+                    .computeIfAbsent(cast.externalId(), _ -> new HashMap<>())
+                    .putIfAbsent(actorsCareerId, new ProviderRole(cast.externalId(),
                             ContentRoleType.CAST,
                             cast.order(),
                             cast.character(),
-                            careerId,
+                            actorsCareerId,
                             false
                     ));
         }
@@ -51,7 +52,7 @@ public class RoleCollector {
             Career career = new Career(null, CareerType.fromTmdb(crew.department()), Map.of(DBIso.ISO_EN.getCode(), crew.job()));
             Short careerId = dictionaryRegistry.getCareer(career).getId();
             dedupByPersonAndCareer
-                    .computeIfAbsent(crew.externalId(), k -> new HashMap<>())
+                    .computeIfAbsent(crew.externalId(), _ -> new HashMap<>())
                     .putIfAbsent(careerId, new ProviderRole(crew.externalId(),
                             ContentRoleType.CREW,
                             null,
@@ -81,7 +82,7 @@ public class RoleCollector {
                         ProviderRole role = toProviderRole(credit);
                         if (role == null) continue;
                         dedupByPersonAndCareer
-                                .computeIfAbsent(credit.externalId(), k -> new HashMap<>())
+                                .computeIfAbsent(credit.externalId(), _ -> new HashMap<>())
                                 .putIfAbsent(role.careerId(), role);
                     }
                 }
@@ -97,13 +98,13 @@ public class RoleCollector {
     private ProviderRole toProviderRole(EpisodeCredit credit) {
         if (credit.externalId() == null) return null;
         if (credit.guest()) {
-            Career career = new Career(null, CareerType.ACTORS, Map.of(DBIso.ISO_EN.getCode(), "Actor"));
+            Short careerId = dictionaryRegistry.getCareer(ACTORS_CAREER).getId();
             return new ProviderRole(
                     credit.externalId(),
                     ContentRoleType.CAST,
                     credit.order(),
                     credit.character(),
-                    dictionaryRegistry.getCareer(career).getId(),
+                    careerId,
                     true
             );
         } else {

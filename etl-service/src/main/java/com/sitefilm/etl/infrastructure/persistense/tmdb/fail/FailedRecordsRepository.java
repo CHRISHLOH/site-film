@@ -1,13 +1,14 @@
 package com.sitefilm.etl.infrastructure.persistense.tmdb.fail;
 
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
+import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Types;
 
 @Repository
-public class FailedRecordsRepository {
+public class FailedRecordsRepository implements FailedRecordRepositoryPort {
 
     private final JdbcTemplate jdbcTemplate;
 

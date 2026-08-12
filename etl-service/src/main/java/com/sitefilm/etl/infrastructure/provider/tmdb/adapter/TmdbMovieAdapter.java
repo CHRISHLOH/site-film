@@ -2,10 +2,10 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
+import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
+import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentIdDto;
 import com.sitefilm.etl.domain.port.api.ContentProviderPort;
@@ -29,15 +29,13 @@ public class TmdbMovieAdapter implements ContentProviderPort {
     private final RateLimitedTmdbClient coreTmdbClient;
     private final TmdbMovieMapper movieMapper;
     private final TmdbMovieValidator validator;
-    private final FailedRecordFactory failedRecordFactory;
-    private final FailedRecordsRepository failedRecordsRepository;
+    private final FailedRecordRepositoryPort failedRecordsRepository;
 
     public TmdbMovieAdapter(RateLimitedTmdbClient coreTmdbClient, TmdbMovieMapper movieMapper, TmdbMovieValidator validator,
-                            FailedRecordFactory failedRecordFactory, FailedRecordsRepository failedRecordsRepository) {
+                            FailedRecordRepositoryPort failedRecordsRepository) {
         this.coreTmdbClient = coreTmdbClient;
         this.movieMapper = movieMapper;
         this.validator = validator;
-        this.failedRecordFactory = failedRecordFactory;
         this.failedRecordsRepository = failedRecordsRepository;
     }
 
@@ -53,7 +51,8 @@ public class TmdbMovieAdapter implements ContentProviderPort {
             return raw.toProviderContent();
         } catch (ContentValidationException e) {
             log.warn("Валидация деталей фильма id={} не пройдена: {}", externalId, e.getMessage());
-            saveRequestFailure(failedRecordFactory.getLoadMovieDetailsFailedRecord(externalId, e));
+            String payload = "{\"reason\":\"Movie details load failed\"}";
+            saveRequestFailure(FailedRecord.forRequest(EntityType.CONTENT, externalId, e, payload));
             throw e;
         }
     }
