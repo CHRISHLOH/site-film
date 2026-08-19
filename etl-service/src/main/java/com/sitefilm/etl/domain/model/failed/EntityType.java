@@ -13,7 +13,10 @@ public enum EntityType {
     TRANSLATION_PROCESS((short)5),
     CONTENT_DETAILS((short)6),
     RELATIONSHIP((short)7),
-    EPISODE_PERSON((short)8);
+    EPISODE_PERSON((short)8),
+    CHARACTER((short)9),
+    STUDIO((short)10),
+    TAG((short)11);
 
     private final Short value;
 

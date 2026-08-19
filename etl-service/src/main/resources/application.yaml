@@ -15,11 +15,11 @@ tmdb:
     bearer: ${TMDB_BEARER}
     api-key: ${TMDB_API_KEY}
   url:
+    base-url: 'https://api.themoviedb.org/3'
     countries: '/configuration/countries'
     genre-movies: '/genre/movie/list'
     genre-series: '/genre/tv/list'
     languages: '/configuration/languages'
-    base-url: 'https://api.themoviedb.org/3'
     jobs: '/configuration/jobs'
     movie-page: '/movie/top_rated'
     movies-details: '/movie/{movie_id}'
@@ -31,6 +31,17 @@ tmdb:
     season-details: '/tv/{series_id}/season/{season_number}'
     episode-details: '/tv/{series_id}/season/{season_number}/episode/{episode_number}'
     series-page: '/tv/top_rated'
+anilist:
+  url: 'https://graphql.anilist.co'
+  per-page: 50
+  connection-per-page: 25
+  batch-size: 25
+  rate-limit-for-period: 85
+  rate-limit-refresh-period-seconds: 60
+  rate-limit-timeout-seconds: 60
+  retry-max-attempts: 5
+  retry-initial-interval-millis: 1000
+  retry-multiplier: 2.0
 
 axelix:
   sbs:

@@ -6,7 +6,8 @@ import java.util.stream.Stream;
 
 @Getter
 public enum Source {
-    TMDB((short) 1, "TMDB");
+    TMDB((short) 1, "TMDB"),
+    ANILIST((short) 2, "ANILIST");
 
     private final Short id;
     private final String source;
