@@ -1,4 +1,4 @@
-package com.sitefilm.etl.application.strategies;
+package com.sitefilm.etl.application.strategies.anilist;
 
 import com.sitefilm.etl.application.collector.MissingTranslationProcessor;
 import com.sitefilm.etl.application.mapper.tmdb.ContentMapper;

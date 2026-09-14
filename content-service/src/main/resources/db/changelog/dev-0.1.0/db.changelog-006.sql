@@ -1,31 +1,3 @@
---liquibase formatted sql
-
--- ============================================================
--- AniList support: characters, studios, tags, anime_details
--- + source column on genres + character_id on content_persons
--- ============================================================
-
---changeset author:31 runOnChange:false
---comment: Add source column to genres and replace unique constraint
-ALTER TABLE content_service.genres
-    ADD COLUMN IF NOT EXISTS source SMALLINT NOT NULL DEFAULT 1;
-
-ALTER TABLE content_service.genres
-    DROP CONSTRAINT IF EXISTS uk_content_external;
-
-CREATE UNIQUE INDEX IF NOT EXISTS uk_genres_external_source
-    ON content_service.genres (external_id, source)
-    WHERE external_id IS NOT NULL;
-
-CREATE INDEX IF NOT EXISTS idx_genres_source
-    ON content_service.genres (source);
-
--- AniList genres have external_id = NULL and are identified by name (translations->>'en-US')
-CREATE UNIQUE INDEX IF NOT EXISTS uk_genres_name_source
-    ON content_service.genres ((translations->>'en-US'), source)
-    WHERE external_id IS NULL;
-
-
 --changeset author:32 runOnChange:false
 --comment: Create characters table
 CREATE TABLE IF NOT EXISTS content_service.characters (
@@ -44,10 +16,6 @@ CREATE INDEX IF NOT EXISTS idx_characters_external_id ON content_service.charact
 CREATE INDEX IF NOT EXISTS idx_characters_source ON content_service.characters(source);
 
 
---changeset author:33 runOnChange:false
---comment: Add character_id to content_persons (TMDB keeps using character_name for now)
-ALTER TABLE content_service.content_persons
-    ADD COLUMN IF NOT EXISTS character_id BIGINT;
 
 ALTER TABLE content_service.content_persons
     DROP CONSTRAINT IF EXISTS fk_content_person_character;
@@ -58,26 +26,6 @@ ALTER TABLE content_service.content_persons
 
 CREATE INDEX IF NOT EXISTS idx_content_persons_character_id
     ON content_service.content_persons(character_id);
-
-
---changeset author:34 runOnChange:false
---comment: Create content_characters table (anime <-> character with role)
-CREATE TABLE IF NOT EXISTS content_service.content_characters (
-    content_id BIGINT NOT NULL,
-    character_id BIGINT NOT NULL,
-    role VARCHAR(50),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    PRIMARY KEY (content_id, character_id),
-    CONSTRAINT fk_content_character_content FOREIGN KEY (content_id)
-        REFERENCES content_service.content(id) ON DELETE CASCADE,
-    CONSTRAINT fk_content_character_character FOREIGN KEY (character_id)
-        REFERENCES content_service.characters(id) ON DELETE CASCADE
-);
-CREATE INDEX IF NOT EXISTS idx_content_characters_character
-    ON content_service.content_characters(character_id);
-CREATE INDEX IF NOT EXISTS idx_content_characters_content
-    ON content_service.content_characters(content_id);
-
 
 --changeset author:35 runOnChange:false
 --comment: Create studios table
@@ -148,30 +96,3 @@ CREATE INDEX IF NOT EXISTS idx_content_tags_tag
     ON content_service.content_tags(tag_id);
 CREATE INDEX IF NOT EXISTS idx_content_tags_content
     ON content_service.content_tags(content_id);
-
-
---changeset author:39 runOnChange:false
---comment: Create anime_details table
-CREATE TABLE IF NOT EXISTS content_service.anime_details (
-    content_id BIGINT PRIMARY KEY,
-    episodes SMALLINT,
-    duration SMALLINT,
-    season VARCHAR(20),
-    season_year SMALLINT,
-    format VARCHAR(20),
-    source VARCHAR(30),
-    trailer_id VARCHAR(50),
-    trailer_site VARCHAR(30),
-    start_date DATE,
-    end_date DATE,
-    average_score SMALLINT,
-    popularity INTEGER,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ DEFAULT NOW(),
-    CONSTRAINT fk_anime_details_content FOREIGN KEY (content_id)
-        REFERENCES content_service.content(id) ON DELETE CASCADE
-);
-CREATE INDEX IF NOT EXISTS idx_anime_details_season
-    ON content_service.anime_details(season, season_year);
-CREATE INDEX IF NOT EXISTS idx_anime_details_format
-    ON content_service.anime_details(format);

@@ -1,4 +1,4 @@
-package com.sitefilm.etl.application.strategies;
+package com.sitefilm.etl.application.strategies.anilist;
 
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.application.strategies.context.AnilistLoadContext;
@@ -10,8 +10,8 @@ import java.util.List;
 @Component
 public class AnilistLoadStrategy {
 
-    private final List<AnilistLoadStep> phase1Steps;
-    private final List<AnilistLoadStep> connectionsSteps;
+    private final List<AnilistLoadStep> loadPage;
+    private final List<AnilistLoadStep> loadConnections;
 
     public AnilistLoadStrategy(
             PersistAnilistContent persistContent,
@@ -21,7 +21,7 @@ public class AnilistLoadStrategy {
             PersistAnilistTags persistTags,
             PersistAnilistRelationships persistRelationships
     ) {
-        this.phase1Steps = List.of(
+        this.loadPage = List.of(
                 persistContent,
                 persistPersons,
                 persistCharacters,
@@ -29,16 +29,16 @@ public class AnilistLoadStrategy {
                 persistTags,
                 persistRelationships
         );
-        this.connectionsSteps = List.of(
+        this.loadConnections = List.of(
                 persistPersons,
                 persistCharacters,
                 persistRelationships
         );
     }
 
-    public AnilistLoadContext executePhase1(AnilistMediaBundle bundle) {
+    public AnilistLoadContext loadPage(AnilistMediaBundle bundle) {
         AnilistLoadContext context = AnilistLoadContext.start(bundle, LoadContentType.ANILIST);
-        for (AnilistLoadStep step : phase1Steps) {
+        for (AnilistLoadStep step : loadPage) {
             context = step.execute(context);
         }
         return context;
@@ -54,7 +54,7 @@ public class AnilistLoadStrategy {
                 context.savedContentId(),
                 LoadContentType.ANILIST
         );
-        for (AnilistLoadStep step : connectionsSteps) {
+        for (AnilistLoadStep step : loadConnections) {
             connectionsContext = step.execute(connectionsContext);
         }
         return connectionsContext;

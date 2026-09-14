@@ -4,6 +4,7 @@ import com.sitefilm.etl.application.aggregator.RoleCollector;
 import com.sitefilm.etl.application.mapper.tmdb.PersonMapper;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
+import com.sitefilm.etl.application.strategies.tmdb.FetchPersons;
 import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.content.*;
 import com.sitefilm.etl.domain.model.content.enums.ContentStatus;

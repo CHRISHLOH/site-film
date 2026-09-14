@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -73,7 +74,7 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                     ps.setLong(1, contentId);
                     ps.setObject(2, season.seasonNumber() == null ? null : season.seasonNumber().shortValue());
                     ps.setString(3, season.posterUrl());
-                    ps.setObject(4, season.airDate() == null ? null : java.sql.Date.valueOf(season.airDate()));
+                    ps.setObject(4, season.airDate() == null ? null : Date.valueOf(season.airDate()));
                     ps.setObject(5, season.episodeCount() == null ? null : season.episodeCount().shortValue());
                 }
         );
@@ -113,7 +114,7 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                     ps.setLong(1, row.seasonId());
                     ps.setObject(2, row.episodeNumber());
                     ps.setObject(3, row.runtime());
-                    ps.setObject(4, row.airDate() == null ? null : java.sql.Date.valueOf(row.airDate()));
+                    ps.setObject(4, row.airDate() == null ? null : Date.valueOf(row.airDate()));
                     ps.setString(5, row.episodeType());
                     ps.setObject(6, row.externalId());
                 }

@@ -1,4 +1,4 @@
-package com.sitefilm.etl.application.strategies;
+package com.sitefilm.etl.application.strategies.tmdb;
 
 import com.sitefilm.etl.application.aggregator.RoleCollector;
 import com.sitefilm.etl.application.mapper.tmdb.PersonMapper;

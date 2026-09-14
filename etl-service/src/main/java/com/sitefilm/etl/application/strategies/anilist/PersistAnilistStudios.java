@@ -1,4 +1,4 @@
-package com.sitefilm.etl.application.strategies;
+package com.sitefilm.etl.application.strategies.anilist;
 
 import com.sitefilm.etl.application.strategies.context.AnilistLoadContext;
 import com.sitefilm.etl.domain.model.Source;

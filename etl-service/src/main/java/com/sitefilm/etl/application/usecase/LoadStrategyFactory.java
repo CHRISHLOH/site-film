@@ -1,6 +1,6 @@
 package com.sitefilm.etl.application.usecase;
 
-import com.sitefilm.etl.application.strategies.ContentLoadStrategy;
+import com.sitefilm.etl.application.strategies.tmdb.ContentLoadStrategy;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import org.springframework.stereotype.Component;
 

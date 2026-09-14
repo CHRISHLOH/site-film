@@ -1,4 +1,4 @@
-package com.sitefilm.etl.application.strategies;
+package com.sitefilm.etl.application.strategies.anilist;
 
 import com.sitefilm.etl.application.strategies.context.AnilistLoadContext;
 import com.sitefilm.etl.domain.model.character.CharacterRef;
@@ -14,6 +14,7 @@ import com.sitefilm.etl.domain.model.ref.ContentPerson;
 import com.sitefilm.etl.domain.model.ref.ContentStudio;
 import com.sitefilm.etl.domain.model.ref.ContentTag;
 import com.sitefilm.etl.domain.model.ref.RelationshipsAggregatedData;
+import com.sitefilm.etl.domain.model.tag.Tag;
 import com.sitefilm.etl.infrastructure.persistense.anilist.AnilistRelationshipsRepositoryService;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.RelationshipsRepositoryService;
 import org.springframework.stereotype.Component;
@@ -115,15 +116,15 @@ public class PersistAnilistRelationships implements AnilistLoadStep {
     private void saveContentTags(AnilistLoadContext context, Long contentId) {
         List<ProviderTag> tags = context.tags();
         if (tags == null || tags.isEmpty()) return;
-        Set<com.sitefilm.etl.domain.model.tag.Tag> savedTags = context.savedTags();
+        Set<Tag> savedTags = context.savedTags();
         if (savedTags == null) return;
-        Map<Long, com.sitefilm.etl.domain.model.tag.Tag> byExternal = savedTags.stream()
-                .collect(Collectors.toMap(com.sitefilm.etl.domain.model.tag.Tag::getExternalId,
+        Map<Long, Tag> byExternal = savedTags.stream()
+                .collect(Collectors.toMap(Tag::getExternalId,
                         Function.identity(), (a, b) -> a));
         List<ContentTag> contentTags = new ArrayList<>();
         for (ProviderTag pt : tags) {
             if (pt.externalId() == null) continue;
-            com.sitefilm.etl.domain.model.tag.Tag tag = byExternal.get(pt.externalId());
+            Tag tag = byExternal.get(pt.externalId());
             if (tag == null || tag.getId() == null) continue;
             contentTags.add(new ContentTag(contentId, tag.getId(), pt.rank(), pt.isSpoiler()));
         }

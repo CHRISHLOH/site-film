@@ -5,9 +5,7 @@ import lombok.Getter;
 @Getter
 public enum ContentType {
     MOVIE((short) 1, "Movie"),
-    SERIES((short) 2, "Series"),
-    ANIME((short) 3, "Anime");
-
+    SERIES((short) 2, "Series");
     private final Short contentTypeId;
     private final String contentTypeName;
 

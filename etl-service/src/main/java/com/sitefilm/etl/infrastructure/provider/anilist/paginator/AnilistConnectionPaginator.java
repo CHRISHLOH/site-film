@@ -2,6 +2,7 @@ package com.sitefilm.etl.infrastructure.provider.anilist.paginator;
 
 import com.sitefilm.etl.domain.model.provider.AnilistMediaBundle;
 import com.sitefilm.etl.domain.model.provider.ConnectionCursors;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -15,7 +16,9 @@ import java.util.Map;
 public class AnilistConnectionPaginator {
 
     private final Map<Long, ConnectionCursors> cursorsByAnimeId = new HashMap<>();
+    @Getter
     private int charsPage = 2;
+    @Getter
     private int staffPage = 2;
 
     public void init(List<AnilistMediaBundle> phase1Bundles) {
@@ -43,14 +46,6 @@ public class AnilistConnectionPaginator {
 
     public boolean includeStaff() {
         return cursorsByAnimeId.values().stream().anyMatch(ConnectionCursors::staffHasNext);
-    }
-
-    public int getCharsPage() {
-        return charsPage;
-    }
-
-    public int getStaffPage() {
-        return staffPage;
     }
 
     public Map<Long, ConnectionCursors> getCursorsByAnimeId() {

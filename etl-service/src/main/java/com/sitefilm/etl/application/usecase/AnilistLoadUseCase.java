@@ -1,6 +1,6 @@
 package com.sitefilm.etl.application.usecase;
 
-import com.sitefilm.etl.application.strategies.AnilistLoadStrategy;
+import com.sitefilm.etl.application.strategies.anilist.AnilistLoadStrategy;
 import com.sitefilm.etl.application.strategies.context.AnilistLoadContext;
 import com.sitefilm.etl.configuration.AnilistUrlProperties;
 import com.sitefilm.etl.domain.model.provider.AnilistMediaBundle;
@@ -58,12 +58,11 @@ public class AnilistLoadUseCase {
             log.warn("AniList: страница {} вернула пустой список media", anilistPage);
             return;
         }
-
         Map<Long, AnilistLoadContext> contextByAnimeId = new HashMap<>();
         for (AnilistMediaBundle bundle : bundles) {
             if (bundle == null || bundle.content() == null) continue;
             try {
-                AnilistLoadContext ctx = strategy.executePhase1(bundle);
+                AnilistLoadContext ctx = strategy.loadPage(bundle);
                 if (ctx.savedContentId() != null) {
                     contextByAnimeId.put(bundle.content().externalId(), ctx);
                 }
@@ -141,9 +140,6 @@ public class AnilistLoadUseCase {
         if (includeChars && bundle.characterEdges() != null && !bundle.characterEdges().isEmpty()) {
             return true;
         }
-        if (includeStaff && bundle.staffEdges() != null && !bundle.staffEdges().isEmpty()) {
-            return true;
-        }
-        return false;
+        return includeStaff && bundle.staffEdges() != null && !bundle.staffEdges().isEmpty();
     }
 }

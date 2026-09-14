@@ -3,33 +3,14 @@
   <component name="DbClientSqlFileBindings">
     <bindings>
       <Binding>
-        <option name="connectionId" value="8285ee53-4a3f-4f37-a06b-ceb68a83f9fa" />
+        <option name="connectionId" value="193c1c69-b7f7-4d13-b0f9-7155bddc7fc8" />
         <option name="database" value="site_film" />
         <option name="url" value="file://$PROJECT_DIR$/content-service/src/main/resources/db/changelog/dev-0.1.0/db.changelog-001.sql" />
       </Binding>
       <Binding>
-        <option name="connectionId" value="8285ee53-4a3f-4f37-a06b-ceb68a83f9fa" />
+        <option name="connectionId" value="193c1c69-b7f7-4d13-b0f9-7155bddc7fc8" />
         <option name="database" value="site_film" />
-        <option name="schema" value="content_service" />
-        <option name="url" value="file://$PROJECT_DIR$/content-service/src/main/resources/db/changelog/dev-0.1.0/db.changelog-002.sql" />
-      </Binding>
-      <Binding>
-        <option name="connectionId" value="8285ee53-4a3f-4f37-a06b-ceb68a83f9fa" />
-        <option name="database" value="site_film" />
-        <option name="schema" value="content_service" />
-        <option name="url" value="file://$PROJECT_DIR$/content-service/src/main/resources/db/changelog/dev-0.1.0/db.changelog-003.sql" />
-      </Binding>
-      <Binding>
-        <option name="connectionId" value="8285ee53-4a3f-4f37-a06b-ceb68a83f9fa" />
-        <option name="database" value="site_film" />
-        <option name="schema" value="content_service" />
-        <option name="url" value="file://$PROJECT_DIR$/content-service/src/main/resources/db/changelog/dev-0.1.0/db.changelog-004.sql" />
-      </Binding>
-      <Binding>
-        <option name="connectionId" value="8285ee53-4a3f-4f37-a06b-ceb68a83f9fa" />
-        <option name="database" value="site_film" />
-        <option name="schema" value="content_service" />
-        <option name="url" value="file://$PROJECT_DIR$/content-service/src/main/resources/db/changelog/dev-0.1.0/db.changelog-005.sql" />
+        <option name="url" value="file://$PROJECT_DIR$/content-service/src/main/resources/db/changelog/dev-0.1.0/db.changelog-006.sql" />
       </Binding>
     </bindings>
   </component>

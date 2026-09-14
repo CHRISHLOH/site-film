@@ -10,7 +10,6 @@ import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
 import com.sitefilm.etl.infrastructure.provider.anilist.client.RateLimitedAnilistClient;
 import com.sitefilm.etl.infrastructure.provider.anilist.client.request.AnilistRequest;
 import com.sitefilm.etl.infrastructure.provider.anilist.client.response.AniListResponse;
-import com.sitefilm.etl.infrastructure.provider.anilist.client.response.Data;
 import com.sitefilm.etl.infrastructure.provider.anilist.client.response.Media;
 import com.sitefilm.etl.infrastructure.provider.anilist.client.response.Page;
 import com.sitefilm.etl.infrastructure.provider.anilist.mapper.AnilistMediaMapper;
