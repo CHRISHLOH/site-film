@@ -4,6 +4,7 @@ import com.sitefilm.etl.application.collector.MissingTranslationProcessor;
 import com.sitefilm.etl.application.mapper.tmdb.ContentMapper;
 import com.sitefilm.etl.application.mapper.tmdb.ContentReferencesResolver;
 import com.sitefilm.etl.application.strategies.context.AnilistLoadContext;
+import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.ContentPersistenceService;
@@ -34,7 +35,7 @@ public class PersistAnilistContent implements AnilistLoadStep {
         }
         ProviderContent raw = context.bundle().content();
         Content content = contentMapper.aggregateToDomain(raw);
-        content = resolver.resolveReferences(content, raw.genreExternalIds(), raw.countryIsoCodes(), raw.languageIsoCodes());
+        content = resolver.resolveReferences(content, raw.genreExternalIds(), raw.countryIsoCodes(), raw.languageIsoCodes(), Source.ANILIST);
         Long contentId = contentPersistenceService.save(content);
         missingTranslationProcessor.saveMissingContentTranslations(content.getTranslations(), contentId);
         return context.withContent(content).withSavedContentId(contentId);

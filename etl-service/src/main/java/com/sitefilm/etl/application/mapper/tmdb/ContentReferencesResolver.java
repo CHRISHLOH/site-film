@@ -1,10 +1,12 @@
 package com.sitefilm.etl.application.mapper.tmdb;
 
 import com.sitefilm.etl.application.cache.DictionaryRegistry;
+import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.domain.model.dictionaries.Country;
 import com.sitefilm.etl.domain.model.dictionaries.Genre;
 import com.sitefilm.etl.domain.model.dictionaries.Language;
+import com.sitefilm.etl.domain.model.locale.DBIso;
 import com.sitefilm.etl.domain.model.ref.ContentGenre;
 import org.springframework.stereotype.Component;
 
@@ -24,8 +26,9 @@ public class ContentReferencesResolver {
     public Content resolveReferences(Content content,
                                      List<Genre> genreExternalIds,
                                      Set<Country> countryIsoCodes,
-                                     Set<Language> languageIsoCodes) {
-        Set<ContentGenre> contentGenres = genresRefMapping(genreExternalIds);
+                                     Set<Language> languageIsoCodes,
+                                     Source source) {
+        Set<ContentGenre> contentGenres = genresRefMapping(genreExternalIds, source);
         Set<Short> contentCountries = countriesRefMapping(countryIsoCodes);
         Set<Short> contentLanguages = spokenLanguagesRefMapping(languageIsoCodes);
         content.setGenres(contentGenres);
@@ -34,18 +37,28 @@ public class ContentReferencesResolver {
         return content;
     }
 
-    private Set<ContentGenre> genresRefMapping(List<Genre> genres) {
+    private Set<ContentGenre> genresRefMapping(List<Genre> genres, Source source) {
         Set<ContentGenre> result = new HashSet<>(genres.size());
         short order = 1;
         for (Genre genre : genres) {
-            ContentGenre contentGenre = new ContentGenre(
-                    null,
-                    cache.getGenre(genre).getId(),
-                    order++
-            );
-            result.add(contentGenre);
+            Short genreId = resolveGenreId(genre, source);
+            if (genreId == null) {
+                continue;
+            }
+            result.add(new ContentGenre(null, genreId, order++));
         }
         return result;
+    }
+
+    private Short resolveGenreId(Genre genre, Source source) {
+        if (genre.getExternalId() != null) {
+            return cache.getGenre(genre).getId();
+        }
+        String name = genre.getTranslations().get(DBIso.ISO_EN.getCode());
+        if (name == null) {
+            return null;
+        }
+        return cache.getGenreByName(name, source).getId();
     }
 
     private Set<Short> countriesRefMapping(Set<Country> countries) {

@@ -16,7 +16,11 @@ public enum EntityType {
     EPISODE_PERSON((short)8),
     CHARACTER((short)9),
     STUDIO((short)10),
-    TAG((short)11);
+    TAG((short)11),
+    GENRE((short)12),      // для dictionary_external_mappings
+    CAREER((short)13),
+    COUNTRY((short)14),
+    LANGUAGE((short)15);
 
     private final Short value;
 

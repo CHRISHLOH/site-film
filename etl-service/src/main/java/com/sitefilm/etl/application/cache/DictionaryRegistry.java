@@ -2,6 +2,7 @@ package com.sitefilm.etl.application.cache;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.dictionaries.DictionariesData;
 import com.sitefilm.etl.domain.model.dictionaries.*;
 import com.sitefilm.etl.domain.model.locale.DBIso;
@@ -20,6 +21,7 @@ public class DictionaryRegistry {
     private final LanguageRepositoryAdapter languageRepository;
 
     private final Cache<Integer, Genre> genres = Caffeine.newBuilder().build();
+    private final Cache<String, Genre> genresByName = Caffeine.newBuilder().build();
     private final Cache<String, Country> countries = Caffeine.newBuilder().build();
     private final Cache<CareerKey, Career> careers = Caffeine.newBuilder().build();
     private final Cache<String, Language> languages = Caffeine.newBuilder().build();
@@ -43,6 +45,15 @@ public class DictionaryRegistry {
 
     public Genre getGenre(Genre genre) {
         return genres.get(genre.getExternalId(), _ -> genreRepository.save(genre));
+    }
+
+    /**
+     * Name-based lookup для жанров без external_id (AniList).
+     * Null-safe альтернатива getGenre: Caffeine не принимает null-ключи.
+     */
+    public Genre getGenreByName(String name, Source source) {
+        return genresByName.get(source.getId() + ":" + name,
+                _ -> genreRepository.saveByName(name, source));
     }
 
     public Country getCountry(Country country) {

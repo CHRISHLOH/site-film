@@ -7,7 +7,11 @@ import java.util.stream.Stream;
 @Getter
 public enum Source {
     TMDB((short) 1, "TMDB"),
-    ANILIST((short) 2, "ANILIST");
+    ANILIST((short) 2, "ANILIST"),
+    MAL((short) 3, "MAL"),           // резерв под idMal из AniList, не полноценный провайдер
+    USER((short) 4, "USER"),         // правки/загрузки обычных пользователей
+    MODERATOR((short) 5, "MODERATOR"),
+    SYSTEM((short) 6, "SYSTEM");     // автоматические служебные операции (миграции, backfill)
 
     private final Short id;
     private final String source;
