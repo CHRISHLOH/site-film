@@ -36,7 +36,7 @@ public record AnilistLoadContext(
         List<ProviderStaffEdge> staffEdges,
         List<ProviderStudio> studios,
         List<ProviderTag> tags,
-        ConnectionCursors cursors,
+        Short totalConnectionRequest,
         boolean connectionsOnly
 ) {
     public static AnilistLoadContext start(AnilistMediaBundle bundle, LoadContentType loadContentType) {

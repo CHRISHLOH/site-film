@@ -1,7 +1,9 @@
 package com.sitefilm.etl.infrastructure.provider.anilist.client;
 
 import com.sitefilm.etl.configuration.AnilistUrlProperties;
+import com.sitefilm.etl.infrastructure.provider.anilist.client.request.AnilistRequest;
 import com.sitefilm.etl.infrastructure.provider.anilist.client.response.AniListResponse;
+import com.sitefilm.etl.infrastructure.provider.anilist.client.response.AnilistDictionariesResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
@@ -57,5 +59,15 @@ public class AnilistClient {
                 "charsPage", charsPage,
                 "staffPage", staffPage
         ));
+    }
+
+    public AnilistDictionariesResponse getDictionaries() {
+        log.debug("AniList dictionaries request");
+        return restClient.post()
+                .uri(urlProperties.getUrl())
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("query", AnilistRequest.DICTIONARIES_QUERY))
+                .retrieve()
+                .body(AnilistDictionariesResponse.class);
     }
 }

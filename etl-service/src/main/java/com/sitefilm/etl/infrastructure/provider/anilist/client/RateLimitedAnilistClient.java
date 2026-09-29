@@ -2,6 +2,7 @@ package com.sitefilm.etl.infrastructure.provider.anilist.client;
 
 import com.sitefilm.etl.configuration.AnilistUrlProperties;
 import com.sitefilm.etl.infrastructure.provider.anilist.client.response.AniListResponse;
+import com.sitefilm.etl.infrastructure.provider.anilist.client.response.AnilistDictionariesResponse;
 import io.github.resilience4j.core.IntervalFunction;
 import io.github.resilience4j.ratelimiter.RateLimiter;
 import io.github.resilience4j.ratelimiter.RateLimiterConfig;
@@ -82,5 +83,9 @@ public class RateLimitedAnilistClient {
 
     public AniListResponse postPageQuery(String query, int page, int perPage, int charsPage, int staffPage) {
         return callRateLimited(() -> delegate.postPageQuery(query, page, perPage, charsPage, staffPage));
+    }
+
+    public AnilistDictionariesResponse getDictionaries() {
+        return callRateLimited(delegate::getDictionaries);
     }
 }

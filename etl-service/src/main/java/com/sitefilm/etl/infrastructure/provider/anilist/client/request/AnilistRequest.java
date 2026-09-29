@@ -260,7 +260,76 @@ public class AnilistRequest {
 
     public static final String ANIME_QUERY = buildPhase1Query();
 
+    public static final String DICTIONARIES_QUERY = buildDictionariesQuery();
+
     private AnilistRequest() {
+    }
+
+    public static String buildDictionariesQuery() {
+        return """
+                query {
+                  genres: GenreCollection
+                  tags: MediaTagCollection {
+                    id
+                    name
+                    description
+                    category
+                    isGeneralSpoiler
+                    isAdult
+                  }
+                  externalLinkSources: ExternalLinkSourceCollection {
+                    id
+                    site
+                    type
+                    url
+                    language
+                    color
+                    icon
+                  }
+                  mediaTypes: __type(name: "MediaType") {
+                    enumValues {
+                      name
+                      description
+                    }
+                  }
+                  mediaFormats: __type(name: "MediaFormat") {
+                    enumValues {
+                      name
+                      description
+                    }
+                  }
+                  mediaStatuses: __type(name: "MediaStatus") {
+                    enumValues {
+                      name
+                      description
+                    }
+                  }
+                  mediaSeasons: __type(name: "MediaSeason") {
+                    enumValues {
+                      name
+                      description
+                    }
+                  }
+                  mediaSources: __type(name: "MediaSource") {
+                    enumValues {
+                      name
+                      description
+                    }
+                  }
+                  mediaRelations: __type(name: "MediaRelation") {
+                    enumValues {
+                      name
+                      description
+                    }
+                  }
+                  characterRoles: __type(name: "CharacterRole") {
+                    enumValues {
+                      name
+                      description
+                    }
+                  }
+                }
+                """;
     }
 
     public static String buildPhase1Query() {

@@ -82,7 +82,6 @@ public class AnilistMediaMapper {
     }
 
     private String resolveOriginalTitle(ValidatedMedia media) {
-        if (media.title() == null) return null;
         if (isNotBlank(media.title().romaji())) return media.title().romaji();
         if (isNotBlank(media.title().english())) return media.title().english();
         return media.title().nativeName();
@@ -90,10 +89,10 @@ public class AnilistMediaMapper {
 
     private List<DataContentTranslation> mapTranslations(ValidatedMedia media) {
         List<DataContentTranslation> translations = new ArrayList<>();
-        String enTitle = media.title() != null ? media.title().english() : null;
+        String enTitle = media.title().english();
         translations.add(new DataContentTranslation(
                 DBIso.ISO_EN.getCode(), blankToNull(enTitle), blankToNull(media.description()), null));
-        String jaTitle = media.title() != null ? media.title().nativeName() : null;
+        String jaTitle = media.title().nativeName();
         translations.add(new DataContentTranslation(
                 DBIso.ISO_JP.getCode(), blankToNull(jaTitle), null, null));
         return translations;
@@ -119,7 +118,7 @@ public class AnilistMediaMapper {
     }
 
     private List<Genre> mapGenres(ValidatedMedia media) {
-        if (media.genres() == null || media.genres().isEmpty()) return Collections.emptyList();
+        if (media.genres().isEmpty()) return Collections.emptyList();
         return media.genres().stream()
                 .map(name -> new Genre(null, null, Map.of(DBIso.ISO_EN.getCode(), name)))
                 .toList();
@@ -242,7 +241,6 @@ public class AnilistMediaMapper {
     }
 
     private List<ProviderTag> mapTags(ValidatedMedia media) {
-        if (media.tags() == null) return Collections.emptyList();
         return media.tags().stream()
                 .filter(tag -> tag != null && tag.id() != null)
                 .map(tag -> new ProviderTag(tag.id(), tag.name(),

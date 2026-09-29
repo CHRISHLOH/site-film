@@ -94,7 +94,7 @@ public class TmdbSeriesMapper {
     }
 
     private Integer averageEpisodeDuration(List<Integer> runtimes) {
-        if (runtimes == null || runtimes.isEmpty()) return null;
+        if (runtimes.isEmpty()) return null;
         java.util.OptionalDouble average = runtimes.stream()
                 .filter(Objects::nonNull)
                 .mapToInt(Integer::intValue)

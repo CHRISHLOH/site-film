@@ -54,13 +54,12 @@ public class AnilistLoadUseCase {
         log.info("AniList: phase 1, страница {}", anilistPage);
         AnilistPageResult pageResult = anilistProvider.fetchFirstPage(anilistPage, perPage);
         List<AnilistMediaBundle> bundles = pageResult.bundles();
-        if (bundles == null || bundles.isEmpty()) {
+        if (bundles.isEmpty()) {
             log.warn("AniList: страница {} вернула пустой список media", anilistPage);
             return;
         }
         Map<Long, AnilistLoadContext> contextByAnimeId = new HashMap<>();
         for (AnilistMediaBundle bundle : bundles) {
-            if (bundle == null || bundle.content() == null) continue;
             try {
                 AnilistLoadContext ctx = strategy.loadPage(bundle);
                 if (ctx.savedContentId() != null) {
@@ -104,13 +103,12 @@ public class AnilistLoadUseCase {
                 break;
             }
 
-            if (connectionBundles == null || connectionBundles.isEmpty()) {
+            if (connectionBundles.isEmpty()) {
                 log.warn("AniList: phase 2 вернул пустой ответ, завершаем");
                 break;
             }
 
             for (AnilistMediaBundle bundle : connectionBundles) {
-                if (bundle == null || bundle.cursors() == null) continue;
                 Long animeId = bundle.cursors().animeId();
                 AnilistLoadContext ctx = contextByAnimeId.get(animeId);
                 if (ctx == null) {
@@ -136,10 +134,9 @@ public class AnilistLoadUseCase {
     private boolean isRelevantForBundle(AnilistMediaBundle bundle,
                                         boolean includeChars,
                                         boolean includeStaff) {
-        if (bundle.cursors() == null) return false;
-        if (includeChars && bundle.characterEdges() != null && !bundle.characterEdges().isEmpty()) {
+        if (includeChars && !bundle.characterEdges().isEmpty()) {
             return true;
         }
-        return includeStaff && bundle.staffEdges() != null && !bundle.staffEdges().isEmpty();
+        return includeStaff && !bundle.staffEdges().isEmpty();
     }
 }

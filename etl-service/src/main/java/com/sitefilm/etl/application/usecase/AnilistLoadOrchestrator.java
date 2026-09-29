@@ -39,7 +39,6 @@ public class AnilistLoadOrchestrator {
         }
         Map<Long, AnilistLoadContext> contextByAnimeId = new HashMap<>();
         for (AnilistMediaBundle bundle : bundles) {
-            if (bundle.content() == null) continue;
             try {
                 AnilistLoadContext ctx = strategy.loadPage(bundle);
                 if (ctx.savedContentId() != null) {

@@ -25,7 +25,6 @@ import java.util.List;
 @Slf4j
 @Component
 public class AnilistContentAdapter implements AnilistProviderPort {
-
     private final RateLimitedAnilistClient client;
     private final AnilistMediaValidator validator;
     private final AnilistMediaMapper mapper;

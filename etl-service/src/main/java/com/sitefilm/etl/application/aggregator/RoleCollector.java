@@ -69,7 +69,7 @@ public class RoleCollector {
 
     public Map<Long, Map<Long, List<ProviderRole>>> collectEpisodeRoles(SeriesDetails seriesDetails) {
         Map<Long, Map<Long, List<ProviderRole>>> result = new HashMap<>();
-        if (seriesDetails == null || seriesDetails.seasons() == null) {
+        if (seriesDetails.seasons() == null) {
             return result;
         }
         for (Season season : seriesDetails.seasons()) {

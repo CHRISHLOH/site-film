@@ -25,9 +25,7 @@ public class AnilistConnectionPaginator {
         cursorsByAnimeId.clear();
         charsPage = 2;
         staffPage = 2;
-        if (phase1Bundles == null) return;
         for (AnilistMediaBundle bundle : phase1Bundles) {
-            if (bundle == null || bundle.cursors() == null) continue;
             ConnectionCursors cursors = bundle.cursors();
             if (cursors.hasMore()) {
                 cursorsByAnimeId.put(cursors.animeId(), cursors);
@@ -53,7 +51,7 @@ public class AnilistConnectionPaginator {
     }
 
     public void applyResults(List<AnilistMediaBundle> results) {
-        if (results == null || results.isEmpty()) {
+        if (results.isEmpty()) {
             log.warn("Phase 2 returned empty results, finishing pagination");
             cursorsByAnimeId.clear();
             return;
@@ -61,7 +59,6 @@ public class AnilistConnectionPaginator {
         boolean includeChars = includeChars();
         boolean includeStaff = includeStaff();
         for (AnilistMediaBundle result : results) {
-            if (result == null || result.cursors() == null) continue;
             Long animeId = result.cursors().animeId();
             ConnectionCursors existing = cursorsByAnimeId.get(animeId);
             if (existing == null) continue;
