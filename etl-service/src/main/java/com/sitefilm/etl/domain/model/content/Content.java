@@ -2,7 +2,6 @@ package com.sitefilm.etl.domain.model.content;
 
 import com.sitefilm.etl.domain.model.ref.ContentGenre;
 import com.sitefilm.etl.domain.model.content.enums.AgeRating;
-import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
 import com.sitefilm.etl.domain.model.Source;
 import lombok.*;
@@ -20,7 +19,7 @@ public class Content {
     private Long id;
     private String originalTitle;
     private ContentType contentType;
-    private ContentStatus status;
+    private Short statusId;
     private AgeRating ageRating;
     private String posterUrl;
     private Long externalId;

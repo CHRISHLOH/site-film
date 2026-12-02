@@ -7,6 +7,7 @@ import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.person.DataPersonTranslation;
 import com.sitefilm.etl.domain.model.person.Person;
 import com.sitefilm.etl.domain.model.person.PersonIds;
+import com.sitefilm.etl.domain.model.person.PersonRef;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.PersonPersistenceService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -52,11 +53,10 @@ class PersistPersonTest {
         verify(missingTranslationProcessor).saveMissingPersonTranslations(any());
 
         assertThat(result.savedPersons()).hasSize(2);
-        Person persisted = find(result.savedPersons(), 99L);
-        assertThat(persisted.getExternalId()).isEqualTo(101L);
-        Person stub = find(result.savedPersons(), 50L);
-        assertThat(stub.getExternalId()).isEqualTo(201L);
-        assertThat(stub.getName()).isNull();
+        PersonRef persisted = find(result.savedPersons(), 99L);
+        assertThat(persisted.externalId()).isEqualTo(101L);
+        PersonRef stub = find(result.savedPersons(), 50L);
+        assertThat(stub.externalId()).isEqualTo(201L);
     }
 
     @Test
@@ -67,7 +67,7 @@ class PersistPersonTest {
         ContentLoadContext result = persistPerson.execute(context);
 
         assertThat(result.savedPersons()).hasSize(1);
-        assertThat(result.savedPersons().iterator().next().getId()).isEqualTo(100L);
+        assertThat(result.savedPersons().iterator().next().id()).isEqualTo(100L);
     }
 
     @Test
@@ -78,9 +78,9 @@ class PersistPersonTest {
         ContentLoadContext result = persistPerson.execute(context);
 
         assertThat(result.savedPersons()).hasSize(1);
-        Person stub = result.savedPersons().iterator().next();
-        assertThat(stub.getId()).isEqualTo(50L);
-        assertThat(stub.getExternalId()).isEqualTo(201L);
+        PersonRef stub = result.savedPersons().iterator().next();
+        assertThat(stub.id()).isEqualTo(50L);
+        assertThat(stub.externalId()).isEqualTo(201L);
     }
 
     private static ContentLoadContext start(List<Person> newPersons, List<PersonIds> existingPersonIds) {
@@ -94,7 +94,7 @@ class PersistPersonTest {
                 .source(Source.TMDB).personTranslation(translations).build();
     }
 
-    private static Person find(Set<Person> persons, Long id) {
-        return persons.stream().filter(p -> id.equals(p.getId())).findFirst().orElseThrow();
+    private static PersonRef find(Set<PersonRef> persons, Long id) {
+        return persons.stream().filter(p -> id.equals(p.id())).findFirst().orElseThrow();
     }
 }

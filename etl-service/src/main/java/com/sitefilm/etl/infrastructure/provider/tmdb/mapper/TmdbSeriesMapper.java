@@ -6,13 +6,13 @@ import com.sitefilm.etl.domain.model.content.Episode;
 import com.sitefilm.etl.domain.model.content.EpisodeCredit;
 import com.sitefilm.etl.domain.model.content.Season;
 import com.sitefilm.etl.domain.model.content.SeriesDetails;
-import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
 import com.sitefilm.etl.domain.model.dictionaries.Country;
 import com.sitefilm.etl.domain.model.dictionaries.Genre;
 import com.sitefilm.etl.domain.model.dictionaries.Language;
 import com.sitefilm.etl.domain.model.enums.SeriesType;
 import com.sitefilm.etl.domain.model.locale.DBIso;
+import com.sitefilm.etl.domain.port.repository.ContentStatusRepositoryPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.CreditsImported;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.domain.model.provider.ProviderCast;
@@ -43,9 +43,12 @@ public class TmdbSeriesMapper {
     private static final ContentType CONTENT_TYPE = ContentType.SERIES;
     private static final Source SOURCE = Source.TMDB;
     private final ContentTranslationSeriesMapper translationMapper;
+    private final ContentStatusRepositoryPort contentStatusRepository;
 
-    public TmdbSeriesMapper(ContentTranslationSeriesMapper translationMapper) {
+    public TmdbSeriesMapper(ContentTranslationSeriesMapper translationMapper,
+                            ContentStatusRepositoryPort contentStatusRepository) {
         this.translationMapper = translationMapper;
+        this.contentStatusRepository = contentStatusRepository;
     }
 
     public RawContentData fetchDetails(ValidatedSeries series) {
@@ -53,7 +56,8 @@ public class TmdbSeriesMapper {
                 series.seriesTranslations() == null ? null : series.seriesTranslations().getSeriesTranslations(),
                 series.name(),
                 series.overview());
-        SeriesDetails seriesDetails = mapSeriesDetails(series);
+        Short statusId = contentStatusRepository.resolveId(SOURCE, series.status());
+        SeriesDetails seriesDetails = mapSeriesDetails(series, statusId);
         List<Genre> genres = genresReferenceMapping(series.genres());
         Set<Country> countries = countriesReferenceMapping(series.countries());
         Set<Language> languages = languagesReferenceMapping(series.languages());
@@ -65,7 +69,7 @@ public class TmdbSeriesMapper {
         return new RawContentData(
                 series.originalName(),
                 CONTENT_TYPE,
-                ContentStatus.getByStatusName(series.status()),
+                statusId,
                 series.externalId(),
                 SOURCE,
                 null,
@@ -79,14 +83,14 @@ public class TmdbSeriesMapper {
         );
     }
 
-    private SeriesDetails mapSeriesDetails(ValidatedSeries series) {
+    private SeriesDetails mapSeriesDetails(ValidatedSeries series, Short statusId) {
         List<Season> seasons = mapSeasons(series.seasonDetails(), series.episodeDetails());
         return new SeriesDetails(
                 series.numberOfSeasons(),
                 series.numberOfEpisodes(),
                 series.firstAirDate(),
                 series.lastAirDate(),
-                ContentStatus.getByStatusName(series.status()),
+                statusId,
                 SeriesType.toDb(series.type()),
                 averageEpisodeDuration(series.episodeRunTime()),
                 seasons

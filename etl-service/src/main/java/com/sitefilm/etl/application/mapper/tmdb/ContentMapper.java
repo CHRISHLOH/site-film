@@ -12,7 +12,7 @@ public class ContentMapper {
         return Content.builder()
                 .originalTitle(data.originalTitle())
                 .contentType(data.contentType())
-                .status(data.status())
+                .statusId(data.statusId())
                 .ageRating(data.ageRating())
                 .posterUrl(data.posterUrl())
                 .externalId(data.externalId())

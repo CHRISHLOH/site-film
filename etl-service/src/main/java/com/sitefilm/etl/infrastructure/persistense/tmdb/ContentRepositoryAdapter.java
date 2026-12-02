@@ -1,8 +1,13 @@
 package com.sitefilm.etl.infrastructure.persistense.tmdb;
 
+import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
+import com.sitefilm.etl.domain.model.content.enums.ContentType;
+import com.sitefilm.etl.domain.model.enums.ExternalRefEntityType;
+import com.sitefilm.etl.domain.model.enums.ExternalRefKind;
 import com.sitefilm.etl.domain.port.repository.ContentRepositoryPort;
+import com.sitefilm.etl.domain.port.repository.ExternalRefRepositoryPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -12,34 +17,57 @@ import java.util.List;
 public class ContentRepositoryAdapter implements ContentRepositoryPort {
 
     private final JdbcTemplate jdbcTemplate;
+    private final ExternalRefRepositoryPort externalRefRepository;
 
-    public ContentRepositoryAdapter(JdbcTemplate jdbcTemplate) {
+    public ContentRepositoryAdapter(JdbcTemplate jdbcTemplate, ExternalRefRepositoryPort externalRefRepository) {
         this.jdbcTemplate = jdbcTemplate;
+        this.externalRefRepository = externalRefRepository;
     }
 
     public Long saveContent(Content content) {
-        String sql = """
-                INSERT INTO content_service.content(original_title, content_type, status, poster_url, external_id, source)
-                VALUES (?, ?, ?, ?, ?, ?)
-                ON CONFLICT (content_type, external_id, source) DO UPDATE SET
-                    original_title = COALESCE(EXCLUDED.original_title, content.original_title),
-                    status = COALESCE(EXCLUDED.status, content.status),
-                    poster_url = COALESCE(EXCLUDED.poster_url, content.poster_url),
-                    updated_at = NOW()
-                RETURNING id,  original_title, content_type, poster_url, status, age_rating, external_id, source
-                """;
+        ExternalRefKind kind = kindFor(content);
+        Long existingId = externalRefRepository.findEntityId(content.getSource(), kind, content.getExternalId());
+        if (existingId != null) {
+            jdbcTemplate.update(
+                    """
+                    UPDATE content_service.content
+                    SET original_title = COALESCE(?, original_title),
+                        content_status_id = COALESCE(?, content_status_id),
+                        poster_url = COALESCE(?, poster_url),
+                        updated_at = NOW()
+                    WHERE id = ?
+                    """,
+                    content.getOriginalTitle(),
+                    content.getStatusId(),
+                    content.getPosterUrl(),
+                    existingId
+            );
+            return existingId;
+        }
 
-        return jdbcTemplate.queryForObject(
-                sql,
-                (rs, rowNum) ->
-                        rs.getLong("id"),
+        Long id = jdbcTemplate.queryForObject(
+                """
+                INSERT INTO content_service.content(original_title, content_type, content_status_id, poster_url)
+                VALUES (?, ?, ?, ?)
+                RETURNING id
+                """,
+                (rs, _) -> rs.getLong("id"),
                 content.getOriginalTitle(),
                 content.getContentType().getContentTypeId(),
-                content.getStatus().getId(),
-                content.getPosterUrl(),
-                content.getExternalId(),
-                content.getSource().getId()
+                content.getStatusId(),
+                content.getPosterUrl()
         );
+        externalRefRepository.saveRef(content.getSource(), kind, content.getExternalId(), ExternalRefEntityType.CONTENT, id);
+        return id;
+    }
+
+    private static ExternalRefKind kindFor(Content content) {
+        if (content.getSource() == Source.ANILIST) {
+            return ExternalRefKind.ANILIST_MEDIA;
+        }
+        return content.getContentType() == ContentType.MOVIE
+                ? ExternalRefKind.TMDB_MOVIE
+                : ExternalRefKind.TMDB_TV;
     }
 
     public void saveTranslations(List<DataContentTranslation> translations, Long contentId) {

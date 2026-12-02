@@ -6,7 +6,6 @@ import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.application.strategies.context.ContentLoadContext;
 import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.content.*;
-import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
 import com.sitefilm.etl.domain.model.enums.ContentRoleType;
 import com.sitefilm.etl.domain.model.enums.SeriesType;
@@ -139,7 +138,7 @@ class FetchPersonsTest {
     private static ContentLoadContext seriesContext(ProviderCredits credits) {
         Content content = Content.builder().originalTitle("Test").contentType(ContentType.SERIES)
                 .externalId(1L).source(Source.TMDB)
-                .details(new SeriesDetails(1, 10, null, null, ContentStatus.RETURNING_SERIES,
+                .details(new SeriesDetails(1, 10, null, null, (short) 10,
                         SeriesType.SCRIPTED, null, List.of()))
                 .build();
         return ContentLoadContext.start(1L, LoadContentType.TMDB_SERIES).withFetchedContent(credits, content);

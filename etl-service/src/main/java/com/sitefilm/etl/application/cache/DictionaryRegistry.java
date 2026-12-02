@@ -1,60 +1,56 @@
 package com.sitefilm.etl.application.cache;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
+import com.sitefilm.etl.domain.model.dictionaries.Career;
+import com.sitefilm.etl.domain.model.dictionaries.CareerKey;
+import com.sitefilm.etl.domain.model.dictionaries.Country;
 import com.sitefilm.etl.domain.model.dictionaries.DictionariesData;
-import com.sitefilm.etl.domain.model.dictionaries.*;
+import com.sitefilm.etl.domain.model.dictionaries.Genre;
+import com.sitefilm.etl.domain.model.dictionaries.Language;
 import com.sitefilm.etl.domain.model.locale.DBIso;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.CareerRepositoryAdapter;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.CountryRepositoryAdapter;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.GenreRepositoryAdapter;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.repository.LanguageRepositoryAdapter;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Кэш канонических справочников, загружается один раз на старте из БД
+ * (справочники + dictionary_external_mappings). Ничего не создаёт:
+ * неизвестный ключ — пустой результат/null, вызывающий код пишет failed-record.
+ */
 @Component
 public class DictionaryRegistry {
 
-    private final GenreRepositoryAdapter genreRepository;
-    private final CareerRepositoryAdapter careerRepository;
-    private final CountryRepositoryAdapter countryRepository;
-    private final LanguageRepositoryAdapter languageRepository;
-
-    private final Cache<Integer, Genre> genres = Caffeine.newBuilder().build();
-    private final Cache<String, Country> countries = Caffeine.newBuilder().build();
-    private final Cache<CareerKey, Career> careers = Caffeine.newBuilder().build();
-    private final Cache<String, Language> languages = Caffeine.newBuilder().build();
-
-    public DictionaryRegistry(GenreRepositoryAdapter genreRepository,
-                              CareerRepositoryAdapter careerRepository,
-                              CountryRepositoryAdapter countryRepository,
-                              LanguageRepositoryAdapter languageRepository) {
-        this.genreRepository = genreRepository;
-        this.careerRepository = careerRepository;
-        this.countryRepository = countryRepository;
-        this.languageRepository = languageRepository;
-    }
+    private volatile Map<Integer, List<Genre>> genres = Map.of();
+    private volatile Map<String, Country> countries = Map.of();
+    private volatile Map<CareerKey, Career> careers = Map.of();
+    private volatile Map<String, Language> languages = Map.of();
 
     public void register(DictionariesData data) {
-        data.genres().forEach(g -> genres.put(g.getExternalId(), g));
-        data.countries().forEach(c -> countries.put(c.getIso_3166_1(), c));
-        data.careers().forEach(c -> careers.put(careerKey(c), c));
-        data.languages().forEach(l -> languages.put(l.getIso_639_1(), l));
+        genres = data.genres().stream()
+                .collect(Collectors.groupingBy(Genre::getExternalId));
+        countries = data.countries().stream()
+                .collect(Collectors.toMap(Country::getIso_3166_1, c -> c, (a, _) -> a));
+        careers = data.careers().stream()
+                .collect(Collectors.toMap(DictionaryRegistry::careerKey, c -> c, (a, _) -> a));
+        languages = data.languages().stream()
+                .collect(Collectors.toMap(Language::getIso_639_1, l -> l, (a, _) -> a));
     }
 
-    public Genre getGenre(Genre genre) {
-        return genres.get(genre.getExternalId(), _ -> genreRepository.save(genre));
+    public List<Genre> getGenre(Genre genre) {
+        return genres.getOrDefault(genre.getExternalId(), List.of());
     }
 
     public Country getCountry(Country country) {
-        return countries.get(country.getIso_3166_1(), _ -> countryRepository.save(country));
+        return countries.get(country.getIso_3166_1());
     }
 
     public Career getCareer(Career career) {
-        return careers.get(careerKey(career), _ -> careerRepository.save(career));
+        return careers.get(careerKey(career));
     }
 
     public Language getLanguage(Language language) {
-        return languages.get(language.getIso_639_1(), _ -> languageRepository.save(language));
+        return languages.get(language.getIso_639_1());
     }
 
     private static CareerKey careerKey(Career career) {

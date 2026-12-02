@@ -1,28 +1,40 @@
 package com.sitefilm.etl.infrastructure.persistense.tmdb;
 
+import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.content.Season;
 import com.sitefilm.etl.domain.model.content.SeriesDetails;
+import com.sitefilm.etl.domain.model.enums.ExternalRefEntityType;
+import com.sitefilm.etl.domain.model.enums.ExternalRefKind;
 import com.sitefilm.etl.domain.model.ref.EpisodeInsertRow;
 import com.sitefilm.etl.domain.model.ref.EpisodeTranslationRow;
+import com.sitefilm.etl.domain.model.ref.ExternalRefRow;
 import com.sitefilm.etl.domain.model.ref.SeasonTranslationRow;
+import com.sitefilm.etl.domain.port.repository.ExternalRefRepositoryPort;
 import com.sitefilm.etl.domain.port.repository.SeriesDetailsRepositoryPort;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Repository
 public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPort {
     private final JdbcTemplate jdbcTemplate;
     private final NamedParameterJdbcTemplate namedJdbc;
+    private final ExternalRefRepositoryPort externalRefRepository;
 
-    public SeriesDetailsRepositoryAdapter(JdbcTemplate jdbcTemplate, NamedParameterJdbcTemplate namedJdbc) {
+    public SeriesDetailsRepositoryAdapter(JdbcTemplate jdbcTemplate,
+                                          NamedParameterJdbcTemplate namedJdbc,
+                                          ExternalRefRepositoryPort externalRefRepository) {
         this.jdbcTemplate = jdbcTemplate;
         this.namedJdbc = namedJdbc;
+        this.externalRefRepository = externalRefRepository;
     }
 
     @Override
@@ -46,7 +58,7 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                 details.firstAirDate(),
                 details.numberOfSeasons() == null ? null : details.numberOfSeasons().shortValue(),
                 details.numberOfEpisodes() == null ? null : details.numberOfEpisodes().shortValue(),
-                details.seriesStatus() == null ? null : details.seriesStatus().getId(),
+                details.seriesStatusId(),
                 details.averageEpisodeDuration() == null ? null : details.averageEpisodeDuration().shortValue(),
                 details.lastAirDate(),
                 details.type().getId()
@@ -96,13 +108,12 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
     public void insertEpisodes(List<EpisodeInsertRow> rows) {
         if (rows == null || rows.isEmpty()) return;
         String sql = """
-                INSERT INTO content_service.episodes(season_id, episode_number, duration_minutes, air_date, episode_type, external_id)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO content_service.episodes(season_id, episode_number, duration_minutes, air_date, episode_type)
+                VALUES (?, ?, ?, ?, ?)
                 ON CONFLICT (season_id, episode_number) DO UPDATE SET
                     duration_minutes = COALESCE(EXCLUDED.duration_minutes, episodes.duration_minutes),
                     air_date = COALESCE(EXCLUDED.air_date, episodes.air_date),
                     episode_type = COALESCE(EXCLUDED.episode_type, episodes.episode_type),
-                    external_id = COALESCE(EXCLUDED.external_id, episodes.external_id),
                     updated_at = NOW()
                 """;
         jdbcTemplate.batchUpdate(
@@ -115,22 +126,68 @@ public class SeriesDetailsRepositoryAdapter implements SeriesDetailsRepositoryPo
                     ps.setObject(3, row.runtime());
                     ps.setObject(4, row.airDate() == null ? null : java.sql.Date.valueOf(row.airDate()));
                     ps.setString(5, row.episodeType());
-                    ps.setObject(6, row.externalId());
                 }
         );
+        saveEpisodeExternalRefs(rows);
+    }
+
+    private void saveEpisodeExternalRefs(List<EpisodeInsertRow> rows) {
+        List<EpisodeInsertRow> withExternalId = rows.stream()
+                .filter(r -> r.externalId() != null)
+                .toList();
+        if (withExternalId.isEmpty()) return;
+
+        Map<String, Long> idsByKey = new HashMap<>();
+        int chunkSize = 1000;
+        for (int i = 0; i < withExternalId.size(); i += chunkSize) {
+            List<EpisodeInsertRow> chunk = withExternalId.subList(i, Math.min(i + chunkSize, withExternalId.size()));
+            List<Object[]> pairs = chunk.stream()
+                    .map(r -> new Object[]{r.seasonId(), r.episodeNumber()})
+                    .toList();
+            namedJdbc.query(
+                    """
+                    SELECT id, season_id, episode_number FROM content_service.episodes
+                    WHERE (season_id, episode_number) IN (:pairs)
+                    """,
+                    new MapSqlParameterSource("pairs", pairs),
+                    rs -> {
+                        idsByKey.put(rs.getLong("season_id") + ":" + rs.getInt("episode_number"), rs.getLong("id"));
+                    }
+            );
+        }
+
+        List<ExternalRefRow> refs = withExternalId.stream()
+                .map(r -> {
+                    Long episodeId = idsByKey.get(r.seasonId() + ":" + r.episodeNumber());
+                    if (episodeId == null) return null;
+                    return new ExternalRefRow(
+                            Source.TMDB.getId(),
+                            ExternalRefKind.TMDB_EPISODE.getValue(),
+                            r.externalId(),
+                            ExternalRefEntityType.EPISODE.getValue(),
+                            episodeId
+                    );
+                })
+                .filter(Objects::nonNull)
+                .toList();
+        externalRefRepository.saveRefs(refs);
     }
 
     @Override
     public Map<Long, Long> findEpisodeIdsByExternalId(Long contentId) {
         String sql = """
-                SELECT e.id, e.external_id
-                FROM content_service.episodes e
+                SELECT r.external_id, r.entity_id AS id
+                FROM content_service.external_ref r
+                JOIN content_service.episodes e ON e.id = r.entity_id
                 JOIN content_service.seasons s ON s.id = e.season_id
-                WHERE s.content_id = :contentId AND e.external_id IS NOT NULL
+                WHERE s.content_id = :contentId AND r.source = :source AND r.kind = :kind
                 """;
         return namedJdbc.query(
                 sql,
-                new MapSqlParameterSource("contentId", contentId),
+                new MapSqlParameterSource()
+                        .addValue("contentId", contentId)
+                        .addValue("source", Source.TMDB.getId())
+                        .addValue("kind", ExternalRefKind.TMDB_EPISODE.getValue()),
                 (rs, rowNum) -> Map.entry(rs.getLong("external_id"), rs.getLong("id"))
         ).stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }

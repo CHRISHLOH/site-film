@@ -1,59 +1,45 @@
 package com.sitefilm.etl.infrastructure.persistense.tmdb.repository;
 
 import com.sitefilm.etl.configuration.convert.JsonbMapper;
+import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.dictionaries.Language;
+import com.sitefilm.etl.domain.model.enums.DictionaryType;
 import com.sitefilm.etl.domain.port.repository.LanguageRepositoryPort;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Types;
+import java.util.List;
 
 @Repository
-public class LanguageRepositoryAdapter extends AbstractDictionaryRepository<Language> implements LanguageRepositoryPort {
-    private static final String UPSERT = """
-        INSERT INTO content_service.languages(iso_639_1, translations)
-        VALUES (?, ?::jsonb)
-        ON CONFLICT (iso_639_1) DO UPDATE
-        SET translations = excluded.translations
-        """;
+public class LanguageRepositoryAdapter implements LanguageRepositoryPort {
 
-    private static final String UPSERT_RETURNING = UPSERT + " RETURNING id, iso_639_1, translations";
+    private static final String SELECT_MAPPED = """
+            SELECT l.id, l.iso_639_1, l.translations
+            FROM content_service.languages l
+            JOIN content_service.dictionary_external_mappings m
+                ON m.canonical_id = l.id AND m.entity_type = ? AND m.source = ?
+                AND m.external_key = l.iso_639_1
+            """;
 
-    private static final String SELECT_ALL = "SELECT * FROM content_service.languages";
+    private final JdbcTemplate jdbcTemplate;
+    private final JsonbMapper jsonbMapper;
 
     public LanguageRepositoryAdapter(JdbcTemplate jdbcTemplate, JsonbMapper jsonbMapper) {
-        super(jdbcTemplate, jsonbMapper);
+        this.jdbcTemplate = jdbcTemplate;
+        this.jsonbMapper = jsonbMapper;
     }
 
     @Override
-    protected String upsertSql() { return UPSERT; }
-
-    @Override
-    protected String upsertReturningSql() { return UPSERT_RETURNING; }
-
-    @Override
-    protected String selectAllSql() { return SELECT_ALL; }
-
-    @Override
-    protected RowMapper<Language> rowMapper() {
-        return (rs, rowNum) -> new Language(
-                rs.getShort("id"),
-                rs.getString("iso_639_1"),
-                jsonbMapper.readTranslations(rs.getString("translations"))
+    public List<Language> findAllMapped() {
+        return jdbcTemplate.query(
+                SELECT_MAPPED,
+                (rs, _) -> new Language(
+                        rs.getShort("id"),
+                        rs.getString("iso_639_1"),
+                        jsonbMapper.readTranslations(rs.getString("translations"))
+                ),
+                DictionaryType.LANGUAGE.getValue(),
+                Source.TMDB.getId()
         );
-    }
-
-    @Override
-    protected void bindBatchParams(PreparedStatement ps, Language language) throws SQLException {
-        ps.setString(1, language.getIso_639_1());
-        ps.setObject(2, jsonbMapper.toJson(language.getTranslations()), Types.OTHER);
-    }
-
-    @Override
-    protected Object[] singleArgs(Language language) {
-        return new Object[]{language.getIso_639_1(), jsonbMapper.toJson(language.getTranslations())};
     }
 }

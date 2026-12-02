@@ -4,7 +4,13 @@ import com.sitefilm.etl.application.cache.DictionaryRegistry;
 import com.sitefilm.etl.domain.model.content.*;
 import com.sitefilm.etl.domain.model.dictionaries.Career;
 import com.sitefilm.etl.domain.model.person.CareerType;
+import com.sitefilm.etl.domain.model.enums.DictionaryType;
+import com.sitefilm.etl.domain.model.failed.EntityType;
+import com.sitefilm.etl.domain.model.failed.FailedRecord;
+import com.sitefilm.etl.domain.model.failed.Stage;
 import com.sitefilm.etl.domain.model.provider.*;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +23,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -29,11 +36,17 @@ class RoleCollectorTest {
     @Mock
     private DictionaryRegistry registry;
 
+    @Mock
+    private FailedRecordsRepository failedRecordsRepository;
+
+    @Mock
+    private FailedRecordFactory failedRecordFactory;
+
     private RoleCollector collector;
 
     @BeforeEach
     void setUp() {
-        collector = new RoleCollector(registry);
+        collector = new RoleCollector(registry, failedRecordsRepository, failedRecordFactory);
     }
 
     @Test
@@ -103,6 +116,21 @@ class RoleCollectorTest {
         Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
                 List.of(), List.of(new ProviderCrew(102L, "Directing", null))));
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void collectRoles_unknownCareer_writesFailedRecordAndSkips() {
+        when(registry.getCareer(any())).thenReturn(null);
+        FailedRecord record = new FailedRecord(null, EntityType.RELATIONSHIP, 102L, Stage.DICTIONARY,
+                "UnknownDictionaryKey", "нет маппинга", "{}", null);
+        when(failedRecordFactory.getUnknownDictionaryKeyFailedRecord(
+                EntityType.RELATIONSHIP, 102L, DictionaryType.CAREER, "Director")).thenReturn(record);
+
+        Map<Long, List<ProviderRole>> result = collector.collectRoles(credits(
+                List.of(), List.of(new ProviderCrew(102L, "Directing", "Director"))));
+
+        assertThat(result).isEmpty();
+        verify(failedRecordsRepository).saveFailedRecord(record);
     }
 
     @Test

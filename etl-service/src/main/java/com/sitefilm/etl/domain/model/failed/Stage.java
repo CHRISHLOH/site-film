@@ -7,7 +7,8 @@ import java.util.Arrays;
 @Getter
 public enum Stage {
     DB_SAVE((short) 1),
-    REQUEST((short) 2);
+    REQUEST((short) 2),
+    DICTIONARY((short) 3);
 
     private final Short value;
 

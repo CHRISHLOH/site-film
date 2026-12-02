@@ -29,7 +29,13 @@ public class PersonPersistenceService {
         }
         Map<Long, Person> personMap = persons.stream().collect(Collectors.toMap(Person::getExternalId, person -> person));
         List<Long> externalIds = persons.stream().map(Person::getExternalId).collect(Collectors.toList());
-        saveService.savePersonSafely(persons, personMap, externalIds);
+        Set<Long> alreadySavedExternalIds = repository.getPersonsWithId(externalIds).stream()
+                .map(PersonIds::external_id)
+                .collect(Collectors.toSet());
+        List<Person> toInsert = persons.stream()
+                .filter(p -> !alreadySavedExternalIds.contains(p.getExternalId()))
+                .toList();
+        saveService.savePersonSafely(toInsert, personMap, externalIds);
         List<PersonIds> personsWithId = repository.getPersonsWithId(externalIds);
         personsWithId.forEach(p -> {
             Person person = personMap.get(p.external_id());

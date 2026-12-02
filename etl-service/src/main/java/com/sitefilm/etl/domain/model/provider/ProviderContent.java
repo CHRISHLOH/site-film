@@ -4,7 +4,6 @@ import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.model.content.Details;
 import com.sitefilm.etl.domain.model.content.enums.AgeRating;
-import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
 import com.sitefilm.etl.domain.model.dictionaries.Country;
 import com.sitefilm.etl.domain.model.dictionaries.Genre;
@@ -16,7 +15,7 @@ import java.util.Set;
 public record ProviderContent(
         String originalTitle,
         ContentType contentType,
-        ContentStatus status,
+        Short statusId,
         Long externalId,
         Source source,
         AgeRating ageRating,

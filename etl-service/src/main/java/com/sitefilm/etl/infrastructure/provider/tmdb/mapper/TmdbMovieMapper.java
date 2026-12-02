@@ -13,9 +13,9 @@ import com.sitefilm.etl.domain.model.provider.ProviderCrew;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
-import com.sitefilm.etl.domain.model.content.enums.ContentStatus;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
 import com.sitefilm.etl.domain.model.Source;
+import com.sitefilm.etl.domain.port.repository.ContentStatusRepositoryPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCastDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCrewDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.validator.ValidatedMovie;
@@ -33,9 +33,12 @@ public class TmdbMovieMapper {
     private static final ContentType CONTENT_TYPE = ContentType.MOVIE;
     private static final Source SOURCE = Source.TMDB;
     private final ContentTranslationMovieMapper translationMovieMapper;
+    private final ContentStatusRepositoryPort contentStatusRepository;
 
-    public TmdbMovieMapper(ContentTranslationMovieMapper translationMovieMapper) {
+    public TmdbMovieMapper(ContentTranslationMovieMapper translationMovieMapper,
+                           ContentStatusRepositoryPort contentStatusRepository) {
         this.translationMovieMapper = translationMovieMapper;
+        this.contentStatusRepository = contentStatusRepository;
     }
 
     public RawContentData fetchDetails(ValidatedMovie movie) {
@@ -53,7 +56,7 @@ public class TmdbMovieMapper {
         return new RawContentData(
                 movie.originalTitle(),
                 CONTENT_TYPE,
-                ContentStatus.getByStatusName(movie.status()),
+                contentStatusRepository.resolveId(SOURCE, movie.status()),
                 movie.externalId(),
                 SOURCE,
                 null,

@@ -1,7 +1,6 @@
 package com.sitefilm.etl.configuration;
 
 import com.sitefilm.etl.infrastructure.provider.tmdb.client.CoreTmdbClient;
-import com.sitefilm.etl.infrastructure.provider.tmdb.client.DictionariesTmdbClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
@@ -25,11 +24,6 @@ public class TmdbRestClientConfiguration {
                         "Bearer " + tmdbAuthProperties.getBearer()
                 )
                 .build();
-    }
-
-    @Bean
-    public DictionariesTmdbClient dictionariesTmdbClient(@Qualifier("tmdb") RestClient tmdbRestClient) {
-        return new DictionariesTmdbClient(tmdbRestClient, tmdbUrlProperties);
     }
 
     @Bean

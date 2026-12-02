@@ -15,12 +15,7 @@ tmdb:
     bearer: ${TMDB_BEARER}
     api-key: ${TMDB_API_KEY}
   url:
-    countries: '/configuration/countries'
-    genre-movies: '/genre/movie/list'
-    genre-series: '/genre/tv/list'
-    languages: '/configuration/languages'
     base-url: 'https://api.themoviedb.org/3'
-    jobs: '/configuration/jobs'
     movie-page: '/movie/top_rated'
     movies-details: '/movie/{movie_id}'
     persons-cast: '/movie/{movie_id}/credits'

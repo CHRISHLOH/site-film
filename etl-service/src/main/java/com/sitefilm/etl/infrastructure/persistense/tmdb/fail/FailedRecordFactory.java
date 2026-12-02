@@ -5,6 +5,7 @@ import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.model.content.MovieDetails;
 import com.sitefilm.etl.domain.model.content.SeriesDetails;
+import com.sitefilm.etl.domain.model.enums.DictionaryType;
 import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.failed.Stage;
@@ -19,6 +20,7 @@ import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class FailedRecordFactory {
@@ -103,6 +105,25 @@ public class FailedRecordFactory {
                 e.getClass().getName(),
                 e.getMessage(),
                 jsonbMapper.toJson(t),
+                null
+        );
+    }
+
+    public FailedRecord getUnknownDictionaryKeyFailedRecord(EntityType entityType,
+                                                            Long externalId,
+                                                            DictionaryType dictionaryType,
+                                                            String externalKey) {
+        return new FailedRecord(
+                null,
+                entityType,
+                externalId,
+                Stage.DICTIONARY,
+                "UnknownDictionaryKey",
+                "Нет маппинга " + dictionaryType + " для ключа " + externalKey,
+                jsonbMapper.toJson(Map.of(
+                        "dictionary", dictionaryType.name(),
+                        "externalKey", externalKey
+                )),
                 null
         );
     }
