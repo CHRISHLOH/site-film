@@ -2,6 +2,7 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.validator;
 
 import com.sitefilm.etl.application.ex.ContentValidationException;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.MovieDetailsResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.ReleaseDatesResponse;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +66,21 @@ class TmdbMovieValidatorTest {
     }
 
     @Test
+    void passesThroughPosterAndReleaseDates() {
+        MovieDetailsResponseDto movie = movie(550L, "Fight Club", "Fight Club");
+        movie.setPosterPath("/poster.jpg");
+        movie.setReleaseDates(new ReleaseDatesResponse(java.util.List.of(
+                new ReleaseDatesResponse.CountryReleaseDates("US", java.util.List.of(
+                        new ReleaseDatesResponse.ReleaseDateEntry("R"))))));
+
+        ValidatedMovie result = validator.validateResponseAndGet(movie);
+
+        assertThat(result.posterPath()).isEqualTo("/poster.jpg");
+        assertThat(result.releaseDates().results().getFirst().iso31661()).isEqualTo("US");
+        assertThat(result.releaseDates().results().getFirst().releaseDates().getFirst().certification()).isEqualTo("R");
+    }
+
+    @Test
     void nullCollections_defaultToEmpty() {
         ValidatedMovie result = validator.validateResponseAndGet(movie(1L, "Test", "Test"));
         assertThat(result.genres()).isEmpty();
@@ -74,6 +90,6 @@ class TmdbMovieValidatorTest {
 
     private static MovieDetailsResponseDto movie(Long id, String title, String originalTitle) {
         return new MovieDetailsResponseDto(id, originalTitle, title, null, null,
-                null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null);
     }
 }

@@ -38,7 +38,7 @@ public class CoreTmdbClient {
         return restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(urlProperties.getMoviesDetails())
-                        .queryParam("append_to_response", "translations,credits")
+                        .queryParam("append_to_response", "translations,credits,release_dates")
                         .build(movieId))
                 .retrieve()
                 .body(MovieDetailsResponseDto.class);
@@ -70,7 +70,7 @@ public class CoreTmdbClient {
         return restClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(urlProperties.getSeriesDetails())
-                        .queryParam("append_to_response", "translations,credits")
+                        .queryParam("append_to_response", "translations,credits,content_ratings")
                         .build(seriesId))
                 .retrieve()
                 .body(SeriesDetailsResponse.class);

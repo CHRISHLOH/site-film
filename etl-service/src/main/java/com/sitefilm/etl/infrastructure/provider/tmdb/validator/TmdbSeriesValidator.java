@@ -52,7 +52,8 @@ public class TmdbSeriesValidator {
                 collectSeasonDetails(seasonResponses),
                 series.getCredits(),
                 Objects.requireNonNullElseGet(episodeDetails, Collections::emptyMap),
-                series.getPosterPath()
+                series.getPosterPath(),
+                series.getContentRatings()
         );
     }
 

@@ -10,7 +10,6 @@ public record SeriesDetails(
         Integer numberOfEpisodes,
         LocalDate firstAirDate,
         LocalDate lastAirDate,
-        Short seriesStatusId,
         SeriesType type,
         Integer averageEpisodeDuration,
         List<Season> seasons

@@ -5,6 +5,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.GenreDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCountryDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.dictionaries.LanguageResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.movie.ReleaseDatesResponse;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -24,5 +25,7 @@ public record ValidatedMovie(
         Set<RelationshipsCountryDto> countries,
         Set<LanguageResponseDto> spokenLanguages,
         MovieTranslations movieTranslations,
-        CreditsResponseDto persons
+        CreditsResponseDto persons,
+        String posterPath,
+        ReleaseDatesResponse releaseDates
 ){}

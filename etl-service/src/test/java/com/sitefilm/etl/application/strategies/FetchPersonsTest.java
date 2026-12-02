@@ -138,7 +138,7 @@ class FetchPersonsTest {
     private static ContentLoadContext seriesContext(ProviderCredits credits) {
         Content content = Content.builder().originalTitle("Test").contentType(ContentType.SERIES)
                 .externalId(1L).source(Source.TMDB)
-                .details(new SeriesDetails(1, 10, null, null, (short) 10,
+                .details(new SeriesDetails(1, 10, null, null,
                         SeriesType.SCRIPTED, null, List.of()))
                 .build();
         return ContentLoadContext.start(1L, LoadContentType.TMDB_SERIES).withFetchedContent(credits, content);

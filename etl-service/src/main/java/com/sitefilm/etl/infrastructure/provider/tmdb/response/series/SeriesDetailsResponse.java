@@ -51,4 +51,6 @@ public class SeriesDetailsResponse {
     private Set<String> languages;
     @JsonProperty("credits")
     private CreditsResponseDto credits;
+    @JsonProperty("content_ratings")
+    private ContentRatingsResponse contentRatings;
 }

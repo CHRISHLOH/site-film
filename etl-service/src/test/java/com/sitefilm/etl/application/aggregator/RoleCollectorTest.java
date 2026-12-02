@@ -216,6 +216,6 @@ class RoleCollectorTest {
 
     private static SeriesDetails seriesDetails(Episode episode) {
         Season season = new Season(1, 1, null, "S1", "Overview", null, List.of(), List.of(episode));
-        return new SeriesDetails(1, 1, null, null, null, null, null, List.of(season));
+        return new SeriesDetails(1, 1, null, null, null, null, List.of(season));
     }
 }

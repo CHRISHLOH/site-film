@@ -33,12 +33,14 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                     UPDATE content_service.content
                     SET original_title = COALESCE(?, original_title),
                         content_status_id = COALESCE(?, content_status_id),
+                        age_rating_id = COALESCE(?, age_rating_id),
                         poster_url = COALESCE(?, poster_url),
                         updated_at = NOW()
                     WHERE id = ?
                     """,
                     content.getOriginalTitle(),
                     content.getStatusId(),
+                    content.getAgeRating() == null ? null : content.getAgeRating().getId(),
                     content.getPosterUrl(),
                     existingId
             );
@@ -47,14 +49,15 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
 
         Long id = jdbcTemplate.queryForObject(
                 """
-                INSERT INTO content_service.content(original_title, content_type, content_status_id, poster_url)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO content_service.content(original_title, content_type, content_status_id, age_rating_id, poster_url)
+                VALUES (?, ?, ?, ?, ?)
                 RETURNING id
                 """,
                 (rs, _) -> rs.getLong("id"),
                 content.getOriginalTitle(),
                 content.getContentType().getContentTypeId(),
                 content.getStatusId(),
+                content.getAgeRating() == null ? null : content.getAgeRating().getId(),
                 content.getPosterUrl()
         );
         externalRefRepository.saveRef(content.getSource(), kind, content.getExternalId(), ExternalRefEntityType.CONTENT, id);

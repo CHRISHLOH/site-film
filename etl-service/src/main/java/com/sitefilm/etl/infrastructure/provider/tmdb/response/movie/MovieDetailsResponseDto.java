@@ -48,4 +48,8 @@ public class MovieDetailsResponseDto {
     private MovieTranslations movieTranslations;
     @JsonProperty("credits")
     private CreditsResponseDto persons;
+    @JsonProperty("poster_path")
+    private String posterPath;
+    @JsonProperty("release_dates")
+    private ReleaseDatesResponse releaseDates;
 }

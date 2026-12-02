@@ -18,6 +18,7 @@ spring:
       enabled: always
   liquibase:
     default-schema: content_service
+    liquibase-schema: content_service
 
 jwt:
   rsa:

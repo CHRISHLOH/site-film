@@ -35,7 +35,7 @@ class ContentMapperTest {
 
     @Test
     void seriesContent_mapsSeriesDetails() {
-        SeriesDetails details = new SeriesDetails(8, 73, null, null, null, null, null, List.of());
+        SeriesDetails details = new SeriesDetails(8, 73, null, null, null, null, List.of());
         Content result = mapper.aggregateToDomain(content(ContentType.SERIES, (short) 10, 1399L,
                 "/poster.jpg", details));
 

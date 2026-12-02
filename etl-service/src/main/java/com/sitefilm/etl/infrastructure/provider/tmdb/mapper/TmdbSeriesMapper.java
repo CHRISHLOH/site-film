@@ -6,6 +6,7 @@ import com.sitefilm.etl.domain.model.content.Episode;
 import com.sitefilm.etl.domain.model.content.EpisodeCredit;
 import com.sitefilm.etl.domain.model.content.Season;
 import com.sitefilm.etl.domain.model.content.SeriesDetails;
+import com.sitefilm.etl.domain.model.content.enums.AgeRating;
 import com.sitefilm.etl.domain.model.content.enums.ContentType;
 import com.sitefilm.etl.domain.model.dictionaries.Country;
 import com.sitefilm.etl.domain.model.dictionaries.Genre;
@@ -22,6 +23,7 @@ import com.sitefilm.etl.infrastructure.provider.tmdb.response.RelationshipsCount
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.CreditsResponseDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCastDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.person.PersonCrewDto;
+import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.ContentRatingsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeCreditsDto;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDetailsResponse;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.series.EpisodeDto;
@@ -44,11 +46,14 @@ public class TmdbSeriesMapper {
     private static final Source SOURCE = Source.TMDB;
     private final ContentTranslationSeriesMapper translationMapper;
     private final ContentStatusRepositoryPort contentStatusRepository;
+    private final TmdbAgeRatingResolver ageRatingResolver;
 
     public TmdbSeriesMapper(ContentTranslationSeriesMapper translationMapper,
-                            ContentStatusRepositoryPort contentStatusRepository) {
+                            ContentStatusRepositoryPort contentStatusRepository,
+                            TmdbAgeRatingResolver ageRatingResolver) {
         this.translationMapper = translationMapper;
         this.contentStatusRepository = contentStatusRepository;
+        this.ageRatingResolver = ageRatingResolver;
     }
 
     public RawContentData fetchDetails(ValidatedSeries series) {
@@ -57,7 +62,7 @@ public class TmdbSeriesMapper {
                 series.name(),
                 series.overview());
         Short statusId = contentStatusRepository.resolveId(SOURCE, series.status());
-        SeriesDetails seriesDetails = mapSeriesDetails(series, statusId);
+        SeriesDetails seriesDetails = mapSeriesDetails(series);
         List<Genre> genres = genresReferenceMapping(series.genres());
         Set<Country> countries = countriesReferenceMapping(series.countries());
         Set<Language> languages = languagesReferenceMapping(series.languages());
@@ -72,7 +77,7 @@ public class TmdbSeriesMapper {
                 statusId,
                 series.externalId(),
                 SOURCE,
-                null,
+                resolveAgeRating(series),
                 series.posterPath(),
                 contentTranslations,
                 seriesDetails,
@@ -83,18 +88,33 @@ public class TmdbSeriesMapper {
         );
     }
 
-    private SeriesDetails mapSeriesDetails(ValidatedSeries series, Short statusId) {
+    private SeriesDetails mapSeriesDetails(ValidatedSeries series) {
         List<Season> seasons = mapSeasons(series.seasonDetails(), series.episodeDetails());
         return new SeriesDetails(
                 series.numberOfSeasons(),
                 series.numberOfEpisodes(),
                 series.firstAirDate(),
                 series.lastAirDate(),
-                statusId,
                 SeriesType.toDb(series.type()),
                 averageEpisodeDuration(series.episodeRunTime()),
                 seasons
         );
+    }
+
+    private AgeRating resolveAgeRating(ValidatedSeries series) {
+        ContentRatingsResponse contentRatings = series.contentRatings();
+        if (contentRatings == null || contentRatings.results() == null) {
+            return null;
+        }
+        Map<String, String> certByCountry = new LinkedHashMap<>();
+        for (ContentRatingsResponse.CountryRating country : contentRatings.results()) {
+            if (country.iso31661() == null || country.rating() == null || country.rating().isBlank()) continue;
+            certByCountry.putIfAbsent(country.iso31661(), country.rating().trim());
+        }
+        Set<String> productionCountries = series.countries().stream()
+                .map(RelationshipsCountryDto::iso3166_1)
+                .collect(Collectors.toSet());
+        return ageRatingResolver.resolve(series.externalId(), certByCountry, productionCountries);
     }
 
     private Integer averageEpisodeDuration(List<Integer> runtimes) {

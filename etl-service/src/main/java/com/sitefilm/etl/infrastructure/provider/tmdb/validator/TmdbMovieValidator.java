@@ -45,7 +45,9 @@ public class TmdbMovieValidator {
                 Objects.requireNonNullElseGet(movie.getCountries(), Collections::emptySet),
                 Objects.requireNonNullElseGet(spokenLanguages, Collections::emptySet),
                 movie.getMovieTranslations(),
-                persons
+                persons,
+                movie.getPosterPath(),
+                movie.getReleaseDates()
         );
     }
 }
