@@ -80,6 +80,16 @@ class TmdbSeriesValidatorTest {
     }
 
     @Test
+    void passesThroughOriginalLanguage() {
+        SeriesDetailsResponse series = series(1399L, "Game of Thrones", "Game of Thrones");
+        series.setOriginalLanguage("en");
+
+        ValidatedSeries result = validator.validateAndGet(series, List.of(), Map.of());
+
+        assertThat(result.originalLanguage()).isEqualTo("en");
+    }
+
+    @Test
     void nullCollections_defaultToEmpty() {
         ValidatedSeries result = validator.validateAndGet(series(1L, "Test", null), List.of(), Map.of());
         assertThat(result.genres()).isEmpty();

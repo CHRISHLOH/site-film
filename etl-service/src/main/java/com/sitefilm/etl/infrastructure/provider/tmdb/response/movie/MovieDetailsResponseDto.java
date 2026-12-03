@@ -52,4 +52,6 @@ public class MovieDetailsResponseDto {
     private String posterPath;
     @JsonProperty("release_dates")
     private ReleaseDatesResponse releaseDates;
+    @JsonProperty("original_language")
+    private String originalLanguage;
 }

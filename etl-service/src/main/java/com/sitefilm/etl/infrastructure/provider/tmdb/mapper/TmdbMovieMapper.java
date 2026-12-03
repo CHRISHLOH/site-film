@@ -72,7 +72,8 @@ public class TmdbMovieMapper {
                 genres,
                 countries,
                 spokenLanguages,
-                credits
+                credits,
+                movie.originalLanguage()
         );
     }
 

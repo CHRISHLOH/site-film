@@ -25,6 +25,7 @@ public record ProviderContent(
         List<Genre> genreExternalIds,
         Set<Country> countryIsoCodes,
         Set<Language> languageIsoCodes,
-        ProviderCredits credits
+        ProviderCredits credits,
+        String originalLanguage
 ) {
 }

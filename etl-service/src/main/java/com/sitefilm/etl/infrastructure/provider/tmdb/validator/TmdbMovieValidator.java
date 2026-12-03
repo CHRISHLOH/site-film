@@ -47,7 +47,8 @@ public class TmdbMovieValidator {
                 movie.getMovieTranslations(),
                 persons,
                 movie.getPosterPath(),
-                movie.getReleaseDates()
+                movie.getReleaseDates(),
+                movie.getOriginalLanguage()
         );
     }
 }

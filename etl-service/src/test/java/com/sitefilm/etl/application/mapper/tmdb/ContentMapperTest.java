@@ -57,6 +57,6 @@ class ContentMapperTest {
     private static ProviderContent content(ContentType type, Short statusId, Long externalId,
                                             String posterUrl, com.sitefilm.etl.domain.model.content.Details details) {
         return new ProviderContent("Original", type, statusId, externalId, Source.TMDB,
-                null, posterUrl, List.of(), details, List.of(), Set.of(), Set.of(), null);
+                null, posterUrl, List.of(), details, List.of(), Set.of(), Set.of(), null, null);
     }
 }

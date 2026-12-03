@@ -33,11 +33,25 @@ public class ContentReferencesResolver {
     public Content resolveReferences(Content content,
                                      List<Genre> genreExternalIds,
                                      Set<Country> countryIsoCodes,
-                                     Set<Language> languageIsoCodes) {
+                                     Set<Language> languageIsoCodes,
+                                     String originalLanguageIso) {
         content.setGenres(genresRefMapping(content.getExternalId(), genreExternalIds));
         content.setCountries(countriesRefMapping(content.getExternalId(), countryIsoCodes));
         content.setSpokenLanguages(spokenLanguagesRefMapping(content.getExternalId(), languageIsoCodes));
+        content.setOriginalLanguageId(originalLanguageRefMapping(content.getExternalId(), originalLanguageIso));
         return content;
+    }
+
+    private Short originalLanguageRefMapping(Long contentExternalId, String originalLanguageIso) {
+        if (originalLanguageIso == null || originalLanguageIso.isBlank()) {
+            return null;
+        }
+        Language canonical = cache.getLanguage(new Language(null, originalLanguageIso, java.util.Map.of()));
+        if (canonical == null) {
+            saveUnknownKey(EntityType.CONTENT, contentExternalId, DictionaryType.LANGUAGE, originalLanguageIso);
+            return null;
+        }
+        return canonical.getId();
     }
 
     private Set<ContentGenre> genresRefMapping(Long contentExternalId, List<Genre> genres) {

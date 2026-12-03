@@ -29,7 +29,8 @@ public record RawContentData(
         List<Genre> genreExternalIds,
         Set<Country> countryIsoCodes,
         Set<Language> languageIsoCodes,
-        CreditsImported credits
+        CreditsImported credits,
+        String originalLanguage
 ) {
     public ProviderContent toProviderContent() {
         ProviderCredits providerCredits = new ProviderCredits(
@@ -53,7 +54,8 @@ public record RawContentData(
                 genreExternalIds(),
                 countryIsoCodes(),
                 languageIsoCodes(),
-                providerCredits
+                providerCredits,
+                originalLanguage()
         );
     }
 }

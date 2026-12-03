@@ -84,7 +84,8 @@ public class TmdbSeriesMapper {
                 genres,
                 countries,
                 languages,
-                credits
+                credits,
+                series.originalLanguage()
         );
     }
 

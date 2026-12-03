@@ -35,6 +35,7 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                         content_status_id = COALESCE(?, content_status_id),
                         age_rating_id = COALESCE(?, age_rating_id),
                         poster_url = COALESCE(?, poster_url),
+                        original_language_id = COALESCE(?, original_language_id),
                         updated_at = NOW()
                     WHERE id = ?
                     """,
@@ -42,6 +43,7 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                     content.getStatusId(),
                     content.getAgeRating() == null ? null : content.getAgeRating().getId(),
                     content.getPosterUrl(),
+                    content.getOriginalLanguageId(),
                     existingId
             );
             return existingId;
@@ -49,8 +51,8 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
 
         Long id = jdbcTemplate.queryForObject(
                 """
-                INSERT INTO content_service.content(original_title, content_type, content_status_id, age_rating_id, poster_url)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO content_service.content(original_title, content_type, content_status_id, age_rating_id, poster_url, original_language_id)
+                VALUES (?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """,
                 (rs, _) -> rs.getLong("id"),
@@ -58,7 +60,8 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                 content.getContentType().getContentTypeId(),
                 content.getStatusId(),
                 content.getAgeRating() == null ? null : content.getAgeRating().getId(),
-                content.getPosterUrl()
+                content.getPosterUrl(),
+                content.getOriginalLanguageId()
         );
         externalRefRepository.saveRef(content.getSource(), kind, content.getExternalId(), ExternalRefEntityType.CONTENT, id);
         return id;

@@ -53,7 +53,8 @@ public class TmdbSeriesValidator {
                 series.getCredits(),
                 Objects.requireNonNullElseGet(episodeDetails, Collections::emptyMap),
                 series.getPosterPath(),
-                series.getContentRatings()
+                series.getContentRatings(),
+                series.getOriginalLanguage()
         );
     }
 

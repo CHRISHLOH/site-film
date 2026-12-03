@@ -27,5 +27,6 @@ public record ValidatedMovie(
         MovieTranslations movieTranslations,
         CreditsResponseDto persons,
         String posterPath,
-        ReleaseDatesResponse releaseDates
+        ReleaseDatesResponse releaseDates,
+        String originalLanguage
 ){}

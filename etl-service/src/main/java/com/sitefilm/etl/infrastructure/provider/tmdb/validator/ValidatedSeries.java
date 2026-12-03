@@ -33,6 +33,7 @@ public record ValidatedSeries(
         CreditsResponseDto seriesCredits,
         Map<Long, EpisodeDetailsResponse> episodeDetails,
         String posterPath,
-        ContentRatingsResponse contentRatings
+        ContentRatingsResponse contentRatings,
+        String originalLanguage
 ) {
 }

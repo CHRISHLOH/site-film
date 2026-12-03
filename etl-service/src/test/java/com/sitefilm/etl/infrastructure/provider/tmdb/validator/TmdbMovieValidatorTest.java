@@ -88,8 +88,18 @@ class TmdbMovieValidatorTest {
         assertThat(result.spokenLanguages()).isEmpty();
     }
 
+    @Test
+    void passesThroughOriginalLanguage() {
+        MovieDetailsResponseDto movie = movie(550L, "Fight Club", "Fight Club");
+        movie.setOriginalLanguage("en");
+
+        ValidatedMovie result = validator.validateResponseAndGet(movie);
+
+        assertThat(result.originalLanguage()).isEqualTo("en");
+    }
+
     private static MovieDetailsResponseDto movie(Long id, String title, String originalTitle) {
         return new MovieDetailsResponseDto(id, originalTitle, title, null, null,
-                null, null, null, null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null, null, null, null);
     }
 }

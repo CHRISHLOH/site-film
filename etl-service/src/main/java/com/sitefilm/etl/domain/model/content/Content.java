@@ -28,6 +28,7 @@ public class Content {
     private Set<ContentGenre> genres;
     private Set<Short> countries;
     private Set<Short> spokenLanguages;
+    private Short originalLanguageId;
     private Details details;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
