@@ -56,8 +56,8 @@ public class TmdbMovieMapper {
         List<Genre> genres = genresReferenceMapping(movie.genres());
         Set<Country> countries = countriesReferenceMapping(movie.countries());
         Set<Language> spokenLanguages = languagesReferenceMapping(movie.spokenLanguages());
-        List<ProviderCast> cast = mapCast(movie.persons() == null ? null : movie.persons().getCast());
-        List<ProviderCrew> crew = mapCrew(movie.persons() == null ? null : movie.persons().getCrew());
+        List<ProviderCast> cast = mapCast(movie.persons().getCast());
+        List<ProviderCrew> crew = mapCrew(movie.persons().getCrew());
         CreditsImported credits = new CreditsImported(cast, crew);
         return new RawContentData(
                 movie.originalTitle(),

@@ -63,7 +63,7 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
     }
 
     private List<SeasonDetailsResponse> loadSeasons(Long externalId, SeriesDetailsResponse series) {
-        if (series == null || series.getSeasons() == null || series.getSeasons().isEmpty()) {
+        if (series.getSeasons() == null || series.getSeasons().isEmpty()) {
             return Collections.emptyList();
         }
         List<CompletableFuture<SeasonDetailsResponse>> futures = series.getSeasons().stream()
@@ -90,13 +90,13 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
     }
 
     private Map<Long, EpisodeDetailsResponse> loadEpisodeDetails(Long externalId, List<SeasonDetailsResponse> seasons) {
-        if (seasons == null || seasons.isEmpty()) {
+        if (seasons.isEmpty()) {
             return Collections.emptyMap();
         }
         Map<Long, EpisodeDetailsResponse> result = new ConcurrentHashMap<>();
         List<CompletableFuture<EpisodeDetailsResponse>> futures = new ArrayList<>();
         for (SeasonDetailsResponse season : seasons) {
-            if (season == null || season.getSeasonNumber() == null || season.getEpisodes() == null) {
+            if (season.getSeasonNumber() == null || season.getEpisodes() == null) {
                 continue;
             }
             for (EpisodeDto episode : season.getEpisodes()) {
@@ -120,8 +120,7 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
                         log.warn("Не удалось загрузить эпизод S{}E{} сериала id={}: {}", seasonNumber, episodeNumber, externalId, e.getMessage());
                         String payload = "{\"seriesExternalId\":" + externalId + ",\"seasonNumber\":" + seasonNumber
                                 + ",\"episodeNumber\":" + episodeNumber + ",\"episodeExternalId\":" + episode.getExternalId() + "}";
-                        Long recordId = episode.getExternalId() != null ? episode.getExternalId() : externalId;
-                        saveRequestFailure(FailedRecord.forRequest(EntityType.CONTENT_DETAILS, recordId, e, payload));
+                        saveRequestFailure(FailedRecord.forRequest(EntityType.CONTENT_DETAILS, episode.getExternalId(), e, payload));
                         return null;
                     }
                 }, executorService));

@@ -1,0 +1,5 @@
+package com.sitefilm.etl.domain.model.provider.anilist;
+
+public record GenreAnilistProvider(
+        String[] genres
+) { }

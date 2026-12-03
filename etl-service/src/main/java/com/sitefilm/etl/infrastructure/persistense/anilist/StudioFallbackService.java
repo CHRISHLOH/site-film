@@ -1,0 +1,42 @@
+package com.sitefilm.etl.infrastructure.persistense.anilist;
+
+import com.sitefilm.etl.domain.model.studio.Studio;
+import com.sitefilm.etl.domain.port.repository.StudioRepositoryPort;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Slf4j
+@Service
+public class StudioFallbackService {
+    private final StudioRepositoryPort repository;
+    private final FailedRecordsRepository failedRecordsRepository;
+    private final FailedRecordFactory failedRecordFactory;
+
+    public StudioFallbackService(StudioRepositoryPort repository,
+                                 FailedRecordsRepository failedRecordsRepository,
+                                 FailedRecordFactory failedRecordFactory) {
+        this.repository = repository;
+        this.failedRecordsRepository = failedRecordsRepository;
+        this.failedRecordFactory = failedRecordFactory;
+    }
+
+    @Transactional(propagation = Propagation.NESTED)
+    public void saveOneStudioSafely(Studio studio) {
+        try {
+            repository.saveOneStudio(studio);
+        } catch (DataAccessException e) {
+            try {
+                failedRecordsRepository.saveFailedRecord(
+                        failedRecordFactory.getSaveStudioFailedRecord(studio, e)
+                );
+            } catch (RuntimeException ex) {
+                log.error("Не удалось сохранить failed-record для студии externalId={}", studio.getExternalId(), ex);
+            }
+        }
+    }
+}
