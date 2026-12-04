@@ -84,6 +84,17 @@ class ContentTranslationMovieMapperTest {
         assertThat(ru.description()).isNull();
     }
 
+    @Test
+    void nullData_handledGracefully() {
+        List<MovieTranslationDto> translations = List.of(new MovieTranslationDto(null, "RU", "ru", null));
+
+        List<DataContentTranslation> result = mapper.aggregate(translations, "Title", "Desc");
+
+        var ru = findContentByLocale(result, "ru-RU");
+        assertThat(ru.title()).isNull();
+        assertThat(ru.description()).isNull();
+    }
+
     private static MovieTranslationDto dto(String iso639, String iso3166, String title, String description) {
         return new MovieTranslationDto(null, iso3166, iso639,
                 new DataMovieTranslationResponse(null, title, description, null));
