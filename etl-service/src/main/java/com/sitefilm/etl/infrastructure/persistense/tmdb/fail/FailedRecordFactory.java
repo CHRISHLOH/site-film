@@ -5,7 +5,9 @@ import com.sitefilm.etl.domain.model.content.Content;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.model.content.MovieDetails;
 import com.sitefilm.etl.domain.model.content.SeriesDetails;
+import com.sitefilm.etl.domain.model.content.enums.ContentType;
 import com.sitefilm.etl.domain.model.enums.DictionaryType;
+import com.sitefilm.etl.domain.model.enums.SeriesType;
 import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.failed.Stage;
@@ -19,6 +21,7 @@ import com.sitefilm.etl.domain.model.person.PersonIds;
 import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -38,7 +41,12 @@ public class FailedRecordFactory {
                 Stage.DB_SAVE,
                 e.getClass().getName(),
                 e.getMessage(),
-                jsonbMapper.toJson(content),
+                jsonbMapper.toJson(new ContentFailedPayload(
+                        content.getExternalId(),
+                        content.getOriginalTitle(),
+                        content.getContentType(),
+                        content.getStatusId(),
+                        content.getOriginalLanguageId())),
                 null
         );
     }
@@ -77,7 +85,13 @@ public class FailedRecordFactory {
                 Stage.DB_SAVE,
                 e.getClass().getName(),
                 e.getMessage(),
-                jsonbMapper.toJson(details),
+                jsonbMapper.toJson(new SeriesDetailsFailedPayload(
+                        details.numberOfSeasons(),
+                        details.numberOfEpisodes(),
+                        details.firstAirDate(),
+                        details.lastAirDate(),
+                        details.type(),
+                        details.seasons() == null ? 0 : details.seasons().size())),
                 null
         );
     }
@@ -247,6 +261,25 @@ public class FailedRecordFactory {
                 jsonbMapper.toJson(episodePerson),
                 null
         );
+    }
+
+    private record ContentFailedPayload(
+            Long externalId,
+            String originalTitle,
+            ContentType contentType,
+            Short statusId,
+            Short originalLanguageId
+    ) {
+    }
+
+    private record SeriesDetailsFailedPayload(
+            Integer numberOfSeasons,
+            Integer numberOfEpisodes,
+            LocalDate firstAirDate,
+            LocalDate lastAirDate,
+            SeriesType type,
+            int seasonCount
+    ) {
     }
 
     private record SeriesPartRequest(
