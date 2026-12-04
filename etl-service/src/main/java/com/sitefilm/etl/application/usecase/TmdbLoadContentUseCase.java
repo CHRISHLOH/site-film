@@ -27,26 +27,23 @@ public class TmdbLoadContentUseCase {
         ContentProviderPort provider = tmdbContentAdapterFactory.provider(loadContentType);
         Short countPage = provider.countPage();
         ContentLoadStrategy loadStrategy = loadContentFactory.getStrategy(loadContentType);
-        for (int i =  1; i <= countPage; i++) {
-            List<Long> ids = provider.fetchTopRatedIds(i);
-            for (Long id : ids) {
-                try {
-                    loadStrategy.loadContent(id);
-                } catch (RuntimeException e) {
-                    log.error("Ошибка загрузки контента externalId={}", id, e);
-                }
-            }
+        for (int i = 1; i <= countPage; i++) {
+            loadPage(provider, loadStrategy, i);
         }
     }
 
     public void loadOne(LoadContentType loadContentType, int page) {
         tmdbDictionariesLoadUseCase.loadDictionaries();
         ContentProviderPort provider = tmdbContentAdapterFactory.provider(loadContentType);
-        List<Long> ids = provider.fetchTopRatedIds(page);
         ContentLoadStrategy loadStrategy = loadContentFactory.getStrategy(loadContentType);
+        loadPage(provider, loadStrategy, page);
+    }
+
+    private void loadPage(ContentProviderPort provider, ContentLoadStrategy strategy, int page) {
+        List<Long> ids = provider.fetchTopRatedIds(page);
         for (Long id : ids) {
             try {
-                loadStrategy.loadContent(id);
+                strategy.loadContent(id);
             } catch (RuntimeException e) {
                 log.error("Ошибка загрузки контента externalId={}", id, e);
             }
