@@ -38,6 +38,13 @@ public enum CareerType {
                 .orElse(UNKNOWN);
     }
 
+    public static CareerType fromKnownForDepartment(String knownForDepartment) {
+        if ("Acting".equals(knownForDepartment)) {
+            return ACTORS;
+        }
+        return fromTmdb(knownForDepartment);
+    }
+
     public static CareerType fromId(Short id) {
         return Arrays.stream(values())
                 .filter(t -> Objects.equals(t.getId(), id))

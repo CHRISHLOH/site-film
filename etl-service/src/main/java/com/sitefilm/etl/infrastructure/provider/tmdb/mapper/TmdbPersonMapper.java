@@ -36,20 +36,10 @@ public class TmdbPersonMapper {
             rawPersonData.setDeathDate(personDto.getDeathDate());
             rawPersonData.setGender(Gender.fromId(gender));
             rawPersonData.setBirthPlace(personDto.getPlaceOfBirth());
-            rawPersonData.setKnownAs(knownAsMapping(personDto.getKnownAs()));
+            rawPersonData.setKnownAs(CareerType.fromKnownForDepartment(personDto.getKnownAs()));
             rawPersonData.setSource(SOURCE);
             rawPersonData.setPersonTranslations(personTranslations);
             return rawPersonData;
         }).toList();
-    }
-
-    private CareerType knownAsMapping(String type) {
-        if ("Acting".equals(type)) {
-            return CareerType.ACTORS;
-        }
-        return Arrays.stream(CareerType.values())
-                .filter(c -> c.getValue().equals(type))
-                .findFirst()
-                .orElse(CareerType.UNKNOWN);
     }
 }
