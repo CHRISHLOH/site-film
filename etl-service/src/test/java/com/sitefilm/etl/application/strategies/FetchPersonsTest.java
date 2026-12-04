@@ -24,7 +24,6 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anySet;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -54,7 +53,7 @@ class FetchPersonsTest {
         when(personMapper.concatPersons(credits)).thenReturn(List.of(CAST_ID, CREW_ID));
         when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of());
         when(personRepo.getPersonsWithId(any())).thenReturn(List.of(new PersonIds(10L, CAST_ID)));
-        when(personProvider.fetchPersons(any(), anySet()))
+        when(personProvider.fetchPersons(any()))
                 .thenReturn(List.of(person(CREW_ID)));
         when(personMapper.aggregateToDomain(any())).thenReturn(List.of(
                 Person.builder().name("New").externalId(CREW_ID).source(Source.TMDB).build()));
@@ -71,12 +70,12 @@ class FetchPersonsTest {
     }
 
     @Test
-    void fetchesEpisodeOnlyPersons_asAugmentedCredits() {
+    void fetchesEpisodeOnlyPersons() {
         ProviderCredits credits = credits();
         when(personMapper.concatPersons(credits)).thenReturn(List.of());
         when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of(EP_PERSON_ID));
         when(personRepo.getPersonsWithId(any())).thenReturn(List.of());
-        when(personProvider.fetchPersons(any(), anySet())).thenReturn(List.of(person(EP_PERSON_ID)));
+        when(personProvider.fetchPersons(any())).thenReturn(List.of(person(EP_PERSON_ID)));
         when(personMapper.aggregateToDomain(any())).thenReturn(List.of(
                 Person.builder().externalId(EP_PERSON_ID).source(Source.TMDB).build()));
         when(roleCollector.collectRoles(any())).thenReturn(Map.of());
@@ -107,7 +106,7 @@ class FetchPersonsTest {
         when(personMapper.concatPersons(credits)).thenReturn(List.of(CAST_ID));
         when(roleCollector.episodePersonExternalIds(any())).thenReturn(List.of());
         when(personRepo.getPersonsWithId(any())).thenReturn(List.of());
-        when(personProvider.fetchPersons(any(), anySet())).thenReturn(List.of());
+        when(personProvider.fetchPersons(any())).thenReturn(List.of());
         when(personMapper.aggregateToDomain(any())).thenReturn(List.of());
         when(roleCollector.collectRoles(credits)).thenReturn(Map.of());
 

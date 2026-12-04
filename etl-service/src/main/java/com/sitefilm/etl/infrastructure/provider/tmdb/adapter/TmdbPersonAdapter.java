@@ -5,9 +5,6 @@ import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordRecorder;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawPersonData;
-import com.sitefilm.etl.domain.model.provider.ProviderCast;
-import com.sitefilm.etl.domain.model.provider.ProviderCredits;
-import com.sitefilm.etl.domain.model.provider.ProviderCrew;
 import com.sitefilm.etl.domain.model.provider.ProviderPerson;
 import com.sitefilm.etl.domain.port.api.PersonProviderPort;
 import com.sitefilm.etl.infrastructure.provider.tmdb.client.RateLimitedTmdbClient;
@@ -20,7 +17,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Semaphore;
-import java.util.stream.Stream;
 
 @Slf4j
 @Component
@@ -40,16 +36,8 @@ public class TmdbPersonAdapter implements PersonProviderPort {
 
 
     @Override
-    public List<ProviderPerson> fetchPersons(ProviderCredits credits, Set<Long> existPersonIds) {
-        List<Long> personIds = Stream.concat(
-                        credits.cast().stream().map(ProviderCast::externalId),
-                        credits.crew().stream().map(ProviderCrew::externalId)
-                )
-                .distinct()
-                .filter(personId ->
-                        !existPersonIds.contains(personId)
-                )
-                .toList();
+    public List<ProviderPerson> fetchPersons(Collection<Long> idsToFetch) {
+        List<Long> personIds = List.copyOf(idsToFetch);
         log.info("Загруз инфо о персонах");
         if (personIds.isEmpty()) {
             return Collections.emptyList();

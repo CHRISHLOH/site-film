@@ -1,7 +1,5 @@
 package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 
-import com.sitefilm.etl.domain.model.provider.ProviderCast;
-import com.sitefilm.etl.domain.model.provider.ProviderCredits;
 import com.sitefilm.etl.domain.model.provider.ProviderPerson;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordRecorder;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawPersonData;
@@ -13,7 +11,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpServerErrorException;
 
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -39,11 +36,7 @@ class TmdbPersonAdapterTest {
             when(tmdbClient.loadPersonDetails(2L)).thenReturn(okDto);
             when(mapper.castMapping(List.of(okDto))).thenReturn(List.of(mock(RawPersonData.class)));
 
-            ProviderCredits credits = new ProviderCredits(
-                    List.of(new ProviderCast(1L, "A", (short) 0), new ProviderCast(2L, "B", (short) 1)),
-                    List.of());
-
-            List<ProviderPerson> result = adapter.fetchPersons(credits, Set.of());
+            List<ProviderPerson> result = adapter.fetchPersons(List.of(1L, 2L));
 
             assertThat(result).hasSize(1);
             verify(recorder).record(any());
