@@ -3,6 +3,7 @@ package com.sitefilm.etl.infrastructure.persistense.tmdb.repository;
 import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.enums.DictionaryType;
 import com.sitefilm.etl.domain.port.repository.ContentStatusRepositoryPort;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
@@ -10,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Slf4j
 @Repository
 public class ContentStatusRepositoryAdapter implements ContentStatusRepositoryPort {
 
@@ -53,6 +55,9 @@ public class ContentStatusRepositoryAdapter implements ContentStatusRepositoryPo
                 source.getId(),
                 externalKey
         );
+        if (ids.isEmpty()) {
+            log.warn("Неизвестный статус контента: source={}, externalKey={} — подставлен UNKNOWN", source, externalKey);
+        }
         Short resolved = ids.isEmpty() ? unknownId() : ids.get(0);
         if (resolved != null) {
             mappingCache.put(cacheKey, resolved);
