@@ -49,8 +49,8 @@ public class TmdbMovieAdapter implements ContentProviderPort {
             ValidatedMovie validatedMovie = validator.validateResponseAndGet(movie);
             RawContentData raw = movieMapper.fetchDetails(validatedMovie);
             return raw.toProviderContent();
-        } catch (ContentValidationException e) {
-            log.warn("Валидация деталей фильма id={} не пройдена: {}", externalId, e.getMessage());
+        } catch (RuntimeException e) {
+            log.warn("Не удалось загрузить детали фильма id={}: {}", externalId, e.getMessage());
             String payload = "{\"reason\":\"Movie details load failed\"}";
             saveRequestFailure(FailedRecord.forRequest(EntityType.CONTENT, externalId, e, payload));
             throw e;

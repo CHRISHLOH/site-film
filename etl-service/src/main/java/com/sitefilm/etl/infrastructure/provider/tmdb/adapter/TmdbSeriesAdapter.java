@@ -51,15 +51,22 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
 
     @Override
     public ProviderContent fetchDetails(Long externalId) {
-        SeriesDetailsResponse series = coreTmdbClient.loadSeriesDetails(externalId);
-        if (series == null) {
-            throw new ContentValidationException("series details response is null");
+        try {
+            SeriesDetailsResponse series = coreTmdbClient.loadSeriesDetails(externalId);
+            if (series == null) {
+                throw new ContentValidationException("series details response is null");
+            }
+            List<SeasonDetailsResponse> seasons = loadSeasons(externalId, series);
+            Map<Long, EpisodeDetailsResponse> episodeDetails = loadEpisodeDetails(externalId, seasons);
+            ValidatedSeries validated = validator.validateAndGet(series, seasons, episodeDetails);
+            RawContentData raw = seriesMapper.fetchDetails(validated);
+            return raw.toProviderContent();
+        } catch (RuntimeException e) {
+            log.warn("Не удалось загрузить детали сериала id={}: {}", externalId, e.getMessage());
+            String payload = "{\"reason\":\"Series details load failed\"}";
+            saveRequestFailure(FailedRecord.forRequest(EntityType.CONTENT, externalId, e, payload));
+            throw e;
         }
-        List<SeasonDetailsResponse> seasons = loadSeasons(externalId, series);
-        Map<Long, EpisodeDetailsResponse> episodeDetails = loadEpisodeDetails(externalId, seasons);
-        ValidatedSeries validated = validator.validateAndGet(series, seasons, episodeDetails);
-        RawContentData raw = seriesMapper.fetchDetails(validated);
-        return raw.toProviderContent();
     }
 
     private List<SeasonDetailsResponse> loadSeasons(Long externalId, SeriesDetailsResponse series) {
