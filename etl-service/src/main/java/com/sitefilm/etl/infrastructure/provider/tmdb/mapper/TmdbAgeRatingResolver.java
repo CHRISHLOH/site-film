@@ -9,14 +9,16 @@ import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 /**
  * Приводит сертификации TMDB к каноническому рейтингу через dictionary_external_mappings
  * (entity_type=5, ключ "<ISO>:<сертификация>"). Приоритет: US, затем страны производства,
- * затем любая доступная. Неизвестный ключ — failed-record и переход к следующему кандидату.
+ * затем любая доступная. Неизвестные ключи пишутся в failed-record, только если ни один кандидат не разрешился.
  */
 @Component
 public class TmdbAgeRatingResolver {
@@ -43,6 +45,7 @@ public class TmdbAgeRatingResolver {
         priority.add("US");
         priority.addAll(productionCountries);
         priority.addAll(certByCountry.keySet());
+        List<String> unknownKeys = new ArrayList<>();
         for (String iso : priority) {
             String cert = certByCountry.get(iso);
             if (cert == null) continue;
@@ -51,6 +54,9 @@ public class TmdbAgeRatingResolver {
             if (canonicalId != null) {
                 return AgeRating.getById(canonicalId);
             }
+            unknownKeys.add(key);
+        }
+        for (String key : unknownKeys) {
             failedRecordsRepository.saveFailedRecord(
                     failedRecordFactory.getUnknownDictionaryKeyFailedRecord(
                             EntityType.CONTENT, contentExternalId, DictionaryType.AGE_RATING, key)
