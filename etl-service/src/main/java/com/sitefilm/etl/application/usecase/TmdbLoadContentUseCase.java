@@ -31,7 +31,7 @@ public class TmdbLoadContentUseCase {
             List<Long> ids = provider.fetchTopRatedIds(i);
             for (Long id : ids) {
                 try {
-                    loadStrategy.loadContent(id, loadContentType);
+                    loadStrategy.loadContent(id);
                 } catch (RuntimeException e) {
                     log.error("Ошибка загрузки контента externalId={}", id, e);
                 }
@@ -46,7 +46,7 @@ public class TmdbLoadContentUseCase {
         ContentLoadStrategy loadStrategy = loadContentFactory.getStrategy(loadContentType);
         for (Long id : ids) {
             try {
-                loadStrategy.loadContent(id,  loadContentType);
+                loadStrategy.loadContent(id);
             } catch (RuntimeException e) {
                 log.error("Ошибка загрузки контента externalId={}", id, e);
             }
