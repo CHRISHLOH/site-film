@@ -96,6 +96,11 @@ public class TmdbPersonAdapter implements PersonProviderPort {
                 String payload = "{\"reason\":\"Not found\"}";
                 recorder.record(() -> FailedRecord.forRequest(EntityType.PERSON, personId, e, payload));
                 return Optional.empty();
+            } catch (RuntimeException e) {
+                log.error("Не удалось загрузить персону id={}", personId, e);
+                recorder.record(() -> FailedRecord.forRequest(EntityType.PERSON, personId, e,
+                        "{\"reason\":\"Request failed\"}"));
+                return Optional.empty();
             } finally {
                 semaphore.release();
             }
