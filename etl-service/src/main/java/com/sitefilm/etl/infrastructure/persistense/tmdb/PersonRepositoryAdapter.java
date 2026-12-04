@@ -3,6 +3,7 @@ package com.sitefilm.etl.infrastructure.persistense.tmdb;
 import com.sitefilm.etl.domain.model.Source;
 import com.sitefilm.etl.domain.model.enums.ExternalRefEntityType;
 import com.sitefilm.etl.domain.model.enums.ExternalRefKind;
+import com.sitefilm.etl.domain.model.person.CareerType;
 import com.sitefilm.etl.domain.model.person.Person;
 import com.sitefilm.etl.domain.model.person.PersonIds;
 import com.sitefilm.etl.domain.model.person.PersonTranslationRow;
@@ -171,7 +172,7 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
         ps.setObject(3, person.getDeathDate() != null ? Date.valueOf(person.getDeathDate()) : null);
         ps.setInt(4, person.getGender().getGenderId());
         ps.setString(5, person.getBirthPlace());
-        ps.setInt(6, person.getKnownAs() != null ? person.getKnownAs().getId() : 1);
+        ps.setInt(6, person.getKnownAs() != null ? person.getKnownAs().getId() : CareerType.UNKNOWN.getId());
         ps.setString(7, person.getPhotoUrl());
         ps.setInt(8, person.getSource().getId());
     }
@@ -183,7 +184,7 @@ public class PersonRepositoryAdapter implements PersonRepositoryPort {
                 person.getDeathDate() != null ? Date.valueOf(person.getDeathDate()) : null,
                 person.getGender().getGenderId(),
                 person.getBirthPlace(),
-                person.getKnownAs() != null ? person.getKnownAs().getId() : 1,
+                person.getKnownAs() != null ? person.getKnownAs().getId() : CareerType.UNKNOWN.getId(),
                 person.getPhotoUrl(),
                 person.getSource().getId()
         };
