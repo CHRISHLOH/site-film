@@ -22,18 +22,11 @@ public class ContentTranslationSeriesMapper extends AbstractContentTranslationMa
         List<DataContentTranslation> result = new ArrayList<>();
         if (translations != null) {
             for (SeriesTranslationsDto translation : translations) {
-                String iso639 = translation.getIso639();
-                String iso3166 = translation.getIso3166();
-                if (!ISO_639_1.contains(iso639) || !ISO_3166_1.contains(iso3166)) {
-                    continue;
-                }
                 SeriesDataTranslations data = translation.getData();
-                String title = data != null && data.getName() != null && !data.getName().isBlank()
-                        ? data.getName() : null;
-                String description = data != null && data.getOverview() != null && !data.getOverview().isBlank()
-                        ? data.getOverview() : null;
-                result.add(new DataContentTranslation(
-                        localeRegistry.locale639ToDB(iso639), title, description, null));
+                toTranslation(translation.getIso639(), translation.getIso3166(),
+                        data == null ? null : data.getName(),
+                        data == null ? null : data.getOverview())
+                        .ifPresent(result::add);
             }
         }
         result.add(requestTranslation(requestName, requestOverview));
