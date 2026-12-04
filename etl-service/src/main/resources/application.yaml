@@ -54,12 +54,3 @@ translation:
 
 server:
   port: 9090
-
-logging:
-  level:
-    org:
-      core:
-        JdbcTemplate: DEBUG
-        web:
-          client:
-            RestClient: DEBUG

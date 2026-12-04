@@ -8,7 +8,7 @@ import java.util.Objects;
 public enum Gender {
     UNKNOWN((short) 0, "unknown"),
     FEMALE((short) 1, "female"),
-    MALE((short) 2, "male");;
+    MALE((short) 2, "male");
 
     private final String gender;
     private final Short genderId;
