@@ -33,8 +33,8 @@ public class TmdbMovieValidator {
         CreditsResponseDto persons = Objects.requireNonNullElseGet(movie.getPersons(), CreditsResponseDto::new);
         return new ValidatedMovie(
                 externalId,
-                title,
                 originalTitle,
+                title,
                 movie.getOverview(),
                 movie.getStatus(),
                 Objects.requireNonNullElseGet(movie.getGenres(), Collections::emptyList),

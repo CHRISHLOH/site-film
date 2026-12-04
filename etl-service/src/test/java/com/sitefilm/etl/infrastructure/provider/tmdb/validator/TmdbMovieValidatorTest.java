@@ -89,6 +89,13 @@ class TmdbMovieValidatorTest {
     }
 
     @Test
+    void keepsTitleAndOriginalTitleInTheirOwnFields() {
+        ValidatedMovie result = validator.validateResponseAndGet(movie(496243L, "Parasite", "기생충"));
+        assertThat(result.title()).isEqualTo("Parasite");
+        assertThat(result.originalTitle()).isEqualTo("기생충");
+    }
+
+    @Test
     void passesThroughOriginalLanguage() {
         MovieDetailsResponseDto movie = movie(550L, "Fight Club", "Fight Club");
         movie.setOriginalLanguage("en");
