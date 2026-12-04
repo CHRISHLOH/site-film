@@ -5,7 +5,7 @@ import com.sitefilm.etl.application.model.enums.LoadContentType;
 import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
-import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordRecorder;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.response.ContentIdDto;
 import com.sitefilm.etl.domain.port.api.ContentProviderPort;
@@ -29,14 +29,14 @@ public class TmdbMovieAdapter implements ContentProviderPort {
     private final RateLimitedTmdbClient coreTmdbClient;
     private final TmdbMovieMapper movieMapper;
     private final TmdbMovieValidator validator;
-    private final FailedRecordRepositoryPort failedRecordsRepository;
+    private final FailedRecordRecorder recorder;
 
     public TmdbMovieAdapter(RateLimitedTmdbClient coreTmdbClient, TmdbMovieMapper movieMapper, TmdbMovieValidator validator,
-                            FailedRecordRepositoryPort failedRecordsRepository) {
+                            FailedRecordRecorder recorder) {
         this.coreTmdbClient = coreTmdbClient;
         this.movieMapper = movieMapper;
         this.validator = validator;
-        this.failedRecordsRepository = failedRecordsRepository;
+        this.recorder = recorder;
     }
 
     @Override
@@ -58,11 +58,7 @@ public class TmdbMovieAdapter implements ContentProviderPort {
     }
 
     private void saveRequestFailure(FailedRecord failedRecord) {
-        try {
-            failedRecordsRepository.saveFailedRecord(failedRecord);
-        } catch (RuntimeException e) {
-            log.error("Не удалось сохранить запись об ошибке запроса TMDB", e);
-        }
+        recorder.record(() -> failedRecord);
     }
 
     @Override

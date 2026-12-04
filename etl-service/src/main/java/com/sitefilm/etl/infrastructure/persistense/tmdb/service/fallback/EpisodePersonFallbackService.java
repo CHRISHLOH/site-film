@@ -3,7 +3,7 @@ package com.sitefilm.etl.infrastructure.persistense.tmdb.service.fallback;
 import com.sitefilm.etl.domain.model.ref.EpisodePerson;
 import com.sitefilm.etl.domain.port.repository.EpisodePersonRepositoryPort;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordFactory;
-import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordsRepository;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordRecorder;
 import com.sitefilm.etl.infrastructure.persistense.tmdb.service.SavepointExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
@@ -13,16 +13,16 @@ import org.springframework.stereotype.Service;
 @Service
 public class EpisodePersonFallbackService {
     private final EpisodePersonRepositoryPort repository;
-    private final FailedRecordsRepository failedRecordsRepository;
+    private final FailedRecordRecorder recorder;
     private final FailedRecordFactory failedRecordFactory;
     private final SavepointExecutor savepoint;
 
     public EpisodePersonFallbackService(EpisodePersonRepositoryPort repository,
-                                        FailedRecordsRepository failedRecordsRepository,
+                                        FailedRecordRecorder recorder,
                                         FailedRecordFactory failedRecordFactory,
                                         SavepointExecutor savepoint) {
         this.repository = repository;
-        this.failedRecordsRepository = failedRecordsRepository;
+        this.recorder = recorder;
         this.failedRecordFactory = failedRecordFactory;
         this.savepoint = savepoint;
     }
@@ -33,9 +33,7 @@ public class EpisodePersonFallbackService {
         } catch (DataAccessException ex) {
             log.error("Ошибка сохранения episode_person: episodeId={}, personId={}, careerId={}, guest={}",
                     p.episodeId(), p.personId(), p.jobId(), p.guest(), ex);
-            failedRecordsRepository.saveFailedRecord(
-                    failedRecordFactory.getEpisodePersonFailedRecord(p, ex)
-            );
+            recorder.record(() -> failedRecordFactory.getEpisodePersonFailedRecord(p, ex));
         }
     }
 }

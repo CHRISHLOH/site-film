@@ -3,7 +3,7 @@ package com.sitefilm.etl.infrastructure.provider.tmdb.adapter;
 import com.sitefilm.etl.application.ex.PersonNotFoundException;
 import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
-import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordRecorder;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawPersonData;
 import com.sitefilm.etl.domain.model.provider.ProviderCast;
 import com.sitefilm.etl.domain.model.provider.ProviderCredits;
@@ -29,13 +29,13 @@ public class TmdbPersonAdapter implements PersonProviderPort {
     private final ExecutorService executorService;
     private final TmdbPersonMapper mapper;
     private final Semaphore semaphore = new Semaphore(20);
-    private final FailedRecordRepositoryPort failedRecordsRepository;
+    private final FailedRecordRecorder recorder;
 
-    public TmdbPersonAdapter(RateLimitedTmdbClient tmdbClient, ExecutorService executorService, TmdbPersonMapper mapper, FailedRecordRepositoryPort failedRecordsRepository) {
+    public TmdbPersonAdapter(RateLimitedTmdbClient tmdbClient, ExecutorService executorService, TmdbPersonMapper mapper, FailedRecordRecorder recorder) {
         this.tmdbClient = tmdbClient;
         this.executorService = executorService;
         this.mapper = mapper;
-        this.failedRecordsRepository = failedRecordsRepository;
+        this.recorder = recorder;
     }
 
 
@@ -94,13 +94,7 @@ public class TmdbPersonAdapter implements PersonProviderPort {
             } catch (PersonNotFoundException e) {
                 log.error("Человек не найден с id:{}", personId);
                 String payload = "{\"reason\":\"Not found\"}";
-                try {
-                    failedRecordsRepository.saveFailedRecord(
-                            FailedRecord.forRequest(EntityType.PERSON, personId, e, payload)
-                    );
-                } catch (RuntimeException ex) {
-                    log.error("Не удалось сохранить failed-record для персоны id={}", personId, ex);
-                }
+                recorder.record(() -> FailedRecord.forRequest(EntityType.PERSON, personId, e, payload));
                 return Optional.empty();
             } finally {
                 semaphore.release();

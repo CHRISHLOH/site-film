@@ -6,7 +6,7 @@ import com.sitefilm.etl.domain.model.failed.EntityType;
 import com.sitefilm.etl.domain.model.failed.FailedRecord;
 import com.sitefilm.etl.domain.model.provider.ProviderContent;
 import com.sitefilm.etl.domain.port.api.ContentProviderPort;
-import com.sitefilm.etl.domain.port.repository.FailedRecordRepositoryPort;
+import com.sitefilm.etl.infrastructure.persistense.tmdb.fail.FailedRecordRecorder;
 import com.sitefilm.etl.infrastructure.provider.tmdb.adapter.imported.RawContentData;
 import com.sitefilm.etl.infrastructure.provider.tmdb.client.RateLimitedTmdbClient;
 import com.sitefilm.etl.infrastructure.provider.tmdb.mapper.TmdbSeriesMapper;
@@ -35,18 +35,18 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
     private final TmdbSeriesMapper seriesMapper;
     private final TmdbSeriesValidator validator;
     private final ExecutorService executorService;
-    private final FailedRecordRepositoryPort failedRecordsRepository;
+    private final FailedRecordRecorder recorder;
 
     public TmdbSeriesAdapter(RateLimitedTmdbClient coreTmdbClient,
                               TmdbSeriesMapper seriesMapper,
                               TmdbSeriesValidator validator,
                               ExecutorService executorService,
-                              FailedRecordRepositoryPort failedRecordsRepository) {
+                              FailedRecordRecorder recorder) {
         this.coreTmdbClient = coreTmdbClient;
         this.seriesMapper = seriesMapper;
         this.validator = validator;
         this.executorService = executorService;
-        this.failedRecordsRepository = failedRecordsRepository;
+        this.recorder = recorder;
     }
 
     @Override
@@ -132,11 +132,7 @@ public class TmdbSeriesAdapter implements ContentProviderPort {
     }
 
     private void saveRequestFailure(FailedRecord failedRecord) {
-        try {
-            failedRecordsRepository.saveFailedRecord(failedRecord);
-        } catch (RuntimeException e) {
-            log.error("Не удалось сохранить запись об ошибке запроса TMDB", e);
-        }
+        recorder.record(() -> failedRecord);
     }
 
     @Override
