@@ -4,6 +4,7 @@ import com.sitefilm.etl.application.collector.MissingTranslationProcessor;
 import com.sitefilm.etl.domain.model.content.DataContentTranslation;
 import com.sitefilm.etl.domain.model.content.Season;
 import com.sitefilm.etl.domain.model.ref.SeasonTranslationRow;
+import com.sitefilm.etl.domain.model.translations.TranslationProcess;
 import com.sitefilm.etl.domain.port.repository.SeriesDetailsRepositoryPort;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ public class SeasonTranslationPersistenceHelper {
 
     public void saveTranslations(List<Season> validSeasons, Map<Short, Long> seasonIdsByNumber, Long contentId) {
         List<SeasonTranslationRow> seasonTranslationRows = new ArrayList<>();
+        List<TranslationProcess> missingTranslations = new ArrayList<>();
         for (Season season : validSeasons) {
             Long seasonId = seasonIdsByNumber.get(season.seasonNumber().shortValue());
             if (seasonId == null) {
@@ -38,9 +40,10 @@ public class SeasonTranslationPersistenceHelper {
                 for (DataContentTranslation t : season.translations()) {
                     seasonTranslationRows.add(SeasonTranslationRow.of(seasonId, t));
                 }
-                missingTranslationProcessor.saveMissingSeasonTranslations(season.translations(), seasonId);
+                missingTranslations.addAll(missingTranslationProcessor.collectMissingSeasonTranslations(season.translations(), seasonId));
             }
         }
         repository.saveSeasonTranslations(seasonTranslationRows);
+        missingTranslationProcessor.saveProcesses(missingTranslations);
     }
 }

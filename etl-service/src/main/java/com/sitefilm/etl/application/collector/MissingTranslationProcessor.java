@@ -25,20 +25,27 @@ public class MissingTranslationProcessor {
         saveMissingTranslations(contentTranslations, contentId, TranslationContentType.CONTENT);
     }
 
-    public void saveMissingSeasonTranslations(List<DataContentTranslation> seasonTranslations, Long seasonId) {
-        saveMissingTranslations(seasonTranslations, seasonId, TranslationContentType.SEASON);
+    public List<TranslationProcess> collectMissingSeasonTranslations(List<DataContentTranslation> seasonTranslations, Long seasonId) {
+        return collectMissingTranslations(seasonTranslations, seasonId, TranslationContentType.SEASON);
     }
 
-    public void saveMissingEpisodeTranslations(List<DataContentTranslation> episodeTranslations, Long episodeId) {
-        saveMissingTranslations(episodeTranslations, episodeId, TranslationContentType.EPISODE);
+    public List<TranslationProcess> collectMissingEpisodeTranslations(List<DataContentTranslation> episodeTranslations, Long episodeId) {
+        return collectMissingTranslations(episodeTranslations, episodeId, TranslationContentType.EPISODE);
+    }
+
+    public void saveProcesses(List<TranslationProcess> processes) {
+        if (!processes.isEmpty()) {
+            translationsRepositoryAdapter.saveProcess(processes);
+        }
     }
 
     private void saveMissingTranslations(List<DataContentTranslation> translations, Long entityId, TranslationContentType contentType) {
+        saveProcesses(collectMissingTranslations(translations, entityId, contentType));
+    }
+
+    private List<TranslationProcess> collectMissingTranslations(List<DataContentTranslation> translations, Long entityId, TranslationContentType contentType) {
         List<DataContentTranslatableField> translatableFields = translations.stream().map(DataContentTranslatableField::new).toList();
-        List<TranslationProcess> tp = missingTranslationCollector.collectMissingTranslations(translatableFields, entityId, contentType);
-        if (!tp.isEmpty()) {
-            translationsRepositoryAdapter.saveProcess(tp);
-        }
+        return missingTranslationCollector.collectMissingTranslations(translatableFields, entityId, contentType);
     }
 
     public void saveMissingPersonTranslations(List<PersonTransferTranslation> persons) {
