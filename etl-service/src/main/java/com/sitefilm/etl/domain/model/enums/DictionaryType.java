@@ -16,7 +16,9 @@ public enum DictionaryType {
     LANGUAGE((short) 4),
     AGE_RATING((short) 5),
     TAG((short) 6),
-    CONTENT_STATUS((short) 7);
+    CONTENT_STATUS((short) 7),
+    MEDIA_FORMAT((short) 8),
+    RELATION_TYPE((short) 9);
 
     private final short value;
 

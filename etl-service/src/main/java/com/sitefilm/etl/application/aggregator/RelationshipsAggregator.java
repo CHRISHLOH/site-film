@@ -44,7 +44,8 @@ public class RelationshipsAggregator {
                         person.id(),
                         role.careerId(),
                         role.character(),
-                        role.order()
+                        role.order(),
+                        null
                 ));
             }
         }

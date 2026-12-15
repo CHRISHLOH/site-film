@@ -29,6 +29,23 @@ class TmdbAgeRatingResolverTest {
             ageRatingRepository, failedRecordsRepository, mock(FailedRecordFactory.class));
 
     @Test
+    void notRatedIdMapsToEnumConstant() {
+        assertThat(AgeRating.getById((short) 6)).isEqualTo(AgeRating.NOT_RATED);
+    }
+
+    @Test
+    void notRatedKeyResolvesWithoutFailedRecord() {
+        when(ageRatingRepository.resolveId(Source.TMDB, "US:NR")).thenReturn((short) 6);
+        Map<String, String> certs = new LinkedHashMap<>();
+        certs.put("US", "NR");
+
+        AgeRating result = resolver.resolve(550L, certs, Set.of());
+
+        assertThat(result).isEqualTo(AgeRating.NOT_RATED);
+        verify(failedRecordsRepository, never()).saveFailedRecord(any());
+    }
+
+    @Test
     void unknownCandidateIsNotRecordedWhenLaterCandidateResolves() {
         when(ageRatingRepository.resolveId(Source.TMDB, "US:XYZ")).thenReturn(null);
         when(ageRatingRepository.resolveId(Source.TMDB, "FR:U")).thenReturn((short) 3);

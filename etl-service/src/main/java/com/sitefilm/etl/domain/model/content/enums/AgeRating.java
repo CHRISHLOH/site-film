@@ -11,6 +11,8 @@ import lombok.Getter;
  *
  * <p>Сертификации TMDB приводятся к канону через {@code dictionary_external_mappings}
  * с ключом {@code "<ISO_3166_1>:<сертификация">}, например {@code US:PG-13}, {@code FR:M/18}.
+ *
+ * <p>id 6 (NR, «Not Rated») добавлен миграцией 016.
  */
 @Getter
 public enum AgeRating {
@@ -18,7 +20,8 @@ public enum AgeRating {
     SIX_PLUS((short) 2, "6+"),
     TWELVE_PLUS((short) 3, "12+"),
     SIXTEEN_PLUS((short) 4, "16+"),
-    EIGHTEEN_PLUS((short) 5, "18+");
+    EIGHTEEN_PLUS((short) 5, "18+"),
+    NOT_RATED((short) 6, "NR");
 
     private final short id;
     private final String code;

@@ -75,9 +75,9 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
     @Override
     public void saveContentPerson(List<ContentPerson> contentPersons) {
         String sql = """
-                INSERT INTO content_service.content_persons(content_id, person_id, career_id, character_name, display_order_in_content)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (content_id, person_id, career_id) DO NOTHING
+                INSERT INTO content_service.content_persons(content_id, person_id, career_id, character_name, display_order_in_content, language_id)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (content_id, person_id, career_id, COALESCE(character_name, ''), COALESCE(language_id, 0)) DO NOTHING
                 """;
         jdbcTemplate.batchUpdate(
                 sql,
@@ -89,6 +89,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
                     ps.setShort(3, cp.jobId());
                     ps.setString(4, cp.characterName());
                     ps.setObject(5, cp.displayOrder(), Types.SMALLINT);
+                    ps.setObject(6, cp.languageId(), Types.SMALLINT);
                 }
         );
     }
@@ -145,9 +146,9 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
     @Override
     public void saveOneContentPerson(ContentPerson cp) {
         String sql = """
-                INSERT INTO content_service.content_persons(content_id, person_id, career_id, character_name, display_order_in_content)
-                VALUES (?, ?, ?, ?, ?)
-                ON CONFLICT (content_id, person_id, career_id) DO NOTHING
+                INSERT INTO content_service.content_persons(content_id, person_id, career_id, character_name, display_order_in_content, language_id)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT (content_id, person_id, career_id, COALESCE(character_name, ''), COALESCE(language_id, 0)) DO NOTHING
                 """;
         jdbcTemplate.update(
                 sql,
@@ -157,6 +158,7 @@ public class RelationshipsRepositoryAdapter implements RelationshipsRepositoryPo
                     ps.setShort(3, cp.jobId());
                     ps.setString(4, cp.characterName());
                     ps.setObject(5, cp.displayOrder(), Types.SMALLINT);
+                    ps.setObject(6, cp.languageId(), Types.SMALLINT);
                 }
         );
     }

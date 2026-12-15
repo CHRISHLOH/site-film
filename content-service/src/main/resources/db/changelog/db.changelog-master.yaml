@@ -29,3 +29,15 @@ databaseChangeLog:
       file: db/changelog/dev-0.1.0/db.changelog-014.sql
   - include:
       file: db/changelog/dev-0.1.0/db.changelog-015.sql
+  - include:
+      file: db/changelog/dev-0.1.0/db.changelog-016.sql
+  - include:
+      file: db/changelog/dev-0.1.0/db.changelog-017.sql
+  - include:
+      file: db/changelog/dev-0.1.0/db.changelog-018.sql
+  - include:
+      file: db/changelog/dev-0.1.0/db.changelog-019.sql
+  - include:
+      file: db/changelog/dev-0.1.0/db.changelog-020.sql
+  - include:
+      file: db/changelog/dev-0.1.0/db.changelog-021.sql

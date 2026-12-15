@@ -52,5 +52,8 @@ translation:
     scheduler:
       enabled: false
 
+anilist:
+  url: 'https://graphql.anilist.co'
+
 server:
   port: 9090

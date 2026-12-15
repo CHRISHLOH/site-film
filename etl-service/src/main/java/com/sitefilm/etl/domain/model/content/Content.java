@@ -29,6 +29,9 @@ public class Content {
     private Set<Short> countries;
     private Set<Short> spokenLanguages;
     private Short originalLanguageId;
+    private Short mediaFormatId;
+    private Boolean isAdult;
+    private Short originCountryId;
     private Details details;
     private OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;

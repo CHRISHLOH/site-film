@@ -36,6 +36,9 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                         age_rating_id = COALESCE(?, age_rating_id),
                         poster_url = COALESCE(?, poster_url),
                         original_language_id = COALESCE(?, original_language_id),
+                        media_format_id = COALESCE(?, media_format_id),
+                        is_adult = COALESCE(?, is_adult),
+                        origin_country_id = COALESCE(?, origin_country_id),
                         updated_at = NOW()
                     WHERE id = ?
                     """,
@@ -44,6 +47,9 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                     content.getAgeRating() == null ? null : content.getAgeRating().getId(),
                     content.getPosterUrl(),
                     content.getOriginalLanguageId(),
+                    content.getMediaFormatId(),
+                    content.getIsAdult(),
+                    content.getOriginCountryId(),
                     existingId
             );
             return existingId;
@@ -51,8 +57,8 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
 
         Long id = jdbcTemplate.queryForObject(
                 """
-                INSERT INTO content_service.content(original_title, content_type, content_status_id, age_rating_id, poster_url, original_language_id)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO content_service.content(original_title, content_type, content_status_id, age_rating_id, poster_url, original_language_id, media_format_id, is_adult, origin_country_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 RETURNING id
                 """,
                 (rs, _) -> rs.getLong("id"),
@@ -61,7 +67,10 @@ public class ContentRepositoryAdapter implements ContentRepositoryPort {
                 content.getStatusId(),
                 content.getAgeRating() == null ? null : content.getAgeRating().getId(),
                 content.getPosterUrl(),
-                content.getOriginalLanguageId()
+                content.getOriginalLanguageId(),
+                content.getMediaFormatId(),
+                Boolean.TRUE.equals(content.getIsAdult()),
+                content.getOriginCountryId()
         );
         externalRefRepository.saveRef(content.getSource(), kind, content.getExternalId(), ExternalRefEntityType.CONTENT, id);
         return id;

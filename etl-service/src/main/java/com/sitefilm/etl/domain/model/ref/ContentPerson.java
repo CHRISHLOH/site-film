@@ -5,5 +5,6 @@ public record ContentPerson(
     Long personId,
     Short jobId,
     String characterName,
-    Short displayOrder
+    Short displayOrder,
+    Short languageId
 ) {}
