@@ -1,0 +1,78 @@
+{
+  "data": {
+    "mediaTypes": {
+      "enumValues": [
+        {"name": "ANIME", "description": "Japanese Anime"},
+        {"name": "MANGA", "description": "Asian comic"}
+      ]
+    },
+    "mediaFormats": {
+      "enumValues": [
+        {"name": "TV", "description": "Anime broadcast on television"},
+        {"name": "TV_SHORT", "description": "Anime which are under 15 minutes in length and broadcast on television"},
+        {"name": "MOVIE", "description": "Anime movies with a theatrical release"},
+        {"name": "SPECIAL", "description": "Special episodes that have been included in DVD/Blu-ray releases, picture dramas, pilots, etc"},
+        {"name": "OVA", "description": "(Original Video Animation) Anime that have been released directly on DVD/Blu-ray without originally going through a theatrical release or television broadcast"},
+        {"name": "ONA", "description": "(Original Net Animation) Anime that have been originally released online or are only available through streaming services."},
+        {"name": "MUSIC", "description": "Short anime released as a music video"},
+        {"name": "MANGA", "description": "Professionally published manga with more than one chapter"},
+        {"name": "NOVEL", "description": "Written books released as a series of light novels"},
+        {"name": "ONE_SHOT", "description": "Manga with just one chapter"}
+      ]
+    },
+    "mediaStatuses": {
+      "enumValues": [
+        {"name": "FINISHED", "description": "Has completed and is no longer being released"},
+        {"name": "RELEASING", "description": "Currently releasing"},
+        {"name": "NOT_YET_RELEASED", "description": "To be released at a later date"},
+        {"name": "CANCELLED", "description": "Ended before the work could be finished"},
+        {"name": "HIATUS", "description": "Version 2 only. Is currently paused from releasing and will resume at a later date"}
+      ]
+    },
+    "mediaSeasons": {
+      "enumValues": [
+        {"name": "WINTER", "description": "Predominantly started airing between January and March"},
+        {"name": "SPRING", "description": "Predominantly started airing between April and June"},
+        {"name": "SUMMER", "description": "Predominantly started airing between July and September"},
+        {"name": "FALL", "description": "Predominantly started airing between October and November"}
+      ]
+    },
+    "mediaSources": {
+      "enumValues": [
+        {"name": "ORIGINAL", "description": "An original production not based of another work"},
+        {"name": "MANGA", "description": "Asian comic book"},
+        {"name": "LIGHT_NOVEL", "description": "Written work published in volumes"},
+        {"name": "VISUAL_NOVEL", "description": "Video game driven primary by text and narrative"},
+        {"name": "VIDEO_GAME", "description": "Video game"},
+        {"name": "OTHER", "description": "Other"},
+        {"name": "NOVEL", "description": "Version 2+ only. Written works not published in volumes"},
+        {"name": "DOUJINSHI", "description": "Version 2+ only. Self-published works"},
+        {"name": "ANIME", "description": "Version 2+ only. Japanese Anime"},
+        {"name": "WEB_NOVEL", "description": "Version 3 only. Written works published online"},
+        {"name": "LIVE_ACTION", "description": "Version 3 only. Live action media such as movies or TV show"},
+        {"name": "GAME", "description": "Version 3 only. Games excluding video games"},
+        {"name": "COMIC", "description": "Version 3 only. Comics excluding manga"},
+        {"name": "MULTIMEDIA_PROJECT", "description": "Version 3 only. Multimedia project"},
+        {"name": "PICTURE_BOOK", "description": "Version 3 only. Picture book"}
+      ]
+    },
+    "mediaRelations": {
+      "enumValues": [
+        {"name": "ADAPTATION", "description": "An adaption of this media into a different format"},
+        {"name": "PREQUEL", "description": "Released before the relation"},
+        {"name": "SEQUEL", "description": "Released after the relation"},
+        {"name": "PARENT", "description": "The media a side story is from"},
+        {"name": "SIDE_STORY", "description": "A side story of the parent media"},
+        {"name": "CHARACTER", "description": "Shares at least 1 character"},
+        {"name": "SUMMARY", "description": "A shortened and summarized version"},
+        {"name": "ALTERNATIVE", "description": "An alternative version of the same media"},
+        {"name": "SPIN_OFF", "description": "An alternative version of the media with a different primary focus"},
+        {"name": "OTHER", "description": "Other"},
+        {"name": "SOURCE", "description": "Version 2 only. The source material the media was adapted from"},
+        {"name": "COMPILATION", "description": "Version 2 only."},
+        {"name": "CONTAINS", "description": "Version 2 only."},
+        {"name": "SAME_UNIVERSE", "description": "Version 3 only. The media is set in the same universe as another media"}
+      ]
+    }
+  }
+}

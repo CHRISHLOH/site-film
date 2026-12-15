@@ -1,0 +1,142 @@
+{
+  "data": {
+    "Page": {
+      "pageInfo": {
+        "hasNextPage": true,
+        "currentPage": 1,
+        "lastPage": 20,
+        "perPage": 50,
+        "total": 1000
+      },
+      "media": [
+        {
+          "id": 101,
+          "idMal": 5114,
+          "title": {
+            "romaji": "Hagane no Renkinjutsushi",
+            "english": "Fullmetal Alchemist",
+            "native": "鋼の錬金術師"
+          },
+          "description": "Two brothers search for the Philosopher's Stone.",
+          "format": "TV",
+          "status": "FINISHED",
+          "episodes": 64,
+          "duration": 24,
+          "startDate": {
+            "year": 2009,
+            "month": 4,
+            "day": 5
+          },
+          "endDate": {
+            "year": 2010,
+            "month": 7,
+            "day": 4
+          },
+          "season": "SPRING",
+          "seasonYear": 2009,
+          "countryOfOrigin": "JP",
+          "source": "MANGA",
+          "isAdult": false,
+          "genres": [
+            "Action",
+            "Adventure"
+          ],
+          "synonyms": [
+            "FMA:B"
+          ],
+          "coverImage": {
+            "extraLarge": "https://img.example/anilist/cover-xl.jpg",
+            "large": "https://img.example/anilist/cover-l.jpg",
+            "medium": "https://img.example/anilist/cover-m.jpg",
+            "color": "#112233"
+          },
+          "tags": [
+            {
+              "id": 1,
+              "name": "Shounen",
+              "rank": 90,
+              "isMediaSpoiler": false
+            }
+          ],
+          "characters": {
+            "pageInfo": {
+              "hasNextPage": true,
+              "currentPage": 1,
+              "lastPage": 3,
+              "perPage": 25,
+              "total": 60
+            },
+            "edges": [
+              {
+                "role": "MAIN",
+                "node": {
+                  "id": 11,
+                  "name": {
+                    "full": "Edward Elric",
+                    "native": "エドワード・エルリック"
+                  },
+                  "image": {
+                    "large": "https://img.example/anilist/character-11.jpg"
+                  }
+                },
+                "voiceActors": [
+                  {
+                    "id": 21,
+                    "name": {
+                      "full": "Romi Park",
+                      "native": "朴璐美"
+                    },
+                    "image": {
+                      "large": "https://img.example/anilist/voice-21.jpg"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "staff": {
+            "pageInfo": {
+              "hasNextPage": false,
+              "currentPage": 1,
+              "lastPage": 1,
+              "perPage": 25,
+              "total": 12
+            },
+            "edges": [
+              {
+                "role": "Director",
+                "node": {
+                  "id": 31,
+                  "name": {
+                    "full": "Yasuhiro Irie",
+                    "native": "入江泰浩"
+                  },
+                  "image": {
+                    "large": "https://img.example/anilist/staff-31.jpg"
+                  }
+                }
+              }
+            ]
+          },
+          "relations": {
+            "edges": [
+              {
+                "relationType": "SEQUEL",
+                "node": {
+                  "id": 102,
+                  "type": "ANIME",
+                  "format": "MOVIE",
+                  "title": {
+                    "romaji": "Fullmetal Alchemist: The Sacred Star of Milos",
+                    "english": "Fullmetal Alchemist: The Sacred Star of Milos",
+                    "native": "鋼の錬金術師 嘆きの丘の聖なる星"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

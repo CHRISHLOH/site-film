@@ -1,5 +1,6 @@
 package com.sitefilm.etl.controller;
 
+import com.sitefilm.etl.application.usecase.AnilistLoadUseCase;
 import com.sitefilm.etl.application.usecase.TmdbLoadContentUseCase;
 import com.sitefilm.etl.application.model.enums.LoadContentType;
 import jakarta.validation.constraints.Min;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/etl")
 public class StartEtlController {
     private final TmdbLoadContentUseCase tmdbLoadContentUseCase;
+    private final AnilistLoadUseCase anilistLoadUseCase;
     private final EtlJobRunner jobRunner;
 
     @PostMapping("/movies")
@@ -36,5 +38,15 @@ public class StartEtlController {
     @PostMapping("/series/{page}")
     public ResponseEntity<String> loadSeries(@PathVariable("page") @Min(1) int page) {
         return jobRunner.runSync("series page " + page, () -> tmdbLoadContentUseCase.loadOne(LoadContentType.TMDB_SERIES, page));
+    }
+
+    @PostMapping("/anime")
+    public ResponseEntity<String> loadAnime() {
+        return jobRunner.startAsync("anime", anilistLoadUseCase::loadAll);
+    }
+
+    @PostMapping("/anime/{page}")
+    public ResponseEntity<String> loadAnime(@PathVariable("page") @Min(1) int page) {
+        return jobRunner.runSync("anime page " + page, () -> anilistLoadUseCase.loadOne(page));
     }
 }
